@@ -6,9 +6,9 @@
 #include <thread>
 
 #include "raft/core/include/core.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
-#include "utils/include/errors.hpp"
-#include "utils/include/types.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/errors.hpp"
+#include "common/utils/include/types.hpp"
 
 namespace abeille {
 namespace raft {

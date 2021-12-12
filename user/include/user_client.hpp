@@ -6,10 +6,10 @@
 #include <condition_variable>
 #include <mutex>
 
-#include "rpc/include/client.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
+#include "common/rpc/include/client.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/errors.hpp"
 #include "user/model/proto/task.pb.h"
-#include "utils/include/errors.hpp"
 
 using grpc::Channel;
 using grpc::ClientContext;

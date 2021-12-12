@@ -1,8 +1,8 @@
 #include "worker/include/worker_client.hpp"
 
 #include "user/include/data_processor.hpp"
-#include "utils/include/convert.hpp"
-#include "utils/include/logger.hpp"
+#include "common/utils/include/convert.hpp"
+#include "common/utils/include/logger.hpp"
 
 using grpc::ClientContext;
 using grpc::Status;

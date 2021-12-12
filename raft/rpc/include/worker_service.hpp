@@ -8,9 +8,9 @@
 #include <vector>
 
 #include "raft/core/include/core.hpp"
-#include "rpc/include/service.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
-#include "utils/include/errors.hpp"
+#include "common/rpc/include/service.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/errors.hpp"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;

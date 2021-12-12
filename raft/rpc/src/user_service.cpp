@@ -1,4 +1,3 @@
-
 #include "raft/rpc/include/user_service.hpp"
 
 #include <grpc/grpc.h>
@@ -9,9 +8,9 @@
 
 #include <vector>
 
-#include "rpc/proto/abeille.grpc.pb.h"
-#include "utils/include/convert.hpp"
-#include "utils/include/logger.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/convert.hpp"
+#include "common/utils/include/logger.hpp"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;

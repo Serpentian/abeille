@@ -8,7 +8,7 @@
 
 #include <vector>
 
-#include "rpc/proto/abeille.grpc.pb.h"
+#include "common/rpc/proto/abeille.grpc.pb.h"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;

@@ -9,8 +9,8 @@
 
 #include "user/include/registry.hpp"
 #include "user/model/proto/task.pb.h"
-#include "utils/include/errors.hpp"
-#include "utils/include/logger.hpp"
+#include "common/utils/include/errors.hpp"
+#include "common/utils/include/logger.hpp"
 
 namespace abeille {
 namespace user {

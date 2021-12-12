@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "utils/include/types.hpp"
+#include "common/utils/include/types.hpp"
 
 namespace abeille {
 

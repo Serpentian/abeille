@@ -4,8 +4,8 @@
 #include <memory>
 #include <vector>
 
-#include "raft/consensus/include/raft_consensus.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;
