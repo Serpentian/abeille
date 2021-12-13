@@ -7,9 +7,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/errors/include/errors.hpp"
 #include "common/rpc/include/service.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
-#include "common/utils/include/errors.hpp"
 #include "raft/core/include/core.hpp"
 
 using grpc::ServerContext;
@@ -26,6 +26,7 @@ using WorkerServiceSpec = abeille::rpc::Service<WorkerConnectRequest, WorkerConn
 class WorkerServiceImpl final : public WorkerServiceSpec {
  public:
   struct ClientWrapper {
+    Bytes lib;
     TaskWrapper task_wrapper;
     std::queue<WorkerCommand> commands;
     WorkerStatus status = WORKER_STATUS_IDLE;

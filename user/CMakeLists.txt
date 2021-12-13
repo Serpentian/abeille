@@ -1,8 +1,8 @@
 find_package(Protobuf REQUIRED)
 
-add_library(task SHARED model/proto/task.pb.cc src/data_processor.cpp)
+add_library(task SHARED model/proto/task.pb.cc src/abstract_task.cpp src/task.cpp)
 target_include_directories(task PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(task PUBLIC utils ${Protobuf_LIBRARIES})
+target_link_libraries(task PUBLIC errors ${Protobuf_LIBRARIES})
 
 add_executable(user_client cmd/main.cpp src/user_client.cpp src/commands.cpp)
 target_include_directories(user_client PUBLIC ${PROJECT_SOURCE_DIR})

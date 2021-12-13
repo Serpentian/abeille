@@ -46,6 +46,7 @@ constexpr TaskWrapper::TaskWrapper(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : task_data_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , task_result_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
+  , lib_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , task_id_(nullptr)
   , worker_id_(uint64_t{0u}){}
 struct TaskWrapperDefaultTypeInternal {
@@ -164,6 +165,7 @@ constexpr UserConnectRequest::UserConnectRequest(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : task_data_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , filename_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
+  , lib_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , status_(0)
 {}
 struct UserConnectRequestDefaultTypeInternal {
@@ -207,6 +209,7 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT WorkerConnectRequestDefaultType
 constexpr WorkerConnectResponse::WorkerConnectResponse(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : task_data_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
+  , lib_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , task_id_(nullptr)
   , leader_id_(uint64_t{0u})
   , command_(0)
@@ -276,6 +279,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::TaskWrapper, worker_id_),
   PROTOBUF_FIELD_OFFSET(::TaskWrapper, task_data_),
   PROTOBUF_FIELD_OFFSET(::TaskWrapper, task_result_),
+  PROTOBUF_FIELD_OFFSET(::TaskWrapper, lib_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::AddRequest, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -341,6 +345,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::UserConnectRequest, status_),
   PROTOBUF_FIELD_OFFSET(::UserConnectRequest, task_data_),
   PROTOBUF_FIELD_OFFSET(::UserConnectRequest, filename_),
+  PROTOBUF_FIELD_OFFSET(::UserConnectRequest, lib_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::UserConnectResponse, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -365,6 +370,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, leader_id_),
   PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, task_id_),
   PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, task_data_),
+  PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, lib_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::ClientRPCConfig, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -386,19 +392,19 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 0, -1, sizeof(::TaskID)},
   { 7, -1, sizeof(::TaskState)},
   { 14, -1, sizeof(::TaskWrapper)},
-  { 23, -1, sizeof(::AddRequest)},
-  { 29, -1, sizeof(::MoveRequest)},
-  { 36, -1, sizeof(::Entry)},
-  { 46, -1, sizeof(::AppendEntryRequest)},
-  { 57, -1, sizeof(::AppendEntryResponse)},
-  { 64, -1, sizeof(::RequestVoteRequest)},
-  { 73, -1, sizeof(::RequestVoteResponse)},
-  { 80, -1, sizeof(::UserConnectRequest)},
-  { 88, -1, sizeof(::UserConnectResponse)},
-  { 96, -1, sizeof(::WorkerConnectRequest)},
-  { 103, -1, sizeof(::WorkerConnectResponse)},
-  { 112, -1, sizeof(::ClientRPCConfig)},
-  { 118, -1, sizeof(::RaftConfig)},
+  { 24, -1, sizeof(::AddRequest)},
+  { 30, -1, sizeof(::MoveRequest)},
+  { 37, -1, sizeof(::Entry)},
+  { 47, -1, sizeof(::AppendEntryRequest)},
+  { 58, -1, sizeof(::AppendEntryResponse)},
+  { 65, -1, sizeof(::RequestVoteRequest)},
+  { 74, -1, sizeof(::RequestVoteResponse)},
+  { 81, -1, sizeof(::UserConnectRequest)},
+  { 90, -1, sizeof(::UserConnectResponse)},
+  { 98, -1, sizeof(::WorkerConnectRequest)},
+  { 105, -1, sizeof(::WorkerConnectResponse)},
+  { 115, -1, sizeof(::ClientRPCConfig)},
+  { 121, -1, sizeof(::RaftConfig)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -424,65 +430,66 @@ const char descriptor_table_protodef_abeille_2eproto[] PROTOBUF_SECTION_VARIABLE
   "\n\rabeille.proto\"-\n\006TaskID\022\020\n\010filename\030\001 "
   "\001(\t\022\021\n\tclient_id\030\002 \001(\004\":\n\tTaskState\022\030\n\007t"
   "ask_id\030\001 \001(\0132\007.TaskID\022\023\n\013task_result\030\002 \001"
-  "(\014\"b\n\013TaskWrapper\022\030\n\007task_id\030\001 \001(\0132\007.Tas"
+  "(\014\"o\n\013TaskWrapper\022\030\n\007task_id\030\001 \001(\0132\007.Tas"
   "kID\022\021\n\tworker_id\030\002 \001(\004\022\021\n\ttask_data\030\003 \001("
-  "\014\022\023\n\013task_result\030\004 \001(\014\"%\n\nAddRequest\022\027\n\002"
-  "to\030\001 \001(\0162\013.TaskStatus\"A\n\013MoveRequest\022\027\n\002"
-  "to\030\001 \001(\0162\013.TaskStatus\022\031\n\004from\030\002 \001(\0162\013.Ta"
-  "skStatus\"\236\001\n\005Entry\022\035\n\007command\030\001 \001(\0162\014.Ra"
-  "ftCommand\022\014\n\004term\030\002 \001(\004\022\"\n\014task_wrapper\030"
-  "\003 \001(\0132\014.TaskWrapper\022 \n\013add_request\030\004 \001(\013"
-  "2\013.AddRequest\022\"\n\014move_request\030\005 \001(\0132\014.Mo"
-  "veRequest\"\222\001\n\022AppendEntryRequest\022\014\n\004term"
-  "\030\001 \001(\004\022\021\n\tleader_id\030\002 \001(\004\022\026\n\016prev_log_in"
-  "dex\030\003 \001(\004\022\025\n\rprev_log_term\030\004 \001(\004\022\025\n\005entr"
-  "y\030\005 \001(\0132\006.Entry\022\025\n\rleader_commit\030\006 \001(\004\"4"
-  "\n\023AppendEntryResponse\022\014\n\004term\030\001 \001(\004\022\017\n\007s"
-  "uccess\030\002 \001(\010\"g\n\022RequestVoteRequest\022\014\n\004te"
-  "rm\030\001 \001(\004\022\024\n\014candidate_id\030\002 \001(\004\022\026\n\016last_l"
-  "og_entry\030\003 \001(\004\022\025\n\rlast_log_term\030\004 \001(\004\"9\n"
-  "\023RequestVoteResponse\022\014\n\004term\030\001 \001(\004\022\024\n\014vo"
-  "te_granted\030\002 \001(\010\"V\n\022UserConnectRequest\022\033"
-  "\n\006status\030\001 \001(\0162\013.UserStatus\022\021\n\ttask_data"
-  "\030\002 \001(\014\022\020\n\010filename\030\003 \001(\t\"g\n\023UserConnectR"
-  "esponse\022\035\n\007command\030\001 \001(\0162\014.UserCommand\022\021"
-  "\n\tleader_id\030\002 \001(\004\022\036\n\ntask_state\030\003 \001(\0132\n."
-  "TaskState\"U\n\024WorkerConnectRequest\022\035\n\006sta"
-  "tus\030\001 \001(\0162\r.WorkerStatus\022\036\n\ntask_state\030\002"
-  " \001(\0132\n.TaskState\"x\n\025WorkerConnectRespons"
-  "e\022\037\n\007command\030\001 \001(\0162\016.WorkerCommand\022\021\n\tle"
-  "ader_id\030\002 \001(\004\022\030\n\007task_id\030\003 \001(\0132\007.TaskID\022"
-  "\021\n\ttask_data\030\004 \001(\014\",\n\017ClientRPCConfig\022\031\n"
+  "\014\022\023\n\013task_result\030\004 \001(\014\022\013\n\003lib\030\005 \001(\014\"%\n\nA"
+  "ddRequest\022\027\n\002to\030\001 \001(\0162\013.TaskStatus\"A\n\013Mo"
+  "veRequest\022\027\n\002to\030\001 \001(\0162\013.TaskStatus\022\031\n\004fr"
+  "om\030\002 \001(\0162\013.TaskStatus\"\236\001\n\005Entry\022\035\n\007comma"
+  "nd\030\001 \001(\0162\014.RaftCommand\022\014\n\004term\030\002 \001(\004\022\"\n\014"
+  "task_wrapper\030\003 \001(\0132\014.TaskWrapper\022 \n\013add_"
+  "request\030\004 \001(\0132\013.AddRequest\022\"\n\014move_reque"
+  "st\030\005 \001(\0132\014.MoveRequest\"\222\001\n\022AppendEntryRe"
+  "quest\022\014\n\004term\030\001 \001(\004\022\021\n\tleader_id\030\002 \001(\004\022\026"
+  "\n\016prev_log_index\030\003 \001(\004\022\025\n\rprev_log_term\030"
+  "\004 \001(\004\022\025\n\005entry\030\005 \001(\0132\006.Entry\022\025\n\rleader_c"
+  "ommit\030\006 \001(\004\"4\n\023AppendEntryResponse\022\014\n\004te"
+  "rm\030\001 \001(\004\022\017\n\007success\030\002 \001(\010\"g\n\022RequestVote"
+  "Request\022\014\n\004term\030\001 \001(\004\022\024\n\014candidate_id\030\002 "
+  "\001(\004\022\026\n\016last_log_entry\030\003 \001(\004\022\025\n\rlast_log_"
+  "term\030\004 \001(\004\"9\n\023RequestVoteResponse\022\014\n\004ter"
+  "m\030\001 \001(\004\022\024\n\014vote_granted\030\002 \001(\010\"c\n\022UserCon"
+  "nectRequest\022\033\n\006status\030\001 \001(\0162\013.UserStatus"
+  "\022\021\n\ttask_data\030\002 \001(\014\022\020\n\010filename\030\003 \001(\t\022\013\n"
+  "\003lib\030\004 \001(\014\"g\n\023UserConnectResponse\022\035\n\007com"
+  "mand\030\001 \001(\0162\014.UserCommand\022\021\n\tleader_id\030\002 "
+  "\001(\004\022\036\n\ntask_state\030\003 \001(\0132\n.TaskState\"U\n\024W"
+  "orkerConnectRequest\022\035\n\006status\030\001 \001(\0162\r.Wo"
+  "rkerStatus\022\036\n\ntask_state\030\002 \001(\0132\n.TaskSta"
+  "te\"\205\001\n\025WorkerConnectResponse\022\037\n\007command\030"
+  "\001 \001(\0162\016.WorkerCommand\022\021\n\tleader_id\030\002 \001(\004"
+  "\022\030\n\007task_id\030\003 \001(\0132\007.TaskID\022\021\n\ttask_data\030"
+  "\004 \001(\014\022\013\n\003lib\030\005 \001(\014\",\n\017ClientRPCConfig\022\031\n"
   "\021cluster_addresses\030\001 \003(\t\"p\n\nRaftConfig\022\024"
   "\n\014user_address\030\001 \001(\t\022\024\n\014raft_address\030\002 \001"
   "(\t\022\026\n\016worker_address\030\003 \001(\t\022\r\n\005peers\030\004 \003("
   "\t\022\017\n\007workers\030\005 \003(\t*A\n\nTaskStatus\022\030\n\024TASK"
   "_STATUS_ASSIGNED\020\000\022\031\n\025TASK_STATUS_COMPLE"
   "TED\020\001*:\n\013RaftCommand\022\024\n\020RAFT_COMMAND_ADD"
-  "\020\000\022\025\n\021RAFT_COMMAND_MOVE\020\001*q\n\nUserStatus\022"
+  "\020\000\022\025\n\021RAFT_COMMAND_MOVE\020\001*U\n\nUserStatus\022"
   "\024\n\020USER_STATUS_DOWN\020\000\022\024\n\020USER_STATUS_IDL"
-  "E\020\001\022\033\n\027USER_STATUS_UPLOAD_DATA\020\002\022\032\n\026USER"
-  "_STATUS_GET_RESULT\020\003*q\n\013UserCommand\022\025\n\021U"
-  "SER_COMMAND_NONE\020\000\022\031\n\025USER_COMMAND_REDIR"
-  "ECT\020\001\022\027\n\023USER_COMMAND_ASSIGN\020\002\022\027\n\023USER_C"
-  "OMMAND_RESULT\020\003*s\n\014WorkerStatus\022\026\n\022WORKE"
-  "R_STATUS_DOWN\020\000\022\026\n\022WORKER_STATUS_IDLE\020\001\022"
-  "\026\n\022WORKER_STATUS_BUSY\020\002\022\033\n\027WORKER_STATUS"
-  "_COMPLETED\020\003*|\n\rWorkerCommand\022\027\n\023WORKER_"
-  "COMMAND_NONE\020\000\022\031\n\025WORKER_COMMAND_ASSIGN\020"
-  "\001\022\032\n\026WORKER_COMMAND_PROCESS\020\002\022\033\n\027WORKER_"
-  "COMMAND_REDIRECT\020\0032\205\001\n\013RaftService\022:\n\013Ap"
-  "pendEntry\022\023.AppendEntryRequest\032\024.AppendE"
-  "ntryResponse\"\000\022:\n\013RequestVote\022\023.RequestV"
-  "oteRequest\032\024.RequestVoteResponse\"\0002I\n\013Us"
-  "erService\022:\n\007Connect\022\023.UserConnectReques"
-  "t\032\024.UserConnectResponse\"\000(\0010\0012O\n\rWorkerS"
-  "ervice\022>\n\007Connect\022\025.WorkerConnectRequest"
-  "\032\026.WorkerConnectResponse\"\000(\0010\001b\006proto3"
+  "E\020\001\022\033\n\027USER_STATUS_UPLOAD_DATA\020\002*q\n\013User"
+  "Command\022\025\n\021USER_COMMAND_NONE\020\000\022\031\n\025USER_C"
+  "OMMAND_REDIRECT\020\001\022\027\n\023USER_COMMAND_ASSIGN"
+  "\020\002\022\027\n\023USER_COMMAND_RESULT\020\003*s\n\014WorkerSta"
+  "tus\022\026\n\022WORKER_STATUS_DOWN\020\000\022\026\n\022WORKER_ST"
+  "ATUS_IDLE\020\001\022\026\n\022WORKER_STATUS_BUSY\020\002\022\033\n\027W"
+  "ORKER_STATUS_COMPLETED\020\003*|\n\rWorkerComman"
+  "d\022\027\n\023WORKER_COMMAND_NONE\020\000\022\031\n\025WORKER_COM"
+  "MAND_ASSIGN\020\001\022\032\n\026WORKER_COMMAND_PROCESS\020"
+  "\002\022\033\n\027WORKER_COMMAND_REDIRECT\020\0032\205\001\n\013RaftS"
+  "ervice\022:\n\013AppendEntry\022\023.AppendEntryReque"
+  "st\032\024.AppendEntryResponse\"\000\022:\n\013RequestVot"
+  "e\022\023.RequestVoteRequest\032\024.RequestVoteResp"
+  "onse\"\0002I\n\013UserService\022:\n\007Connect\022\023.UserC"
+  "onnectRequest\032\024.UserConnectResponse\"\000(\0010"
+  "\0012O\n\rWorkerService\022>\n\007Connect\022\025.WorkerCo"
+  "nnectRequest\032\026.WorkerConnectResponse\"\000(\001"
+  "0\001b\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_abeille_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_abeille_2eproto = {
-  false, false, 2318, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
+  false, false, 2330, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
   &descriptor_table_abeille_2eproto_once, nullptr, 0, 16,
   schemas, file_default_instances, TableStruct_abeille_2eproto::offsets,
   file_level_metadata_abeille_2eproto, file_level_enum_descriptors_abeille_2eproto, file_level_service_descriptors_abeille_2eproto,
@@ -530,7 +537,6 @@ bool UserStatus_IsValid(int value) {
     case 0:
     case 1:
     case 2:
-    case 3:
       return true;
     default:
       return false;
@@ -1083,6 +1089,11 @@ TaskWrapper::TaskWrapper(const TaskWrapper& from)
     task_result_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_task_result(), 
       GetArenaForAllocation());
   }
+  lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_lib().empty()) {
+    lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_lib(), 
+      GetArenaForAllocation());
+  }
   if (from._internal_has_task_id()) {
     task_id_ = new ::TaskID(*from.task_id_);
   } else {
@@ -1095,6 +1106,7 @@ TaskWrapper::TaskWrapper(const TaskWrapper& from)
 inline void TaskWrapper::SharedCtor() {
 task_data_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 task_result_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 ::memset(reinterpret_cast<char*>(this) + static_cast<size_t>(
     reinterpret_cast<char*>(&task_id_) - reinterpret_cast<char*>(this)),
     0, static_cast<size_t>(reinterpret_cast<char*>(&worker_id_) -
@@ -1112,6 +1124,7 @@ inline void TaskWrapper::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
   task_data_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   task_result_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  lib_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   if (this != internal_default_instance()) delete task_id_;
 }
 
@@ -1133,6 +1146,7 @@ void TaskWrapper::Clear() {
 
   task_data_.ClearToEmpty();
   task_result_.ClearToEmpty();
+  lib_.ClearToEmpty();
   if (GetArenaForAllocation() == nullptr && task_id_ != nullptr) {
     delete task_id_;
   }
@@ -1173,6 +1187,14 @@ const char* TaskWrapper::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID
       case 4:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
           auto str = _internal_mutable_task_result();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bytes lib = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
+          auto str = _internal_mutable_lib();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(ptr);
         } else goto handle_unusual;
@@ -1232,6 +1254,12 @@ failure:
         4, this->_internal_task_result(), target);
   }
 
+  // bytes lib = 5;
+  if (!this->_internal_lib().empty()) {
+    target = stream->WriteBytesMaybeAliased(
+        5, this->_internal_lib(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -1260,6 +1288,13 @@ size_t TaskWrapper::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
         this->_internal_task_result());
+  }
+
+  // bytes lib = 5;
+  if (!this->_internal_lib().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_lib());
   }
 
   // .TaskID task_id = 1;
@@ -1310,6 +1345,9 @@ void TaskWrapper::MergeFrom(const TaskWrapper& from) {
   if (!from._internal_task_result().empty()) {
     _internal_set_task_result(from._internal_task_result());
   }
+  if (!from._internal_lib().empty()) {
+    _internal_set_lib(from._internal_lib());
+  }
   if (from._internal_has_task_id()) {
     _internal_mutable_task_id()->::TaskID::MergeFrom(from._internal_task_id());
   }
@@ -1342,6 +1380,11 @@ void TaskWrapper::InternalSwap(TaskWrapper* other) {
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &task_result_, GetArenaForAllocation(),
       &other->task_result_, other->GetArenaForAllocation()
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
+      &lib_, GetArenaForAllocation(),
+      &other->lib_, other->GetArenaForAllocation()
   );
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TaskWrapper, worker_id_)
@@ -3165,6 +3208,11 @@ UserConnectRequest::UserConnectRequest(const UserConnectRequest& from)
     filename_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_filename(), 
       GetArenaForAllocation());
   }
+  lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_lib().empty()) {
+    lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_lib(), 
+      GetArenaForAllocation());
+  }
   status_ = from.status_;
   // @@protoc_insertion_point(copy_constructor:UserConnectRequest)
 }
@@ -3172,6 +3220,7 @@ UserConnectRequest::UserConnectRequest(const UserConnectRequest& from)
 inline void UserConnectRequest::SharedCtor() {
 task_data_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 filename_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 status_ = 0;
 }
 
@@ -3186,6 +3235,7 @@ inline void UserConnectRequest::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
   task_data_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   filename_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  lib_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
 
 void UserConnectRequest::ArenaDtor(void* object) {
@@ -3206,6 +3256,7 @@ void UserConnectRequest::Clear() {
 
   task_data_.ClearToEmpty();
   filename_.ClearToEmpty();
+  lib_.ClearToEmpty();
   status_ = 0;
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
@@ -3238,6 +3289,14 @@ const char* UserConnectRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMES
           auto str = _internal_mutable_filename();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "UserConnectRequest.filename"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bytes lib = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
+          auto str = _internal_mutable_lib();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -3293,6 +3352,12 @@ failure:
         3, this->_internal_filename(), target);
   }
 
+  // bytes lib = 4;
+  if (!this->_internal_lib().empty()) {
+    target = stream->WriteBytesMaybeAliased(
+        4, this->_internal_lib(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -3321,6 +3386,13 @@ size_t UserConnectRequest::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
         this->_internal_filename());
+  }
+
+  // bytes lib = 4;
+  if (!this->_internal_lib().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_lib());
   }
 
   // .UserStatus status = 1;
@@ -3363,6 +3435,9 @@ void UserConnectRequest::MergeFrom(const UserConnectRequest& from) {
   if (!from._internal_filename().empty()) {
     _internal_set_filename(from._internal_filename());
   }
+  if (!from._internal_lib().empty()) {
+    _internal_set_lib(from._internal_lib());
+  }
   if (from._internal_status() != 0) {
     _internal_set_status(from._internal_status());
   }
@@ -3392,6 +3467,11 @@ void UserConnectRequest::InternalSwap(UserConnectRequest* other) {
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &filename_, GetArenaForAllocation(),
       &other->filename_, other->GetArenaForAllocation()
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
+      &lib_, GetArenaForAllocation(),
+      &other->lib_, other->GetArenaForAllocation()
   );
   swap(status_, other->status_);
 }
@@ -3925,6 +4005,11 @@ WorkerConnectResponse::WorkerConnectResponse(const WorkerConnectResponse& from)
     task_data_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_task_data(), 
       GetArenaForAllocation());
   }
+  lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_lib().empty()) {
+    lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_lib(), 
+      GetArenaForAllocation());
+  }
   if (from._internal_has_task_id()) {
     task_id_ = new ::TaskID(*from.task_id_);
   } else {
@@ -3938,6 +4023,7 @@ WorkerConnectResponse::WorkerConnectResponse(const WorkerConnectResponse& from)
 
 inline void WorkerConnectResponse::SharedCtor() {
 task_data_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+lib_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 ::memset(reinterpret_cast<char*>(this) + static_cast<size_t>(
     reinterpret_cast<char*>(&task_id_) - reinterpret_cast<char*>(this)),
     0, static_cast<size_t>(reinterpret_cast<char*>(&command_) -
@@ -3954,6 +4040,7 @@ WorkerConnectResponse::~WorkerConnectResponse() {
 inline void WorkerConnectResponse::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
   task_data_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  lib_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   if (this != internal_default_instance()) delete task_id_;
 }
 
@@ -3974,6 +4061,7 @@ void WorkerConnectResponse::Clear() {
   (void) cached_has_bits;
 
   task_data_.ClearToEmpty();
+  lib_.ClearToEmpty();
   if (GetArenaForAllocation() == nullptr && task_id_ != nullptr) {
     delete task_id_;
   }
@@ -4016,6 +4104,14 @@ const char* WorkerConnectResponse::_InternalParse(const char* ptr, ::PROTOBUF_NA
       case 4:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
           auto str = _internal_mutable_task_data();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bytes lib = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
+          auto str = _internal_mutable_lib();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(ptr);
         } else goto handle_unusual;
@@ -4076,6 +4172,12 @@ failure:
         4, this->_internal_task_data(), target);
   }
 
+  // bytes lib = 5;
+  if (!this->_internal_lib().empty()) {
+    target = stream->WriteBytesMaybeAliased(
+        5, this->_internal_lib(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -4097,6 +4199,13 @@ size_t WorkerConnectResponse::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
         this->_internal_task_data());
+  }
+
+  // bytes lib = 5;
+  if (!this->_internal_lib().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_lib());
   }
 
   // .TaskID task_id = 3;
@@ -4150,6 +4259,9 @@ void WorkerConnectResponse::MergeFrom(const WorkerConnectResponse& from) {
   if (!from._internal_task_data().empty()) {
     _internal_set_task_data(from._internal_task_data());
   }
+  if (!from._internal_lib().empty()) {
+    _internal_set_lib(from._internal_lib());
+  }
   if (from._internal_has_task_id()) {
     _internal_mutable_task_id()->::TaskID::MergeFrom(from._internal_task_id());
   }
@@ -4180,6 +4292,11 @@ void WorkerConnectResponse::InternalSwap(WorkerConnectResponse* other) {
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &task_data_, GetArenaForAllocation(),
       &other->task_data_, other->GetArenaForAllocation()
+  );
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
+      &lib_, GetArenaForAllocation(),
+      &other->lib_, other->GetArenaForAllocation()
   );
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
       PROTOBUF_FIELD_OFFSET(WorkerConnectResponse, command_)

@@ -21,8 +21,7 @@ namespace raft {
 
 void UserServiceImpl::ConnectHandler(uint64_t client_id) {
   LOG_INFO("user connection from [%s]", uint2address(client_id).c_str());
-  auto &cw = client_wrappers_[client_id];
-  cw.client_id = client_id;
+  client_wrappers_[client_id].client_id = client_id;
 }
 
 void UserServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
@@ -116,7 +115,7 @@ error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw, const ConnReq &
   task_state.mutable_task_id()->set_client_id(cw.client_id);
   task_state.mutable_task_id()->set_filename(req.filename());
 
-  error err = task_mgr_->UploadTaskData(req.task_data(), task_state.task_id());
+  error err = task_mgr_->UploadTaskData(req.task_data(), task_state.task_id(), req.lib());
   if (!err.ok()) {
     return err;
   }

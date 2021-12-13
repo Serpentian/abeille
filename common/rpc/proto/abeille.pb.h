@@ -175,13 +175,12 @@ enum UserStatus : int {
   USER_STATUS_DOWN = 0,
   USER_STATUS_IDLE = 1,
   USER_STATUS_UPLOAD_DATA = 2,
-  USER_STATUS_GET_RESULT = 3,
   UserStatus_INT_MIN_SENTINEL_DO_NOT_USE_ = std::numeric_limits<::PROTOBUF_NAMESPACE_ID::int32>::min(),
   UserStatus_INT_MAX_SENTINEL_DO_NOT_USE_ = std::numeric_limits<::PROTOBUF_NAMESPACE_ID::int32>::max()
 };
 bool UserStatus_IsValid(int value);
 constexpr UserStatus UserStatus_MIN = USER_STATUS_DOWN;
-constexpr UserStatus UserStatus_MAX = USER_STATUS_GET_RESULT;
+constexpr UserStatus UserStatus_MAX = USER_STATUS_UPLOAD_DATA;
 constexpr int UserStatus_ARRAYSIZE = UserStatus_MAX + 1;
 
 const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* UserStatus_descriptor();
@@ -717,6 +716,7 @@ class TaskWrapper final :
   enum : int {
     kTaskDataFieldNumber = 3,
     kTaskResultFieldNumber = 4,
+    kLibFieldNumber = 5,
     kTaskIdFieldNumber = 1,
     kWorkerIdFieldNumber = 2,
   };
@@ -746,6 +746,20 @@ class TaskWrapper final :
   const std::string& _internal_task_result() const;
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_task_result(const std::string& value);
   std::string* _internal_mutable_task_result();
+  public:
+
+  // bytes lib = 5;
+  void clear_lib();
+  const std::string& lib() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_lib(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_lib();
+  PROTOBUF_MUST_USE_RESULT std::string* release_lib();
+  void set_allocated_lib(std::string* lib);
+  private:
+  const std::string& _internal_lib() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_lib(const std::string& value);
+  std::string* _internal_mutable_lib();
   public:
 
   // .TaskID task_id = 1;
@@ -784,6 +798,7 @@ class TaskWrapper final :
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_data_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_result_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr lib_;
   ::TaskID* task_id_;
   ::PROTOBUF_NAMESPACE_ID::uint64 worker_id_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
@@ -2082,6 +2097,7 @@ class UserConnectRequest final :
   enum : int {
     kTaskDataFieldNumber = 2,
     kFilenameFieldNumber = 3,
+    kLibFieldNumber = 4,
     kStatusFieldNumber = 1,
   };
   // bytes task_data = 2;
@@ -2112,6 +2128,20 @@ class UserConnectRequest final :
   std::string* _internal_mutable_filename();
   public:
 
+  // bytes lib = 4;
+  void clear_lib();
+  const std::string& lib() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_lib(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_lib();
+  PROTOBUF_MUST_USE_RESULT std::string* release_lib();
+  void set_allocated_lib(std::string* lib);
+  private:
+  const std::string& _internal_lib() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_lib(const std::string& value);
+  std::string* _internal_mutable_lib();
+  public:
+
   // .UserStatus status = 1;
   void clear_status();
   ::UserStatus status() const;
@@ -2130,6 +2160,7 @@ class UserConnectRequest final :
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_data_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr filename_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr lib_;
   int status_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_abeille_2eproto;
@@ -2581,6 +2612,7 @@ class WorkerConnectResponse final :
 
   enum : int {
     kTaskDataFieldNumber = 4,
+    kLibFieldNumber = 5,
     kTaskIdFieldNumber = 3,
     kLeaderIdFieldNumber = 2,
     kCommandFieldNumber = 1,
@@ -2597,6 +2629,20 @@ class WorkerConnectResponse final :
   const std::string& _internal_task_data() const;
   inline PROTOBUF_ALWAYS_INLINE void _internal_set_task_data(const std::string& value);
   std::string* _internal_mutable_task_data();
+  public:
+
+  // bytes lib = 5;
+  void clear_lib();
+  const std::string& lib() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_lib(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_lib();
+  PROTOBUF_MUST_USE_RESULT std::string* release_lib();
+  void set_allocated_lib(std::string* lib);
+  private:
+  const std::string& _internal_lib() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_lib(const std::string& value);
+  std::string* _internal_mutable_lib();
   public:
 
   // .TaskID task_id = 3;
@@ -2643,6 +2689,7 @@ class WorkerConnectResponse final :
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_data_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr lib_;
   ::TaskID* task_id_;
   ::PROTOBUF_NAMESPACE_ID::uint64 leader_id_;
   int command_;
@@ -3452,6 +3499,52 @@ inline void TaskWrapper::set_allocated_task_result(std::string* task_result) {
   task_result_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), task_result,
       GetArenaForAllocation());
   // @@protoc_insertion_point(field_set_allocated:TaskWrapper.task_result)
+}
+
+// bytes lib = 5;
+inline void TaskWrapper::clear_lib() {
+  lib_.ClearToEmpty();
+}
+inline const std::string& TaskWrapper::lib() const {
+  // @@protoc_insertion_point(field_get:TaskWrapper.lib)
+  return _internal_lib();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void TaskWrapper::set_lib(ArgT0&& arg0, ArgT... args) {
+ 
+ lib_.SetBytes(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:TaskWrapper.lib)
+}
+inline std::string* TaskWrapper::mutable_lib() {
+  std::string* _s = _internal_mutable_lib();
+  // @@protoc_insertion_point(field_mutable:TaskWrapper.lib)
+  return _s;
+}
+inline const std::string& TaskWrapper::_internal_lib() const {
+  return lib_.Get();
+}
+inline void TaskWrapper::_internal_set_lib(const std::string& value) {
+  
+  lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
+}
+inline std::string* TaskWrapper::_internal_mutable_lib() {
+  
+  return lib_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
+}
+inline std::string* TaskWrapper::release_lib() {
+  // @@protoc_insertion_point(field_release:TaskWrapper.lib)
+  return lib_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
+}
+inline void TaskWrapper::set_allocated_lib(std::string* lib) {
+  if (lib != nullptr) {
+    
+  } else {
+    
+  }
+  lib_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), lib,
+      GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set_allocated:TaskWrapper.lib)
 }
 
 // -------------------------------------------------------------------
@@ -4318,6 +4411,52 @@ inline void UserConnectRequest::set_allocated_filename(std::string* filename) {
   // @@protoc_insertion_point(field_set_allocated:UserConnectRequest.filename)
 }
 
+// bytes lib = 4;
+inline void UserConnectRequest::clear_lib() {
+  lib_.ClearToEmpty();
+}
+inline const std::string& UserConnectRequest::lib() const {
+  // @@protoc_insertion_point(field_get:UserConnectRequest.lib)
+  return _internal_lib();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void UserConnectRequest::set_lib(ArgT0&& arg0, ArgT... args) {
+ 
+ lib_.SetBytes(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:UserConnectRequest.lib)
+}
+inline std::string* UserConnectRequest::mutable_lib() {
+  std::string* _s = _internal_mutable_lib();
+  // @@protoc_insertion_point(field_mutable:UserConnectRequest.lib)
+  return _s;
+}
+inline const std::string& UserConnectRequest::_internal_lib() const {
+  return lib_.Get();
+}
+inline void UserConnectRequest::_internal_set_lib(const std::string& value) {
+  
+  lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
+}
+inline std::string* UserConnectRequest::_internal_mutable_lib() {
+  
+  return lib_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
+}
+inline std::string* UserConnectRequest::release_lib() {
+  // @@protoc_insertion_point(field_release:UserConnectRequest.lib)
+  return lib_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
+}
+inline void UserConnectRequest::set_allocated_lib(std::string* lib) {
+  if (lib != nullptr) {
+    
+  } else {
+    
+  }
+  lib_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), lib,
+      GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set_allocated:UserConnectRequest.lib)
+}
+
 // -------------------------------------------------------------------
 
 // UserConnectResponse
@@ -4744,6 +4883,52 @@ inline void WorkerConnectResponse::set_allocated_task_data(std::string* task_dat
   task_data_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), task_data,
       GetArenaForAllocation());
   // @@protoc_insertion_point(field_set_allocated:WorkerConnectResponse.task_data)
+}
+
+// bytes lib = 5;
+inline void WorkerConnectResponse::clear_lib() {
+  lib_.ClearToEmpty();
+}
+inline const std::string& WorkerConnectResponse::lib() const {
+  // @@protoc_insertion_point(field_get:WorkerConnectResponse.lib)
+  return _internal_lib();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void WorkerConnectResponse::set_lib(ArgT0&& arg0, ArgT... args) {
+ 
+ lib_.SetBytes(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:WorkerConnectResponse.lib)
+}
+inline std::string* WorkerConnectResponse::mutable_lib() {
+  std::string* _s = _internal_mutable_lib();
+  // @@protoc_insertion_point(field_mutable:WorkerConnectResponse.lib)
+  return _s;
+}
+inline const std::string& WorkerConnectResponse::_internal_lib() const {
+  return lib_.Get();
+}
+inline void WorkerConnectResponse::_internal_set_lib(const std::string& value) {
+  
+  lib_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
+}
+inline std::string* WorkerConnectResponse::_internal_mutable_lib() {
+  
+  return lib_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
+}
+inline std::string* WorkerConnectResponse::release_lib() {
+  // @@protoc_insertion_point(field_release:WorkerConnectResponse.lib)
+  return lib_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
+}
+inline void WorkerConnectResponse::set_allocated_lib(std::string* lib) {
+  if (lib != nullptr) {
+    
+  } else {
+    
+  }
+  lib_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), lib,
+      GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set_allocated:WorkerConnectResponse.lib)
 }
 
 // -------------------------------------------------------------------

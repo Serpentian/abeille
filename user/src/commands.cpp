@@ -7,10 +7,10 @@
 #include <fstream>
 #include <sstream>
 
-#include "common/utils/include/errors.hpp"
+#include "common/errors/include/errors.hpp"
 #include "common/utils/include/logger.hpp"
-#include "user/include/data_processor.hpp"
 #include "user/include/registry.hpp"
+#include "user/include/task.hpp"
 #include "user/model/proto/task.pb.h"
 
 namespace abeille {
@@ -50,7 +50,14 @@ std::string UploadData(CLI::args_type args) {
     return status.message().as_string();
   }
 
-  error err = Wrapper::user_client.UploadData(task_data, filepath);
+  std::ifstream lib_file("build/user/libtask.so");
+  if (!lib_file.good()) {
+    return "failed to open the lib file";
+  }
+  std::stringstream lib_stream;
+  lib_stream << lib_file.rdbuf();
+
+  error err = Wrapper::user_client.UploadData(task_data, filepath, lib_stream.str());
   if (!err.ok()) {
     return err.what();
   }

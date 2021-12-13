@@ -5,11 +5,11 @@
 #include <unordered_set>
 #include <vector>
 
-#include "raft/consensus/raft/include/raft_consensus.hpp"
-#include "raft/task_manager/include/task_manager.hpp"
 #include "common/rpc/include/service.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/types.hpp"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
+#include "raft/task_manager/include/task_manager.hpp"
 
 using grpc::ServerContext;
 using grpc::Status;
@@ -51,7 +51,6 @@ class UserServiceImpl final : public UserServiceSpec {
   error handleCommandResult(ClientWrapper &cw, ConnResp &resp);
 
   error handleStatusUploadData(ClientWrapper &cw, const ConnReq &req);
-  error handleStatusCompleted(ClientWrapper &cw, const ConnReq &req);
 
  private:
   RaftConsensusPtr raft_consensus_ = nullptr;

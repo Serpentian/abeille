@@ -1,6 +1,5 @@
 #include <google/protobuf/util/json_util.h>
 
-#include <atomic>
 #include <csignal>
 #include <string>
 
@@ -14,9 +13,7 @@ using abeille::cli::CLI;
 using abeille::common::ClientConfig;
 using abeille::user::Client;
 
-// ud user/data/test.json
-
-std::atomic<bool> shutdown = false;
+bool shutdown = false;
 abeille::user::commands::Wrapper wrapper;
 
 void onShutdown() { wrapper.user_client.Shutdown(); }

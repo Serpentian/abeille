@@ -19,6 +19,7 @@ message TaskWrapper {
   uint64 worker_id = 2;
   bytes task_data = 3;
   bytes task_result = 4;
+  bytes lib = 5;
 }
 
 enum TaskStatus {
@@ -90,13 +91,13 @@ enum UserStatus {
   USER_STATUS_DOWN = 0;
   USER_STATUS_IDLE = 1;
   USER_STATUS_UPLOAD_DATA = 2;
-  USER_STATUS_GET_RESULT = 3;
 }
 
 message UserConnectRequest {
   UserStatus status = 1;
   bytes task_data = 2;
   string filename = 3;
+  bytes lib = 4;
 }
 
 enum UserCommand {
@@ -142,6 +143,7 @@ message WorkerConnectResponse {
   uint64 leader_id = 2;
   TaskID task_id = 3;
   bytes task_data = 4;
+  bytes lib = 5;
 }
 
 service WorkerService {

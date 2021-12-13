@@ -61,6 +61,7 @@ void WorkerServiceImpl::handleCommandProcess(ClientWrapper &cw, ConnResp &resp) 
 
   resp.set_allocated_task_id(new TaskID(cw.task_wrapper.task_id()));
   resp.set_task_data(cw.task_wrapper.task_data());
+  resp.set_lib(cw.task_wrapper.lib());
 }
 
 void WorkerServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {

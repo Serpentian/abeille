@@ -1,6 +1,7 @@
 #include "common/client_config/include/client_config.hpp"
 
 #include <google/protobuf/util/json_util.h>
+
 #include <fstream>
 #include <sstream>
 
@@ -14,7 +15,7 @@ using google::protobuf::util::JsonStringToMessage;
 error ClientConfig::Init(const std::string &config_path) {
   std::ifstream input(config_path);
   if (!input.good()) {
-    return error("failed to open the config path");
+    return error("failed to open the config file");
   }
 
   std::stringstream body;

@@ -5,12 +5,12 @@
 #include <memory>
 #include <unordered_map>
 
+#include "common/errors/include/errors.hpp"
+#include "common/rpc/proto/abeille.pb.h"
+#include "common/utils/include/types.hpp"
 #include "raft/consensus/raft/include/raft_consensus.hpp"
 #include "raft/consensus/raft_pool/include/peer.hpp"
 #include "raft/core/include/core.hpp"
-#include "common/rpc/proto/abeille.pb.h"
-#include "common/utils/include/errors.hpp"
-#include "common/utils/include/types.hpp"
 
 namespace abeille {
 namespace raft {

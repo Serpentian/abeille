@@ -4,9 +4,9 @@
 #include <functional>
 #include <unordered_map>
 
-#include "raft/core/include/core.hpp"
+#include "common/errors/include/errors.hpp"
 #include "raft/consensus/log/include/log.hpp"
-#include "common/utils/include/errors.hpp"
+#include "raft/core/include/core.hpp"
 
 namespace abeille {
 namespace raft {

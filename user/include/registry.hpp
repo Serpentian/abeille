@@ -12,6 +12,7 @@ namespace user {
 
 struct Registry {
   struct TaskDescription {
+    std::string lib;
     std::string filename;
     Task::Data task_data;
   };

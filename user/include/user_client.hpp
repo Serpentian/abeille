@@ -6,9 +6,9 @@
 #include <condition_variable>
 #include <mutex>
 
+#include "common/errors/include/errors.hpp"
 #include "common/rpc/include/client.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
-#include "common/utils/include/errors.hpp"
 #include "user/model/proto/task.pb.h"
 
 using grpc::Channel;
@@ -28,7 +28,7 @@ class Client : public UserClient {
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;
 
-  error UploadData(const Task::Data &task_data, const std::string &filename);
+  error UploadData(const Task::Data &task_data, const std::string &filename, const std::string &lib);
 
  private:
   error handleCommandRedirect(const ConnResp &resp);

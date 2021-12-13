@@ -5,10 +5,10 @@
 #include <queue>
 #include <thread>
 
-#include "raft/core/include/core.hpp"
+#include "common/errors/include/errors.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
-#include "common/utils/include/errors.hpp"
 #include "common/utils/include/types.hpp"
+#include "raft/core/include/core.hpp"
 
 namespace abeille {
 namespace raft {
@@ -22,7 +22,7 @@ class TaskManager {
   explicit TaskManager(Core *core) : core_(core) {}
   ~TaskManager() = default;
 
-  error UploadTaskData(const Bytes &task_data, const TaskID &task_id);
+  error UploadTaskData(const Bytes &task_data, const TaskID &task_id, const Bytes &lib);
   error ProcessTask(const TaskWrapper &task_wrapper);
 
   error UploadTaskResult(const TaskID &task_id, const Bytes &task_result);

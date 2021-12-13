@@ -1,6 +1,7 @@
 #include "worker/include/worker_client.hpp"
 
-#include "user/include/data_processor.hpp"
+#include <fstream>
+
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
 
@@ -9,6 +10,8 @@ using grpc::Status;
 
 namespace abeille {
 namespace worker {
+
+Client::Client(const std::string &libs_dir_path) noexcept : task_registry_(libs_dir_path) {}
 
 void Client::CommandHandler(const ConnResp &resp) {
   switch (resp.command()) {
@@ -40,9 +43,16 @@ void Client::handleCommandAssign(const ConnResp &resp) {
 void Client::handleCommandProcess(const ConnResp &resp) {
   if (resp.task_data().empty()) {
     LOG_ERROR("empty task data");
-  } else {
-    std::thread(&Client::processTaskData, this, resp.task_data()).detach();
+    return;
   }
+
+  uint64_t user_id = resp.task_id().client_id();
+  error err = task_registry_.SaveSharedLibrary(user_id, resp.lib());
+  if (!err.ok()) {
+    LOG_ERROR("%s", err.what().c_str());
+  }
+
+  std::thread(&Client::processTaskData, this, user_id, resp.task_data()).detach();
 }
 
 void Client::handleCommandRedirect(const ConnResp &resp) {
@@ -51,20 +61,6 @@ void Client::handleCommandRedirect(const ConnResp &resp) {
   address_ = uint2address(resp.leader_id());
   LOG_INFO("got redirected to the [%s]", address_.c_str());
   connect();
-}
-
-void Client::processTaskData(const Bytes &task_data) {
-  LOG_INFO("processing data...");
-
-  Task::Data td;
-  td.ParseFromString(task_data);
-
-  Task::Result ts;
-  abeille::user::ProcessTaskData(td, ts);
-  task_result_ = ts.SerializeAsString();
-
-  status_ = WORKER_STATUS_COMPLETED;
-  LOG_INFO("finished processing data");
 }
 
 void Client::StatusHandler(ConnReq &req) {
@@ -85,6 +81,19 @@ void Client::handleStatusCompleted(ConnReq &req) {
   task_state->set_allocated_task_id(new TaskID(task_id_));
   task_state->set_task_result(task_result_);
   req.set_allocated_task_state(task_state);
+}
+
+void Client::processTaskData(uint64_t user_id, const Bytes &task_data) {
+  LOG_INFO("processing data...");
+
+  error err = task_registry_.ProcessTaskData(user_id, task_data, task_result_);
+  if (!err.ok()) {
+    LOG_ERROR("%s", err.what().c_str());
+    return;
+  }
+
+  status_ = WORKER_STATUS_COMPLETED;
+  LOG_INFO("finished processing data");
 }
 
 }  // namespace worker

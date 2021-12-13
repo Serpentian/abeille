@@ -7,7 +7,7 @@
 #include <memory>
 #include <thread>
 
-#include "common/utils/include/errors.hpp"
+#include "common/errors/include/errors.hpp"
 #include "common/utils/include/logger.hpp"
 
 using grpc::ClientContext;

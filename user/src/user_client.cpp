@@ -34,9 +34,9 @@ void Client::CommandHandler(const ConnResp &resp) {
   }
 }
 
-error Client::UploadData(const Task::Data &task_data, const std::string &filename) {
+error Client::UploadData(const Task::Data &task_data, const std::string &filename, const std::string &lib) {
   status_ = USER_STATUS_UPLOAD_DATA;
-  Registry::Instance().task_descriptions.push({filename, task_data});
+  Registry::Instance().task_descriptions.push({lib, filename, task_data});
   std::unique_lock<std::mutex> lk(mutex_);
   cv_.wait(lk, [&] { return status_ == USER_STATUS_IDLE; });
   return error();
@@ -102,6 +102,7 @@ error Client::handleStatusUploadData(ConnReq &req) {
   }
 
   auto &task_description = Registry::Instance().task_descriptions.front();
+  req.set_lib(task_description.lib);
   req.set_filename(task_description.filename);
   req.set_task_data(task_description.task_data.SerializeAsString());
   Registry::Instance().task_descriptions.pop();

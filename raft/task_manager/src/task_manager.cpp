@@ -8,8 +8,9 @@
 namespace abeille {
 namespace raft {
 
-error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id) {
+error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id, const Bytes &lib) {
   auto task_wrapper = new TaskWrapper();
+  task_wrapper->set_lib(lib);
   task_wrapper->set_task_data(task_data);
   task_wrapper->set_allocated_task_id(new TaskID(task_id));
 

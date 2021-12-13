@@ -11,7 +11,7 @@
 #include <thread>
 #include <vector>
 
-#include "common/utils/include/errors.hpp"
+#include "common/errors/include/errors.hpp"
 
 namespace abeille {
 namespace rpc {

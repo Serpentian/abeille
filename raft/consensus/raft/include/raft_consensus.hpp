@@ -6,13 +6,13 @@
 #include <memory>
 #include <thread>
 
-#include "raft/core/include/core.hpp"
-#include "raft/consensus/log/include/log.hpp"
-#include "raft/consensus/state_machine/include/state_machine.hpp"
-#include "raft/consensus/raft_pool/include/peer.hpp"
+#include "common/errors/include/errors.hpp"
 #include "common/rpc/proto/abeille.pb.h"
-#include "common/utils/include/errors.hpp"
 #include "common/utils/include/types.hpp"
+#include "raft/consensus/log/include/log.hpp"
+#include "raft/consensus/raft_pool/include/peer.hpp"
+#include "raft/consensus/state_machine/include/state_machine.hpp"
+#include "raft/core/include/core.hpp"
 
 namespace abeille {
 namespace raft {
@@ -41,10 +41,8 @@ class RaftConsensus {
   ~RaftConsensus();
 
   // process RPCs from another server
-  void HandleAppendEntry(const AppendEntryRequest *msg,
-                         AppendEntryResponse *resp);
-  void HandleRequestVote(const RequestVoteRequest *msg,
-                         RequestVoteResponse *resp);
+  void HandleAppendEntry(const AppendEntryRequest *msg, AppendEntryResponse *resp);
+  void HandleRequestVote(const RequestVoteRequest *msg, RequestVoteResponse *resp);
 
   // Starts shutdown timerThreadMain
   void Run();
@@ -93,8 +91,7 @@ class RaftConsensus {
   TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(500));
 
   // when the next heartbeat should be sent
-  TimeDuration HEARTBEAT_PERIOD_ =
-      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
+  TimeDuration HEARTBEAT_PERIOD_ = std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
 
   // the time at which timerThreadMain() should start a new election
   TimePoint start_new_election_at_ = TimePoint::max();
