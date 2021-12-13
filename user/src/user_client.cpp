@@ -3,17 +3,15 @@
 #include <chrono>
 #include <vector>
 
-#include "user/include/registry.hpp"
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
+#include "user/include/registry.hpp"
 
 using grpc::ClientContext;
 using grpc::Status;
 
 namespace abeille {
 namespace user {
-
-Client::Client(const std::vector<std::string> &cluster_addresses) : UserClient(cluster_addresses) {}
 
 void Client::CommandHandler(const ConnResp &resp) {
   error err;

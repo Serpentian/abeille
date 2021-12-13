@@ -7,10 +7,10 @@
 #include <unordered_map>
 #include <vector>
 
-#include "raft/core/include/core.hpp"
 #include "common/rpc/include/service.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/errors.hpp"
+#include "raft/core/include/core.hpp"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;
@@ -27,7 +27,6 @@ class WorkerServiceImpl final : public WorkerServiceSpec {
  public:
   struct ClientWrapper {
     TaskWrapper task_wrapper;
-    uint64_t payload = 0;
     std::queue<WorkerCommand> commands;
     WorkerStatus status = WORKER_STATUS_IDLE;
   };

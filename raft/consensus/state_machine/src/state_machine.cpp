@@ -1,4 +1,5 @@
 #include "raft/consensus/state_machine/include/state_machine.hpp"
+
 #include "common/utils/include/logger.hpp"
 
 #define ASSIGNED TaskStatus::TASK_STATUS_ASSIGNED;
@@ -9,9 +10,8 @@ namespace raft {
 
 void StateMachine::Commit(Index index) noexcept {
   // log will be refactored to singleton
-  LOG_TRACE();
   Index last_log_index = core_->raft_->log_->LastIndex();
-  Index max_idx =  last_log_index >= index ? index : last_log_index;
+  Index max_idx = last_log_index >= index ? index : last_log_index;
 
   for (Index idx = commit_index_ + 1; idx <= max_idx; ++idx) {
     auto status = applyCommand((*core_->raft_->log_)[idx]);

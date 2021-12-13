@@ -12,7 +12,8 @@ namespace raft {
 void WorkerServiceImpl::ConnectHandler(uint64_t client_id) {
   LOG_INFO("worker connection from [%s]", uint2address(client_id).c_str());
   client_ids_.push_back(client_id);
-  auto &cw = client_wrappers_[client_id];
+  client_wrappers_[client_id];
+  LOG_DEBUG("[%s]", WorkerStatus_Name(client_wrappers_[client_id].status).c_str());
 }
 
 void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
@@ -32,9 +33,8 @@ void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
   }
 
   auto command = cw.commands.front();
-  cw.commands.pop();
-
   resp.set_command(command);
+  cw.commands.pop();
 
   switch (command) {
     case WORKER_COMMAND_ASSIGN:
@@ -85,8 +85,6 @@ void WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw, const ConnReq &
 
 // TODO: refactor this crap
 error WorkerServiceImpl::AssignTask(const TaskID &task_id, uint64_t &worker_id) {
-  LOG_DEBUG("assigning task#[%llu]", task_id);
-
   while (client_ids_.empty()) {
     LOG_WARN("no workers are connected, waiting...");
     std::this_thread::sleep_for(std::chrono::seconds(3));
@@ -94,8 +92,9 @@ error WorkerServiceImpl::AssignTask(const TaskID &task_id, uint64_t &worker_id) 
 
   // round-robin load balancing
   size_t count = 0;
-  auto &cw = client_wrappers_[client_ids_[curr_client_id_]];
-  while (cw.status == WORKER_STATUS_DOWN) {
+  curr_client_id_ = (curr_client_id_ + 1) % client_ids_.size();
+  auto status = client_wrappers_[client_ids_[curr_client_id_]].status;
+  while (status == WORKER_STATUS_DOWN) {
     ++count;
     if (count == client_ids_.size()) {
       count = 0;
@@ -103,17 +102,16 @@ error WorkerServiceImpl::AssignTask(const TaskID &task_id, uint64_t &worker_id) 
       std::this_thread::sleep_for(std::chrono::seconds(3));
     }
     curr_client_id_ = (curr_client_id_ + 1) % client_ids_.size();
-    cw = client_wrappers_[client_ids_[curr_client_id_]];
+    status = client_wrappers_[client_ids_[curr_client_id_]].status;
   }
 
+  auto &cw = client_wrappers_[client_ids_[curr_client_id_]];
   cw.task_wrapper.set_allocated_task_id(new TaskID(task_id));
-  cw.status = WORKER_STATUS_BUSY;
   cw.commands.push(WORKER_COMMAND_ASSIGN);
 
   worker_id = client_ids_[curr_client_id_];
-  LOG_DEBUG("assigned task#[%llu] to [%s]", task_id, uint2address(worker_id).c_str());
-
-  curr_client_id_ = (curr_client_id_ + 1) % client_ids_.size();
+  LOG_DEBUG("[%llu]-[%s]-[%s]-[%s]", worker_id, uint2address(worker_id).c_str(), WorkerStatus_Name(cw.status).c_str(),
+            task_id.filename().c_str());
 
   return error();
 }
@@ -135,12 +133,8 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
 }
 
 void WorkerServiceImpl::DisconnectHandler(uint64_t client_id) {
+  client_wrappers_[client_id].status = WORKER_STATUS_DOWN;
   LOG_WARN("connection with worker [%s] was lost", uint2address(client_id).c_str());
-  auto it = client_wrappers_.find(client_id);
-  if (it == client_wrappers_.end()) {
-    LOG_ERROR("unregistered client was disconnected");
-  }
-  it->second.status = WORKER_STATUS_DOWN;
 }
 
 }  // namespace raft

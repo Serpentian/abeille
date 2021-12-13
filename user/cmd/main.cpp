@@ -1,15 +1,14 @@
 #include <google/protobuf/util/json_util.h>
 
+#include <atomic>
 #include <csignal>
-#include <memory>
 #include <string>
-#include <vector>
 
+#include "common/client_config/include/client_config.hpp"
+#include "common/utils/include/cli.hpp"
 #include "linenoise.hpp"
 #include "user/include/commands.hpp"
 #include "user/include/user_client.hpp"
-#include "common/utils/include/cli.hpp"
-#include "common/client_config/include/client_config.hpp"
 
 using abeille::cli::CLI;
 using abeille::common::ClientConfig;
@@ -17,10 +16,10 @@ using abeille::user::Client;
 
 // ud user/data/test.json
 
-bool shutdown = false;
+std::atomic<bool> shutdown = false;
 abeille::user::commands::Wrapper wrapper;
 
-void Shutdown() { wrapper.user_client.Shutdown(); }
+void onShutdown() { wrapper.user_client.Shutdown(); }
 
 void RunCLI() {
   CLI cli(wrapper.handlers, wrapper.helper);
@@ -33,18 +32,19 @@ void RunCLI() {
     }
     linenoise::AddHistory(line.c_str());
   }
+
   if (!shutdown) {
-    Shutdown();
+    shutdown = true;
   }
 }
 
-void SignalHandler(int signal) { shutdown = true; }
+void signalHandler(int signal) { shutdown = true; }
 
-void ListenShutdown() {
+void listenShutdown() {
   while (!shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
-  Shutdown();
+  onShutdown();
 }
 
 int main(int argc, char *argv[]) {
@@ -60,13 +60,21 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  wrapper.user_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  err = wrapper.user_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  if (!err.ok()) {
+    std::cout << err.what() << std::endl;
+    return -1;
+  }
 
-  std::signal(SIGINT, SignalHandler);
-  std::thread(ListenShutdown).detach();
+  std::thread([&] {
+    wrapper.user_client.Run();
+    if (!shutdown) {
+      RunCLI();
+    }
+  }).detach();
 
-  wrapper.RunUserClient();
-  std::thread([] { RunCLI(); }).join();
+  std::signal(SIGINT, signalHandler);
+  std::thread(listenShutdown).join();
 
   return 0;
 }

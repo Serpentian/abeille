@@ -29,7 +29,7 @@ using WorkerClient = abeille::rpc::Client<ConnReq, ConnResp, WorkerService>;
 
 class Client : public WorkerClient {
  public:
-  Client(const std::vector<std::string> &cluster_addresses) noexcept : WorkerClient(cluster_addresses) {}
+  Client() noexcept {}
 
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;

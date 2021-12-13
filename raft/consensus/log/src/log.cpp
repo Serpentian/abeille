@@ -1,4 +1,5 @@
 #include "raft/consensus/log/include/log.hpp"
+
 #include "common/utils/include/logger.hpp"
 
 namespace abeille {
@@ -13,10 +14,7 @@ size_t Log::Purge(Index index) noexcept {
   return count;
 }
 
-void Log::Append(Log::EntryConstReference entry) noexcept {
-  LOG_TRACE();
-  log_.push_back(entry);
-}
+void Log::Append(Log::EntryConstReference entry) noexcept { log_.push_back(entry); }
 
 Term Log::LastTerm() const noexcept {
   if (log_.empty()) {

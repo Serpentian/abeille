@@ -6,8 +6,6 @@
 
 #include "common/rpc/proto/abeille.grpc.pb.h"
 
-static const uint64_t shift_mask[] = {40, 32, 24, 16};
-
 uint64_t address2uint(const std::string &address);
 
 std::string uint2address(uint64_t n);

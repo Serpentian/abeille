@@ -13,30 +13,17 @@ using abeille::common::ClientConfig;
 using abeille::worker::Client;
 
 bool shutdown = false;
-std::unique_ptr<Client> worker_client;
+Client worker_client;
 
-void signal_handler(int signal) { shutdown = true; }
+void onShutdown() { worker_client.Shutdown(); }
 
-void run() {
-  worker_client =
-      std::make_unique<Client>(ClientConfig::Instance().cluster_addresses);
+void signalHandler(int signal) { shutdown = true; }
 
-  error err = worker_client->Run();
-  if (!err.ok()) {
-    LOG_ERROR(err.what().c_str());
-  }
-}
-
-void listen_shutdown() {
-  while (true) {
-    if (shutdown) {
-      if (worker_client) {
-        worker_client->Shutdown();
-      }
-      break;
-    }
+void listenShutdown() {
+  while (!shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
+  onShutdown();
 }
 
 int main(int argc, char *argv[]) {
@@ -52,10 +39,16 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  std::signal(SIGINT, signal_handler);
-  auto shutdown_thread = std::thread(&listen_shutdown);
-  run();
-  shutdown_thread.join();
+  err = worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  if (!err.ok()) {
+    std::cout << err.what() << std::endl;
+    return -1;
+  }
+
+  std::thread([&] { worker_client.Run(); }).detach();
+
+  std::signal(SIGINT, signalHandler);
+  std::thread(listenShutdown).join();
 
   return 0;
 }

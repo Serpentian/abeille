@@ -3,8 +3,8 @@
 
 #include <grpcpp/grpcpp.h>
 
+#include <atomic>
 #include <condition_variable>
-#include <functional>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -24,30 +24,35 @@ class Client {
   using SvcStub = typename Svc::Stub;
 
   Client() = default;
-  explicit Client(const std::vector<std::string> &cluster_addresses) noexcept : cluster_addresses_(cluster_addresses) {}
-  ~Client() = default;
+  ~Client() noexcept {
+    if (!shutdown_) {
+      Shutdown();
+    }
+  }
 
-  void SetClusterAddresses(const std::vector<std::string> &cluster_addresses) {
+  error SetClusterAddresses(const std::vector<std::string> &cluster_addresses) noexcept {
+    if (cluster_addresses.empty()) {
+      return error("empty cluster addresses");
+    }
     cluster_addresses_ = cluster_addresses;
+    return error();
   }
 
   virtual void CommandHandler(const ConnResp &resp) = 0;
-
   virtual void StatusHandler(ConnReq &req) = 0;
 
-  error Run() {
+  void Run() {
     address_ = cluster_addresses_[0];
     std::thread(&Client::connect, this).detach();
 
     std::unique_lock<std::mutex> lk(mutex_);
     cv_.wait(lk, [&] { return connected_ || shutdown_; });
-
-    return error();
   }
 
   void Shutdown() {
-    LOG_INFO("shutting down...");
+    ctx_->TryCancel();
     shutdown_ = true;
+    LOG_INFO("shutting down...");
   }
 
  protected:
@@ -56,14 +61,12 @@ class Client {
       // try to connect to the server; last stream and context are preserved
       std::lock_guard<std::mutex> lk(mutex_);
 
-      createStub();
       size_t index = 0;
       while (!handshake() && !shutdown_) {
         LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
 
         index = (index + 1) % cluster_addresses_.size();
         address_ = cluster_addresses_[index];
-        createStub();
 
         std::this_thread::sleep_for(std::chrono::seconds(3));
       }
@@ -82,16 +85,17 @@ class Client {
     keepAlive();
   }
 
-  void createStub() {
-    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
-    stub_ptr_ = Svc::NewStub(channel);
-  }
-
   bool handshake() {
+    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
+    stub_ = Svc::NewStub(channel);
+
+    ctx_ = std::make_unique<ClientContext>();
+    connect_stream_ = stub_->Connect(ctx_.get());
+
     ConnReq req;
-    connect_ctx_ = std::make_unique<ClientContext>();
-    connect_stream_ = stub_ptr_->Connect(connect_ctx_.get());
-    return connect_stream_->Write(req);
+    bool ok = connect_stream_->Write(req);
+
+    return ok;
   }
 
   void keepAlive() {
@@ -107,17 +111,19 @@ class Client {
 
     connected_ = false;
     connect_stream_->WritesDone();
-    LOG_INFO("disconnected from the server...");
 
     // if were not shutdown, we need to try to reconnect
     if (!shutdown_) {
+      LOG_WARN("disconnected from the server, trying to reconnect...");
       connect();
     }
+
+    LOG_INFO("disconnected from the server");
   }
 
  protected:
-  bool shutdown_ = false;
-  bool connected_ = false;
+  std::atomic<bool> shutdown_ = false;
+  std::atomic<bool> connected_ = false;
 
   std::string address_;
   std::vector<std::string> cluster_addresses_;
@@ -125,9 +131,9 @@ class Client {
   std::mutex mutex_;
   std::condition_variable cv_;
 
-  std::unique_ptr<ClientContext> connect_ctx_ = nullptr;
+  std::unique_ptr<ClientContext> ctx_ = nullptr;
+  std::unique_ptr<SvcStub> stub_ = nullptr;
   std::unique_ptr<ConnStream> connect_stream_ = nullptr;
-  std::unique_ptr<SvcStub> stub_ptr_ = nullptr;
 };
 
 }  // namespace rpc

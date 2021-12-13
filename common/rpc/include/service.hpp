@@ -3,11 +3,10 @@
 
 #include <grpc/grpc.h>
 
+#include <thread>
 #include <unordered_map>
 
-#include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/convert.hpp"
-#include "common/utils/include/logger.hpp"
 
 using grpc::ServerContext;
 using grpc::ServerReaderWriter;

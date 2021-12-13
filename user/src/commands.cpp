@@ -7,11 +7,11 @@
 #include <fstream>
 #include <sstream>
 
+#include "common/utils/include/errors.hpp"
+#include "common/utils/include/logger.hpp"
 #include "user/include/data_processor.hpp"
 #include "user/include/registry.hpp"
 #include "user/model/proto/task.pb.h"
-#include "common/utils/include/errors.hpp"
-#include "common/utils/include/logger.hpp"
 
 namespace abeille {
 namespace user {
@@ -26,8 +26,6 @@ Wrapper::Wrapper() noexcept {
              "accordance to the proto file)"},
             {"status", "prints current status of all tasks"}};
 }
-
-void Wrapper::RunUserClient() { user_client.Run(); }
 
 std::string UploadData(CLI::args_type args) {
   if (args.size() != 2) {
