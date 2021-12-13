@@ -13,6 +13,8 @@ namespace abeille {
 namespace user {
 namespace commands {
 
+static constexpr const char SHARED_LIBRARY_FILEPATH[] = "build/user/libtask.so";
+
 struct Wrapper {
   Wrapper() noexcept;
   void RunUserClient();

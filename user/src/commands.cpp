@@ -50,7 +50,7 @@ std::string UploadData(CLI::args_type args) {
     return status.message().as_string();
   }
 
-  std::ifstream lib_file("build/user/libtask.so");
+  std::ifstream lib_file(SHARED_LIBRARY_FILEPATH);
   if (!lib_file.good()) {
     return "failed to open the lib file";
   }
