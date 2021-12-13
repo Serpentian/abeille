@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "user/include/data_processor.hpp"
 #include "user/include/registry.hpp"
 #include "user/model/proto/task.pb.h"
 #include "utils/include/errors.hpp"
@@ -60,11 +61,20 @@ std::string UploadData(CLI::args_type args) {
 }
 
 std::string Status(CLI::args_type args) {
-  if (args.size() < 2) {
-    return "error: invalid usage";
+  if (Registry::Instance().task_results.empty()) {
+    return "no tasks were uploaded yet";
   }
-  // TODO: implement me
-  return "status";
+
+  auto it = Registry::Instance().task_results.begin();
+  auto end = Registry::Instance().task_results.end();
+
+  std::stringstream sstream;
+  while (it != end) {
+    sstream << it->first << ": " << TaskResultAsString(it->second) << std::endl;
+    ++it;
+  }
+
+  return sstream.str();
 }
 
 }  // namespace commands

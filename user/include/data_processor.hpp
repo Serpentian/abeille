@@ -7,7 +7,8 @@
 namespace abeille {
 namespace user {
 
-error ProcessData(const Task::Data &task_data, Task::Result &task_result);
+error ProcessTaskData(const Task::Data &task_data, Task::Result &task_result);
+std::string TaskResultAsString(const Task::Result &task_result);
 
 }  // namespace user
 }  // namespace abeille

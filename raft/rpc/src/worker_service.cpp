@@ -13,7 +13,6 @@ void WorkerServiceImpl::ConnectHandler(uint64_t client_id) {
   LOG_INFO("worker connection from [%s]", uint2address(client_id).c_str());
   client_ids_.push_back(client_id);
   auto &cw = client_wrappers_[client_id];
-  cw.status = WORKER_STATUS_IDLE;
 }
 
 void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
@@ -136,6 +135,7 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
 }
 
 void WorkerServiceImpl::DisconnectHandler(uint64_t client_id) {
+  LOG_WARN("connection with worker [%s] was lost", uint2address(client_id).c_str());
   auto it = client_wrappers_.find(client_id);
   if (it == client_wrappers_.end()) {
     LOG_ERROR("unregistered client was disconnected");

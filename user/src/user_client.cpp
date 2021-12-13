@@ -38,8 +38,7 @@ void Client::CommandHandler(const ConnResp &resp) {
 
 error Client::UploadData(const Task::Data &task_data, const std::string &filename) {
   status_ = USER_STATUS_UPLOAD_DATA;
-  Registry::Instance().filenames.push(filename);
-  Registry::Instance().task_datas.push(task_data);
+  Registry::Instance().task_descriptions.push({filename, task_data});
   std::unique_lock<std::mutex> lk(mutex_);
   cv_.wait(lk, [&] { return status_ == USER_STATUS_IDLE; });
   return error();
@@ -55,9 +54,7 @@ error Client::handleCommandRedirect(const ConnResp &resp) {
 }
 
 error Client::handleCommandAssign(const ConnResp &resp) {
-  LOG_DEBUG("[%s] was assigned", resp.task_state().task_id().filename().c_str());
-  LOG_DEBUG("your id [%llu]", resp.task_state().task_id().client_id());
-  // TODO: implement me
+  LOG_INFO("[%s] was assigned", resp.task_state().task_id().filename().c_str());
   return error();
 }
 
@@ -66,9 +63,12 @@ error Client::handleCommandResult(const ConnResp &resp) {
     return error("empty result");
   }
 
+  std::string filename = resp.task_state().task_id().filename();
+  LOG_INFO("recieved result for [%s]", filename.c_str());
+
   Task::Result task_result;
   task_result.ParseFromString(resp.task_state().task_result());
-  LOG_DEBUG("recieved result = [%d]", task_result.result());
+  Registry::Instance().task_results.insert_or_assign(filename, task_result);
 
   return error();
 }
@@ -99,19 +99,14 @@ void Client::StatusHandler(ConnReq &req) {
 }
 
 error Client::handleStatusUploadData(ConnReq &req) {
-  if (Registry::Instance().task_datas.empty()) {
-    return error("empty task data queue");
+  if (Registry::Instance().task_descriptions.empty()) {
+    return error("empty task descriptions queue");
   }
 
-  if (Registry::Instance().filenames.empty()) {
-    return error("empty filenames queue");
-  }
-
-  req.set_filename(Registry::Instance().filenames.front());
-  Registry::Instance().filenames.front();
-
-  req.set_task_data(Registry::Instance().task_datas.front().SerializeAsString());
-  Registry::Instance().task_datas.pop();
+  auto &task_description = Registry::Instance().task_descriptions.front();
+  req.set_filename(task_description.filename);
+  req.set_task_data(task_description.task_data.SerializeAsString());
+  Registry::Instance().task_descriptions.pop();
 
   return error();
 }

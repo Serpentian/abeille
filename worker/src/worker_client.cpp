@@ -60,7 +60,7 @@ void Client::processTaskData(const Bytes &task_data) {
   td.ParseFromString(task_data);
 
   Task::Result ts;
-  abeille::user::ProcessData(td, ts);
+  abeille::user::ProcessTaskData(td, ts);
   task_result_ = ts.SerializeAsString();
 
   status_ = WORKER_STATUS_COMPLETED;

@@ -51,7 +51,6 @@ class Service : public Svc {
     }
 
     DisconnectHandler(client_id);
-    LOG_WARN("connection with [%s] was lost", address.c_str());
 
     return Status::OK;
   }
