@@ -12,7 +12,7 @@
 using abeille::common::ClientConfig;
 using abeille::worker::Client;
 
-static constexpr const char LIBS_DIR_PATH[] = "worker/data";
+static constexpr const char LIBS_DIR_PATH[] = "worker/data/";
 
 bool shutdown = false;
 Client worker_client(LIBS_DIR_PATH);
