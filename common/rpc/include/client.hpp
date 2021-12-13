@@ -4,9 +4,7 @@
 #include <grpcpp/grpcpp.h>
 
 #include <atomic>
-#include <condition_variable>
 #include <memory>
-#include <mutex>
 #include <thread>
 
 #include "common/utils/include/errors.hpp"
@@ -44,9 +42,6 @@ class Client {
   void Run() {
     address_ = cluster_addresses_[0];
     std::thread(&Client::connect, this).detach();
-
-    std::unique_lock<std::mutex> lk(mutex_);
-    cv_.wait(lk, [&] { return connected_ || shutdown_; });
   }
 
   void Shutdown() {
@@ -57,30 +52,23 @@ class Client {
 
  protected:
   void connect() {
-    {
-      // try to connect to the server; last stream and context are preserved
-      std::lock_guard<std::mutex> lk(mutex_);
+    size_t index = 0;
+    while (!handshake() && !shutdown_) {
+      LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
 
-      size_t index = 0;
-      while (!handshake() && !shutdown_) {
-        LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
+      index = (index + 1) % cluster_addresses_.size();
+      address_ = cluster_addresses_[index];
 
-        index = (index + 1) % cluster_addresses_.size();
-        address_ = cluster_addresses_[index];
-
-        std::this_thread::sleep_for(std::chrono::seconds(3));
-      }
-
-      // if were shutdown, notify and return to perform shutdown
-      if (shutdown_) {
-        cv_.notify_one();
-        return;
-      }
-
-      LOG_INFO("successfully connected to [%s]", address_.c_str());
-      connected_ = true;
+      std::this_thread::sleep_for(std::chrono::seconds(3));
     }
-    cv_.notify_one();
+
+    // if were shutdown, return to perform shutdown
+    if (shutdown_) {
+      return;
+    }
+
+    LOG_INFO("successfully connected to [%s]", address_.c_str());
+    connected_ = true;
 
     keepAlive();
   }
@@ -116,9 +104,9 @@ class Client {
     if (!shutdown_) {
       LOG_WARN("disconnected from the server, trying to reconnect...");
       connect();
+    } else {
+      LOG_INFO("disconnected from the server");
     }
-
-    LOG_INFO("disconnected from the server");
   }
 
  protected:
@@ -127,9 +115,6 @@ class Client {
 
   std::string address_;
   std::vector<std::string> cluster_addresses_;
-
-  std::mutex mutex_;
-  std::condition_variable cv_;
 
   std::unique_ptr<ClientContext> ctx_ = nullptr;
   std::unique_ptr<SvcStub> stub_ = nullptr;
