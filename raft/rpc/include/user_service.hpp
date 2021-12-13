@@ -5,11 +5,11 @@
 #include <unordered_set>
 #include <vector>
 
-#include "raft/consensus/include/raft_consensus.hpp"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
 #include "raft/task_manager/include/task_manager.hpp"
-#include "rpc/include/service.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
-#include "utils/include/types.hpp"
+#include "common/rpc/include/service.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/types.hpp"
 
 using grpc::ServerContext;
 using grpc::Status;

@@ -9,7 +9,7 @@
 #include "raft/rpc/include/raft_service.hpp"
 #include "raft/rpc/include/user_service.hpp"
 #include "raft/rpc/include/worker_service.hpp"
-#include "utils/include/logger.hpp"
+#include "common/utils/include/logger.hpp"
 
 using abeille::rpc::ServiceInfo;
 

@@ -8,7 +8,7 @@
 
 #include "raft/config/include/config.hpp"
 #include "raft/core/include/core.hpp"
-#include "utils/include/logger.hpp"
+#include "common/utils/include/logger.hpp"
 
 // FIXME: some threads don't get joined
 using abeille::Config;

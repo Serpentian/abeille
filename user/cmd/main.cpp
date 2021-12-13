@@ -5,11 +5,11 @@
 #include <string>
 #include <vector>
 
-#include "common/include/client_config.hpp"
 #include "linenoise.hpp"
 #include "user/include/commands.hpp"
 #include "user/include/user_client.hpp"
-#include "utils/include/cli.hpp"
+#include "common/utils/include/cli.hpp"
+#include "common/client_config/include/client_config.hpp"
 
 using abeille::cli::CLI;
 using abeille::common::ClientConfig;

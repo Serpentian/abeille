@@ -3,8 +3,8 @@
 #include <iterator>
 #include <thread>
 
-#include "utils/include/convert.hpp"
-#include "utils/include/logger.hpp"
+#include "common/utils/include/convert.hpp"
+#include "common/utils/include/logger.hpp"
 
 namespace abeille {
 namespace raft {

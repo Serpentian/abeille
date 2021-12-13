@@ -8,14 +8,14 @@
 #include <memory>
 
 #include "raft/config/include/config.hpp"
-#include "raft/consensus/include/raft_consensus.hpp"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
+#include "raft/consensus/raft_pool/include/raft_pool.hpp"
 #include "raft/rpc/include/raft_service.hpp"
 #include "raft/rpc/include/user_service.hpp"
 #include "raft/rpc/include/worker_service.hpp"
 #include "raft/task_manager/include/task_manager.hpp"
-#include "raft/thread_pools/include/raft_pool.hpp"
-#include "rpc/include/server.hpp"
-#include "utils/include/errors.hpp"
+#include "common/rpc/include/server.hpp"
+#include "common/utils/include/errors.hpp"
 
 using abeille::rpc::Server;
 

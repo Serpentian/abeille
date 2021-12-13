@@ -2,7 +2,7 @@
 #define ABEILLE_USER_DATA_PROCESSOR_HPP_
 
 #include "user/model/proto/task.pb.h"
-#include "utils/include/errors.hpp"
+#include "common/utils/include/errors.hpp"
 
 namespace abeille {
 namespace user {

@@ -1,9 +1,9 @@
 #ifndef ABEILLE_USER_COMMANDS_HPP_
 #define ABEILLE_USER_COMMANDS_HPP_
 
-#include "common/include/client_config.hpp"
+#include "common/client_config/include/client_config.hpp"
+#include "common/utils/include/cli.hpp"
 #include "user_client.hpp"
-#include "utils/include/cli.hpp"
 
 using abeille::cli::CLI;
 using abeille::common::ClientConfig;

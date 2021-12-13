@@ -9,12 +9,12 @@
 #include <unordered_map>
 #include <vector>
 
-#include "rpc/include/client.hpp"
-#include "rpc/proto/abeille.grpc.pb.h"
+#include "common/rpc/include/client.hpp"
+#include "common/rpc/proto/abeille.grpc.pb.h"
+#include "common/utils/include/errors.hpp"
+#include "common/utils/include/logger.hpp"
+#include "common/utils/include/types.hpp"
 #include "user/model/proto/task.pb.h"
-#include "utils/include/errors.hpp"
-#include "utils/include/logger.hpp"
-#include "utils/include/types.hpp"
 
 using grpc::Channel;
 using grpc::ClientContext;

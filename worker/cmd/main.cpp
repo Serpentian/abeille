@@ -4,9 +4,9 @@
 #include <thread>
 #include <vector>
 
-#include "common/include/client_config.hpp"
-#include "utils/include/convert.hpp"
-#include "utils/include/logger.hpp"
+#include "common/client_config/include/client_config.hpp"
+#include "common/utils/include/convert.hpp"
+#include "common/utils/include/logger.hpp"
 #include "worker/include/worker_client.hpp"
 
 using abeille::common::ClientConfig;

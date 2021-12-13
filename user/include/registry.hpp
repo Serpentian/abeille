@@ -5,7 +5,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "rpc/proto/abeille.grpc.pb.h"
+#include "common/rpc/proto/abeille.grpc.pb.h"
 
 namespace abeille {
 namespace user {
