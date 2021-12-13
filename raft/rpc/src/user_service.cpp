@@ -25,10 +25,10 @@ void UserServiceImpl::ConnectHandler(uint64_t client_id) {
 }
 
 void UserServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
-  resp.set_leader_id(raft_consensus_->LeaderID());
+  resp.set_leader_id(raft_consensus_.GetLeaderID());
 
   // check if we are the leader
-  if (!raft_consensus_->IsLeader()) {
+  if (!raft_consensus_.IsLeader()) {
     LOG_INFO("redirecting [%s] to the leader...", uint2address(client_id).c_str());
     resp.set_command(USER_COMMAND_REDIRECT);
     return;
@@ -115,7 +115,7 @@ error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw, const ConnReq &
   task_state.mutable_task_id()->set_client_id(cw.client_id);
   task_state.mutable_task_id()->set_filename(req.filename());
 
-  error err = task_mgr_->UploadTaskData(req.task_data(), task_state.task_id(), req.lib());
+  error err = task_mgr_.UploadTaskData(req.task_data(), task_state.task_id(), req.lib());
   if (!err.ok()) {
     return err;
   }

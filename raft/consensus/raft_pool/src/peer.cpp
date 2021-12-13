@@ -3,22 +3,19 @@
 #include "common/rpc/proto/abeille.pb.h"
 #include "common/utils/include/logger.hpp"
 
-// Must be replace with the logging system in the future
-
 namespace abeille {
 namespace raft {
 
 Peer::Peer(std::shared_ptr<grpc::Channel> channel,
-           std::shared_ptr<RaftConsensus> raft, uint64_t id) noexcept
+           Peer::RaftRef raft, uint64_t id) noexcept
     : id_(id),
-      stub_(RaftService::NewStub(channel)),
       raft_(raft),
-      next_index_(raft_->log_->LastIndex() + 1) {}
+      stub_(RaftService::NewStub(channel)),
+      next_index_(raft_.log_->LastIndex() + 1) {}
 
 void Peer::Run(std::shared_ptr<Peer> self) noexcept {
   LOG_INFO("Starting peer thread for server %lu", id_);
-  raft_->AddPeer();
-  std::thread(&RaftConsensus::peerThreadMain, raft_, self).detach();
+  std::thread(&RaftConsensus::peerThreadMain, &raft_, self).detach();
 }
 
 void Peer::BeginRequestVote() noexcept {
@@ -27,7 +24,7 @@ void Peer::BeginRequestVote() noexcept {
 }
 
 void Peer::UpdatePeer() noexcept {
-  next_index_ = raft_->log_->LastIndex() + 1;
+  next_index_ = raft_.log_->LastIndex() + 1;
   match_index_ = 0;
 }
 

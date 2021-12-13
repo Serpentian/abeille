@@ -238,7 +238,6 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT ClientRPCConfigDefaultTypeInter
 constexpr RaftConfig::RaftConfig(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : peers_()
-  , workers_()
   , user_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , raft_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , worker_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string){}
@@ -386,7 +385,6 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::RaftConfig, raft_address_),
   PROTOBUF_FIELD_OFFSET(::RaftConfig, worker_address_),
   PROTOBUF_FIELD_OFFSET(::RaftConfig, peers_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, workers_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::TaskID)},
@@ -4516,8 +4514,7 @@ class RaftConfig::_Internal {
 RaftConfig::RaftConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
                          bool is_message_owned)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
-  peers_(arena),
-  workers_(arena) {
+  peers_(arena) {
   SharedCtor();
   if (!is_message_owned) {
     RegisterArenaDtor(arena);
@@ -4526,8 +4523,7 @@ RaftConfig::RaftConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
 }
 RaftConfig::RaftConfig(const RaftConfig& from)
   : ::PROTOBUF_NAMESPACE_ID::Message(),
-      peers_(from.peers_),
-      workers_(from.workers_) {
+      peers_(from.peers_) {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   user_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   if (!from._internal_user_address().empty()) {
@@ -4584,7 +4580,6 @@ void RaftConfig::Clear() {
   (void) cached_has_bits;
 
   peers_.Clear();
-  workers_.Clear();
   user_address_.ClearToEmpty();
   raft_address_.ClearToEmpty();
   worker_address_.ClearToEmpty();
@@ -4636,20 +4631,6 @@ const char* RaftConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID:
             CHK_(ptr);
             if (!ctx->DataAvailable(ptr)) break;
           } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<34>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // repeated string workers = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            auto str = _internal_add_workers();
-            ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-            CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.workers"));
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<42>(ptr));
         } else goto handle_unusual;
         continue;
       default: {
@@ -4721,16 +4702,6 @@ failure:
     target = stream->WriteString(4, s, target);
   }
 
-  // repeated string workers = 5;
-  for (int i = 0, n = this->_internal_workers_size(); i < n; i++) {
-    const auto& s = this->_internal_workers(i);
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      s.data(), static_cast<int>(s.length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.workers");
-    target = stream->WriteString(5, s, target);
-  }
-
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -4753,14 +4724,6 @@ size_t RaftConfig::ByteSizeLong() const {
   for (int i = 0, n = peers_.size(); i < n; i++) {
     total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
       peers_.Get(i));
-  }
-
-  // repeated string workers = 5;
-  total_size += 1 *
-      ::PROTOBUF_NAMESPACE_ID::internal::FromIntSize(workers_.size());
-  for (int i = 0, n = workers_.size(); i < n; i++) {
-    total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-      workers_.Get(i));
   }
 
   // string user_address = 1;
@@ -4813,7 +4776,6 @@ void RaftConfig::MergeFrom(const RaftConfig& from) {
   (void) cached_has_bits;
 
   peers_.MergeFrom(from.peers_);
-  workers_.MergeFrom(from.workers_);
   if (!from._internal_user_address().empty()) {
     _internal_set_user_address(from._internal_user_address());
   }
@@ -4841,7 +4803,6 @@ void RaftConfig::InternalSwap(RaftConfig* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   peers_.InternalSwap(&other->peers_);
-  workers_.InternalSwap(&other->workers_);
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &user_address_, GetArenaForAllocation(),

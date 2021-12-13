@@ -17,10 +17,10 @@ void WorkerServiceImpl::ConnectHandler(uint64_t client_id) {
 }
 
 void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
-  resp.set_leader_id(core_->raft_->LeaderID());
+  resp.set_leader_id(core_.raft_->GetLeaderID());
 
   // check if we are the leader
-  if (!core_->raft_->IsLeader()) {
+  if (!core_.raft_->IsLeader()) {
     LOG_INFO("redirecting [%s] to the leader...", uint2address(client_id).c_str());
     resp.set_command(WORKER_COMMAND_REDIRECT);
     return;
@@ -81,7 +81,7 @@ void WorkerServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {
 
 void WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw, const ConnReq &req) {
   LOG_DEBUG("worker has finished task#[%s]", req.task_state().task_id().filename().c_str());
-  core_->task_mgr_->UploadTaskResult(req.task_state().task_id(), req.task_state().task_result());
+  core_.task_mgr_->UploadTaskResult(req.task_state().task_id(), req.task_state().task_result());
 }
 
 // TODO: refactor this crap

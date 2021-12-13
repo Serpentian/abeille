@@ -161,6 +161,5 @@ message RaftConfig {
   string raft_address = 2;
   string worker_address = 3;
   repeated string peers = 4;
-  repeated string workers = 5;
 }
 

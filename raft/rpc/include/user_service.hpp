@@ -26,8 +26,8 @@ class UserServiceImpl final : public UserServiceSpec {
  public:
   using ConnReq = UserConnectRequest;
   using ConnResp = UserConnectResponse;
-  using RaftConsensusPtr = std::shared_ptr<RaftConsensus>;
-  using TaskManagerPtr = std::shared_ptr<TaskManager>;
+  using RaftRef = RaftConsensus&;
+  using TaskManagerRef = TaskManager&;
 
   struct ClientWrapper {
     uint64_t client_id = 0;
@@ -36,7 +36,7 @@ class UserServiceImpl final : public UserServiceSpec {
     UserStatus status = USER_STATUS_IDLE;
   };
 
-  UserServiceImpl(RaftConsensusPtr raft_consensus, TaskManagerPtr task_mgr) noexcept
+  UserServiceImpl(RaftRef raft_consensus, TaskManagerRef task_mgr) noexcept
       : raft_consensus_(raft_consensus), task_mgr_(task_mgr){};
 
   void ConnectHandler(uint64_t client_id) override;
@@ -53,9 +53,8 @@ class UserServiceImpl final : public UserServiceSpec {
   error handleStatusUploadData(ClientWrapper &cw, const ConnReq &req);
 
  private:
-  RaftConsensusPtr raft_consensus_ = nullptr;
-  TaskManagerPtr task_mgr_ = nullptr;
-
+  RaftRef raft_consensus_;
+  TaskManagerRef task_mgr_;
   std::unordered_map<uint64_t, ClientWrapper> client_wrappers_;
 };
 

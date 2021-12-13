@@ -6,13 +6,11 @@
 #include <memory>
 #include <thread>
 
+#include "common/utils/include/logger.hpp"
 #include "raft/config/include/config.hpp"
 #include "raft/core/include/core.hpp"
-#include "common/utils/include/logger.hpp"
 
-// FIXME: some threads don't get joined
-using abeille::Config;
-using abeille::raft::Core;
+using namespace abeille::raft;
 
 bool shutdown = false;
 std::unique_ptr<Core> core_ptr = nullptr;
@@ -56,36 +54,35 @@ void parse_command_line_arguments(int argc, char** argv) {
 }
 
 void run() {
-  // Config will be refactored to signleton
   if (raft_config_name.empty()) {
-    LOG_ERROR("No config file was found");
+    LOG_ERROR("No config name was found");
     help();
     exit(1);
   }
 
-  Config config;
+  // Config initializing
+  Config& config = Config::GetInstance();
   std::ifstream file(raft_config_name, std::ios::in);
 
   if (file.is_open()) {
-    config.parse(file);
+    config.Init(file);
   } else {
     LOG_ERROR("Unable to open file %s", raft_config_name.c_str());
     exit(2);
   }
-
   file.close();
 
-  if (config.is_ok()) {
-    LOG_DEBUG("Initializing core...");
-    core_ptr = std::make_unique<Core>(std::move(config));
-
-    LOG_DEBUG("Running core...");
-    core_ptr->Run();
-
-  } else {
+  if (!config.IsOk()) {
     LOG_ERROR("Config wasn't initialized. Exiting ...");
     exit(3);
   }
+
+  // Core initializing and running
+  LOG_INFO("Initializing abeille-raft...");
+  core_ptr = std::make_unique<Core>();
+  core_ptr->Init();
+  LOG_INFO("Launching abeille-raft ...");
+  core_ptr->Run();
 }
 
 int main(int argc, char* argv[]) {

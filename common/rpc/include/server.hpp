@@ -16,7 +16,7 @@
 namespace abeille {
 namespace rpc {
 
-static constexpr const auto SHUTDOWN_TIMEOUT = std::chrono::seconds(5);
+// static constexpr const auto SHUTDOWN_TIMEOUT = std::chrono::seconds(5);
 
 struct ServiceInfo {
   std::string address;
@@ -32,7 +32,6 @@ class Server {
   Server &operator=(Server &&other) noexcept;
 
   error Run();
-
   void Shutdown();
 
  private:

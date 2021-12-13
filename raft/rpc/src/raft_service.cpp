@@ -20,14 +20,14 @@ namespace raft {
 Status RaftServiceImpl::AppendEntry(ServerContext *context,
                                     const AppendEntryRequest *request,
                                     AppendEntryResponse *response) {
-  raft_->HandleAppendEntry(request, response);
+  raft_.HandleAppendEntry(request, response);
   return Status::OK;
 }
 
 Status RaftServiceImpl::RequestVote(ServerContext *context,
                                     const RequestVoteRequest *request,
                                     RequestVoteResponse *response) {
-  raft_->HandleRequestVote(request, response);
+  raft_.HandleRequestVote(request, response);
   return Status::OK;
 }
 

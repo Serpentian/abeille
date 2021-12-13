@@ -18,7 +18,7 @@ error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id,
   entry.set_command(RAFT_COMMAND_ADD);
 
   uint64_t worker_id = 0;
-  auto svc = static_cast<WorkerServiceImpl *>(core_->worker_service_.get());
+  auto svc = static_cast<WorkerServiceImpl *>(core_.worker_service_.get());
   error err = svc->AssignTask(task_id, worker_id);
   if (!err.ok()) {
     return err.what();
@@ -31,15 +31,15 @@ error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id,
 
   entry.set_allocated_add_request(add_request);
   entry.set_allocated_task_wrapper(task_wrapper);
-  entry.set_term(core_->raft_->GetTerm());
+  entry.set_term(core_.GetRaft().GetTerm());
 
-  core_->raft_pool_->AppendAll(entry);
+  core_.GetRaft().AppendEntry(entry);
 
   return error();
 }
 
 error TaskManager::ProcessTask(const TaskWrapper &task_wrapper) {
-  auto svc = static_cast<WorkerServiceImpl *>(core_->worker_service_.get());
+  auto svc = static_cast<WorkerServiceImpl *>(core_.worker_service_.get());
   error err = svc->ProcessTask(task_wrapper);
   return err;
 }
@@ -60,14 +60,14 @@ error TaskManager::UploadTaskResult(const TaskID &task_id, const Bytes &task_res
   task_wrapper->set_task_result(task_result);
   entry.set_allocated_task_wrapper(task_wrapper);
 
-  entry.set_term(core_->raft_->GetTerm());
-  core_->raft_pool_->AppendAll(entry);
+  entry.set_term(core_.GetRaft().GetTerm());
+  core_.GetRaft().AppendEntry(entry);
 
   return error();
 }
 
 error TaskManager::SendTaskResult(const TaskWrapper &task_wrapper) {
-  auto svc = static_cast<UserServiceImpl *>(core_->user_service_.get());
+  auto svc = static_cast<UserServiceImpl *>(core_.user_service_.get());
   error err = svc->SendTaskResult(task_wrapper);
   return err;
 }

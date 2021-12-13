@@ -36,7 +36,12 @@ error Server::Run() {
 
 void Server::Shutdown() {
   LOG_INFO("shutting down...");
-  server_->Shutdown(std::chrono::system_clock::now());
+  try {
+    server_->Shutdown(std::chrono::system_clock::now());
+  } catch (...) {
+    LOG_ERROR("Unable to shutdown server");
+  }
+
   thread_->join();
 }
 
