@@ -3,6 +3,7 @@
 #include <grpcpp/grpcpp.h>
 
 #include <algorithm>
+#include <cmath>
 
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
@@ -16,13 +17,15 @@ RaftPool::RaftPool(RaftPool::RaftRef raft) noexcept : raft_(raft) {
   auto peers_adresses = config.GetPeers();
   for (const auto& addr : peers_adresses) {
     ServerId temp_id = address2uint(addr);
-    peers_.push_back(
-        std::make_shared<Peer>(grpc::CreateChannel(addr, grpc::InsecureChannelCredentials()), raft_, temp_id));
+    peers_.push_back(std::make_shared<Peer>(
+        grpc::CreateChannel(addr, grpc::InsecureChannelCredentials()), raft_,
+        temp_id));
   }
 }
 
 void RaftPool::Run() noexcept {
-  std::for_each(peers_.begin(), peers_.end(), [](PeerRef& peer) { peer->Run(peer); });
+  std::for_each(peers_.begin(), peers_.end(),
+                [](PeerRef& peer) { peer->Run(peer); });
 }
 
 void RaftPool::BeginRequestVote() noexcept {
@@ -31,12 +34,12 @@ void RaftPool::BeginRequestVote() noexcept {
 }
 
 bool RaftPool::MajorityVotes() const noexcept {
-  uint64_t votes_num = std::count_if(
+  long long votes_num = std::count_if(
       peers_.cbegin(), peers_.cend(),
       [](const RaftPool::PeerRef& peer) { return peer->HaveVote(); });
 
   bool vote_yourself = raft_.voted_for_ == raft_.id_;
-  return votes_num + vote_yourself > peers_.size() / 2;
+  return votes_num + vote_yourself >= std::llround((peers_.size() + 1) / 2.0);
 }
 
 Index RaftPool::PoolCommitIndex(Index& prev_commit_idx) noexcept {
@@ -46,9 +49,10 @@ Index RaftPool::PoolCommitIndex(Index& prev_commit_idx) noexcept {
   while (stored_majority) {
     ++temp_index;
     stored_majority =
-        static_cast<long unsigned int>(std::count_if(peers_.cbegin(), peers_.cend(), [&temp_index](const PeerRef peer) {
-          return peer->GetMatchIndex() >= temp_index;
-        })) > peers_.size() / 2;
+        static_cast<long long>(std::count_if(
+            peers_.cbegin(), peers_.cend(), [&temp_index](const PeerRef peer) {
+              return peer->GetMatchIndex() >= temp_index;
+            }) + 1) >= std::llround((peers_.size() + 1) / 2.0);
   }
 
   return --temp_index;
@@ -60,7 +64,8 @@ void RaftPool::UpdatePeers() noexcept {
 }
 
 void RaftPool::Shutdown() noexcept {
-  std::for_each(peers_.begin(), peers_.end(), [](PeerRef& peer) { peer->Shutdown(); });
+  std::for_each(peers_.begin(), peers_.end(),
+                [](PeerRef& peer) { peer->Shutdown(); });
 }
 
 }  // namespace raft

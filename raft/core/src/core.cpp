@@ -69,8 +69,8 @@ void Core::Shutdown() noexcept {
     LOG_INFO("Shutting down all instances...");
     shutdown_ = true;
 
-    raft_->Shutdown();
     raft_server_->Shutdown();
+    raft_->Shutdown();
   }
 }
 

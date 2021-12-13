@@ -34,14 +34,10 @@ error Server::Run() {
   return error();
 }
 
+// call only once!
 void Server::Shutdown() {
   LOG_INFO("shutting down...");
-  try {
-    server_->Shutdown(std::chrono::system_clock::now());
-  } catch (...) {
-    LOG_ERROR("Unable to shutdown server");
-  }
-
+  server_->Shutdown(std::chrono::system_clock::now());
   thread_->join();
 }
 
