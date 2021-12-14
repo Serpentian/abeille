@@ -42,7 +42,9 @@ Log::EntryConstReference Log::operator[](size_t pos) const {
 
 Log::EntryPointer Log::GetEntry(Index index) noexcept {
   assert(index != 0);
-  return index > log_.size() || log_.size() == 0 ? nullptr : &log_[index - 1];
+  assert(index <= log_.size());
+  assert(log_.size() != 0);
+  return &log_[index - 1];
 }
 
 }  // namespace raft

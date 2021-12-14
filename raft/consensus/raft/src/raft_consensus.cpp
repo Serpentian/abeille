@@ -180,9 +180,8 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
 
   uint8_t entries_num = 0;
   if (log_->LastIndex() >= peer.next_index_) {
-    // LOG_DEBUG("Task replicating ... ");
     request.set_allocated_entry(log_->GetEntry(peer.next_index_));
-    entries_num = 1;
+    ++entries_num;
     assert(request.has_entry());
   }
 

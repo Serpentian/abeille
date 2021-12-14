@@ -2,7 +2,7 @@
 #define ABEILLE_RAFT_LOG_H_
 
 #include <string>
-#include <vector>
+#include <deque>
 
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/types.hpp"
@@ -15,8 +15,8 @@ namespace raft {
 // Indexing starts with 1 !!!
 class Log {
  public:
-  typedef std::vector<Entry>::iterator iterator;
-  typedef std::vector<Entry>::const_iterator const_iterator;
+  typedef std::deque<Entry>::iterator iterator;
+  typedef std::deque<Entry>::const_iterator const_iterator;
   typedef const Entry& EntryConstReference;
   typedef Entry& EntryReference;
   typedef Entry* EntryPointer;
@@ -36,6 +36,7 @@ class Log {
   Term LastTerm() const noexcept;
   Index LastIndex() const noexcept;
 
+  // we need copy in order to input into grpc
   EntryPointer GetEntry(Index index) noexcept;
 
   iterator begin() noexcept;
@@ -47,7 +48,8 @@ class Log {
   EntryConstReference operator[](Index pos) const;
 
  private:
-  std::vector<Entry> log_;
+  // We need no invalidation of pointers for grpc & random acess
+  std::deque<Entry> log_;
 };
 
 }  // namespace raft
