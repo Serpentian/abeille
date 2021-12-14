@@ -238,7 +238,6 @@ PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT ClientRPCConfigDefaultTypeInter
 constexpr RaftConfig::RaftConfig(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : peers_()
-  , workers_()
   , user_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , raft_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , worker_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string){}
@@ -386,7 +385,6 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::RaftConfig, raft_address_),
   PROTOBUF_FIELD_OFFSET(::RaftConfig, worker_address_),
   PROTOBUF_FIELD_OFFSET(::RaftConfig, peers_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, workers_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::TaskID)},
@@ -460,36 +458,35 @@ const char descriptor_table_protodef_abeille_2eproto[] PROTOBUF_SECTION_VARIABLE
   "\001 \001(\0162\016.WorkerCommand\022\021\n\tleader_id\030\002 \001(\004"
   "\022\030\n\007task_id\030\003 \001(\0132\007.TaskID\022\021\n\ttask_data\030"
   "\004 \001(\014\022\013\n\003lib\030\005 \001(\014\",\n\017ClientRPCConfig\022\031\n"
-  "\021cluster_addresses\030\001 \003(\t\"p\n\nRaftConfig\022\024"
+  "\021cluster_addresses\030\001 \003(\t\"_\n\nRaftConfig\022\024"
   "\n\014user_address\030\001 \001(\t\022\024\n\014raft_address\030\002 \001"
   "(\t\022\026\n\016worker_address\030\003 \001(\t\022\r\n\005peers\030\004 \003("
-  "\t\022\017\n\007workers\030\005 \003(\t*A\n\nTaskStatus\022\030\n\024TASK"
-  "_STATUS_ASSIGNED\020\000\022\031\n\025TASK_STATUS_COMPLE"
-  "TED\020\001*:\n\013RaftCommand\022\024\n\020RAFT_COMMAND_ADD"
-  "\020\000\022\025\n\021RAFT_COMMAND_MOVE\020\001*U\n\nUserStatus\022"
-  "\024\n\020USER_STATUS_DOWN\020\000\022\024\n\020USER_STATUS_IDL"
-  "E\020\001\022\033\n\027USER_STATUS_UPLOAD_DATA\020\002*q\n\013User"
-  "Command\022\025\n\021USER_COMMAND_NONE\020\000\022\031\n\025USER_C"
-  "OMMAND_REDIRECT\020\001\022\027\n\023USER_COMMAND_ASSIGN"
-  "\020\002\022\027\n\023USER_COMMAND_RESULT\020\003*s\n\014WorkerSta"
-  "tus\022\026\n\022WORKER_STATUS_DOWN\020\000\022\026\n\022WORKER_ST"
-  "ATUS_IDLE\020\001\022\026\n\022WORKER_STATUS_BUSY\020\002\022\033\n\027W"
-  "ORKER_STATUS_COMPLETED\020\003*|\n\rWorkerComman"
-  "d\022\027\n\023WORKER_COMMAND_NONE\020\000\022\031\n\025WORKER_COM"
-  "MAND_ASSIGN\020\001\022\032\n\026WORKER_COMMAND_PROCESS\020"
-  "\002\022\033\n\027WORKER_COMMAND_REDIRECT\020\0032\205\001\n\013RaftS"
-  "ervice\022:\n\013AppendEntry\022\023.AppendEntryReque"
-  "st\032\024.AppendEntryResponse\"\000\022:\n\013RequestVot"
-  "e\022\023.RequestVoteRequest\032\024.RequestVoteResp"
-  "onse\"\0002I\n\013UserService\022:\n\007Connect\022\023.UserC"
-  "onnectRequest\032\024.UserConnectResponse\"\000(\0010"
-  "\0012O\n\rWorkerService\022>\n\007Connect\022\025.WorkerCo"
-  "nnectRequest\032\026.WorkerConnectResponse\"\000(\001"
-  "0\001b\006proto3"
+  "\t*A\n\nTaskStatus\022\030\n\024TASK_STATUS_ASSIGNED\020"
+  "\000\022\031\n\025TASK_STATUS_COMPLETED\020\001*:\n\013RaftComm"
+  "and\022\024\n\020RAFT_COMMAND_ADD\020\000\022\025\n\021RAFT_COMMAN"
+  "D_MOVE\020\001*U\n\nUserStatus\022\024\n\020USER_STATUS_DO"
+  "WN\020\000\022\024\n\020USER_STATUS_IDLE\020\001\022\033\n\027USER_STATU"
+  "S_UPLOAD_DATA\020\002*q\n\013UserCommand\022\025\n\021USER_C"
+  "OMMAND_NONE\020\000\022\031\n\025USER_COMMAND_REDIRECT\020\001"
+  "\022\027\n\023USER_COMMAND_ASSIGN\020\002\022\027\n\023USER_COMMAN"
+  "D_RESULT\020\003*s\n\014WorkerStatus\022\026\n\022WORKER_STA"
+  "TUS_DOWN\020\000\022\026\n\022WORKER_STATUS_IDLE\020\001\022\026\n\022WO"
+  "RKER_STATUS_BUSY\020\002\022\033\n\027WORKER_STATUS_COMP"
+  "LETED\020\003*|\n\rWorkerCommand\022\027\n\023WORKER_COMMA"
+  "ND_NONE\020\000\022\031\n\025WORKER_COMMAND_ASSIGN\020\001\022\032\n\026"
+  "WORKER_COMMAND_PROCESS\020\002\022\033\n\027WORKER_COMMA"
+  "ND_REDIRECT\020\0032\205\001\n\013RaftService\022:\n\013AppendE"
+  "ntry\022\023.AppendEntryRequest\032\024.AppendEntryR"
+  "esponse\"\000\022:\n\013RequestVote\022\023.RequestVoteRe"
+  "quest\032\024.RequestVoteResponse\"\0002I\n\013UserSer"
+  "vice\022:\n\007Connect\022\023.UserConnectRequest\032\024.U"
+  "serConnectResponse\"\000(\0010\0012O\n\rWorkerServic"
+  "e\022>\n\007Connect\022\025.WorkerConnectRequest\032\026.Wo"
+  "rkerConnectResponse\"\000(\0010\001b\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_abeille_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_abeille_2eproto = {
-  false, false, 2330, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
+  false, false, 2313, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
   &descriptor_table_abeille_2eproto_once, nullptr, 0, 16,
   schemas, file_default_instances, TableStruct_abeille_2eproto::offsets,
   file_level_metadata_abeille_2eproto, file_level_enum_descriptors_abeille_2eproto, file_level_service_descriptors_abeille_2eproto,
@@ -4516,8 +4513,7 @@ class RaftConfig::_Internal {
 RaftConfig::RaftConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
                          bool is_message_owned)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
-  peers_(arena),
-  workers_(arena) {
+  peers_(arena) {
   SharedCtor();
   if (!is_message_owned) {
     RegisterArenaDtor(arena);
@@ -4526,8 +4522,7 @@ RaftConfig::RaftConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
 }
 RaftConfig::RaftConfig(const RaftConfig& from)
   : ::PROTOBUF_NAMESPACE_ID::Message(),
-      peers_(from.peers_),
-      workers_(from.workers_) {
+      peers_(from.peers_) {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   user_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   if (!from._internal_user_address().empty()) {
@@ -4584,7 +4579,6 @@ void RaftConfig::Clear() {
   (void) cached_has_bits;
 
   peers_.Clear();
-  workers_.Clear();
   user_address_.ClearToEmpty();
   raft_address_.ClearToEmpty();
   worker_address_.ClearToEmpty();
@@ -4636,20 +4630,6 @@ const char* RaftConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID:
             CHK_(ptr);
             if (!ctx->DataAvailable(ptr)) break;
           } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<34>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // repeated string workers = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            auto str = _internal_add_workers();
-            ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-            CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.workers"));
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<42>(ptr));
         } else goto handle_unusual;
         continue;
       default: {
@@ -4721,16 +4701,6 @@ failure:
     target = stream->WriteString(4, s, target);
   }
 
-  // repeated string workers = 5;
-  for (int i = 0, n = this->_internal_workers_size(); i < n; i++) {
-    const auto& s = this->_internal_workers(i);
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      s.data(), static_cast<int>(s.length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.workers");
-    target = stream->WriteString(5, s, target);
-  }
-
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -4753,14 +4723,6 @@ size_t RaftConfig::ByteSizeLong() const {
   for (int i = 0, n = peers_.size(); i < n; i++) {
     total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
       peers_.Get(i));
-  }
-
-  // repeated string workers = 5;
-  total_size += 1 *
-      ::PROTOBUF_NAMESPACE_ID::internal::FromIntSize(workers_.size());
-  for (int i = 0, n = workers_.size(); i < n; i++) {
-    total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-      workers_.Get(i));
   }
 
   // string user_address = 1;
@@ -4813,7 +4775,6 @@ void RaftConfig::MergeFrom(const RaftConfig& from) {
   (void) cached_has_bits;
 
   peers_.MergeFrom(from.peers_);
-  workers_.MergeFrom(from.workers_);
   if (!from._internal_user_address().empty()) {
     _internal_set_user_address(from._internal_user_address());
   }
@@ -4841,7 +4802,6 @@ void RaftConfig::InternalSwap(RaftConfig* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   peers_.InternalSwap(&other->peers_);
-  workers_.InternalSwap(&other->workers_);
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &user_address_, GetArenaForAllocation(),

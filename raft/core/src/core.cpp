@@ -5,40 +5,57 @@
 #include <memory>
 #include <vector>
 
+#include "common/utils/include/logger.hpp"
 #include "raft/config/include/config.hpp"
 #include "raft/rpc/include/raft_service.hpp"
 #include "raft/rpc/include/user_service.hpp"
 #include "raft/rpc/include/worker_service.hpp"
-#include "common/utils/include/logger.hpp"
+
+#define RaftS RaftServiceImpl
+#define WorkerS WorkerServiceImpl
+#define UserS UserServiceImpl
 
 using abeille::rpc::ServiceInfo;
 
 namespace abeille {
 namespace raft {
 
-Core::Core(Config &&conf) noexcept
-    : server_id_(config_.GetId()),
-      config_(std::move(conf)),
-      raft_(new RaftConsensus(this)),
-      task_mgr_(new TaskManager(this)),
-      raft_pool_(new RaftPool(raft_)),
-      raft_service_(new RaftServiceImpl(raft_)),
-      user_service_(new UserServiceImpl(raft_, task_mgr_)),
-      worker_service_(new WorkerServiceImpl(this)) {
+Core::Core() noexcept
+    : server_id_(0),
+      shutdown_(false),
+      raft_(nullptr),
+      task_mgr_(nullptr),
+      raft_server_(nullptr),
+      raft_service_(nullptr),
+      user_service_(nullptr),
+      worker_service_(nullptr) {}
+
+// This method must be called before any other one
+// Config has to be checked before core initializing
+void Core::Init() noexcept {
+  Config& config = Config::GetInstance();
+  server_id_ = config.GetId();
+  task_mgr_ = std::make_unique<TaskManager>(*this);
+  raft_ = std::make_unique<RaftConsensus>(*this);
+
+  // Services init
+  raft_service_ = std::make_unique<RaftS>(GetRaft());
+  worker_service_ = std::make_unique<WorkerS>(*this);
+  user_service_ = std::make_unique<UserS>(GetRaft(), GetTaskManager());
+
+  // Server init
   std::vector<ServiceInfo> services = {
-      {config_.GetRaftAddress(), raft_service_.get()},
-      {config_.GetUserAddress(), user_service_.get()},
-      {config_.GetWorkerAddress(), worker_service_.get()}};
+      {config.GetRaftAddress(), raft_service_.get()},
+      {config.GetUserAddress(), user_service_.get()},
+      {config.GetWorkerAddress(), worker_service_.get()}};
 
   raft_server_ = std::make_unique<abeille::rpc::Server>(services);
 }
 
 // TODO: Test for EXPECT_DEATH
 void Core::Run() noexcept {
-  LOG_INFO("Launching top-level objects");
-  // Raft and pool are supposed to be earlier rather than server
+  LOG_INFO("Launching raft module...");
   raft_->Run();
-  raft_pool_->Run();
 
   Status server_status = raft_server_->Run();
   if (!server_status.ok()) {
@@ -49,20 +66,11 @@ void Core::Run() noexcept {
 
 void Core::Shutdown() noexcept {
   if (!shutdown_) {
-    shutdown_ = true;
     LOG_INFO("Shutting down all instances...");
+    shutdown_ = true;
 
-    raft_->Shutdown();
-    raft_pool_->Shutdown();
     raft_server_->Shutdown();
-
-    LOG_INFO("Waiting for threads to finish...");
-    pool_state_changed_.notify_all();
-    std::unique_lock<std::mutex> lock_guard(mutex);
-    while (num_workers_threads_ > 0 || num_workers_threads_ > 0)
-      pool_state_changed_.wait(lock_guard);
-
-    LOG_INFO("All threads have been shutted down");
+    raft_->Shutdown();
   }
 }
 

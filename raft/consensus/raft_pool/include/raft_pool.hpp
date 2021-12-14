@@ -22,7 +22,7 @@ class Peer;
 class RaftPool {
  public:
   typedef std::shared_ptr<Peer> PeerRef;
-  typedef std::shared_ptr<RaftConsensus> RaftRef;
+  typedef RaftConsensus& RaftRef;
 
   // Init all peers with raft_consensus
   explicit RaftPool(RaftRef raft) noexcept;
@@ -31,20 +31,16 @@ class RaftPool {
   // Launches peer_thread_main from raft_consensus for all peers
   void Run() noexcept;
   void Shutdown() noexcept;
-  void AppendAll(const Entry& entry) noexcept;
+
+  // Updating next idx & commit idx
+  void UpdatePeers() noexcept;
+  Index PoolCommitIndex(Index& prev_commit_idx) noexcept;
+  void BeginRequestVote() noexcept;
+  bool MajorityVotes() const noexcept;
 
  private:
-  Index poolCommitIndex(Index& prev_commit_idx) noexcept;
-  void beginRequestVote() noexcept;
-  bool majorityVotes() const noexcept;
-  // Updating next idx & commit idx
-  void updatePeers() noexcept;
-
-  // std::unordered_map<ServerId, PeerRef> peers_;
   std::vector<PeerRef> peers_;
   RaftRef raft_;
-
-  friend class RaftConsensus;
 };
 
 }  // namespace raft

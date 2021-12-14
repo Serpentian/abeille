@@ -19,6 +19,8 @@ add_compile_options(-Wno-unused-parameter -Wno-unused-function)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(ENABLE_DEBUG)
   add_compile_definitions(DEBUG)
 endif()

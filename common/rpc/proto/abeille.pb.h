@@ -2968,7 +2968,6 @@ class RaftConfig final :
 
   enum : int {
     kPeersFieldNumber = 4,
-    kWorkersFieldNumber = 5,
     kUserAddressFieldNumber = 1,
     kRaftAddressFieldNumber = 2,
     kWorkerAddressFieldNumber = 3,
@@ -2995,30 +2994,6 @@ class RaftConfig final :
   private:
   const std::string& _internal_peers(int index) const;
   std::string* _internal_add_peers();
-  public:
-
-  // repeated string workers = 5;
-  int workers_size() const;
-  private:
-  int _internal_workers_size() const;
-  public:
-  void clear_workers();
-  const std::string& workers(int index) const;
-  std::string* mutable_workers(int index);
-  void set_workers(int index, const std::string& value);
-  void set_workers(int index, std::string&& value);
-  void set_workers(int index, const char* value);
-  void set_workers(int index, const char* value, size_t size);
-  std::string* add_workers();
-  void add_workers(const std::string& value);
-  void add_workers(std::string&& value);
-  void add_workers(const char* value);
-  void add_workers(const char* value, size_t size);
-  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>& workers() const;
-  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>* mutable_workers();
-  private:
-  const std::string& _internal_workers(int index) const;
-  std::string* _internal_add_workers();
   public:
 
   // string user_address = 1;
@@ -3071,7 +3046,6 @@ class RaftConfig final :
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string> peers_;
-  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string> workers_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr user_address_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr raft_address_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr worker_address_;
@@ -5225,81 +5199,6 @@ inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>*
 RaftConfig::mutable_peers() {
   // @@protoc_insertion_point(field_mutable_list:RaftConfig.peers)
   return &peers_;
-}
-
-// repeated string workers = 5;
-inline int RaftConfig::_internal_workers_size() const {
-  return workers_.size();
-}
-inline int RaftConfig::workers_size() const {
-  return _internal_workers_size();
-}
-inline void RaftConfig::clear_workers() {
-  workers_.Clear();
-}
-inline std::string* RaftConfig::add_workers() {
-  std::string* _s = _internal_add_workers();
-  // @@protoc_insertion_point(field_add_mutable:RaftConfig.workers)
-  return _s;
-}
-inline const std::string& RaftConfig::_internal_workers(int index) const {
-  return workers_.Get(index);
-}
-inline const std::string& RaftConfig::workers(int index) const {
-  // @@protoc_insertion_point(field_get:RaftConfig.workers)
-  return _internal_workers(index);
-}
-inline std::string* RaftConfig::mutable_workers(int index) {
-  // @@protoc_insertion_point(field_mutable:RaftConfig.workers)
-  return workers_.Mutable(index);
-}
-inline void RaftConfig::set_workers(int index, const std::string& value) {
-  workers_.Mutable(index)->assign(value);
-  // @@protoc_insertion_point(field_set:RaftConfig.workers)
-}
-inline void RaftConfig::set_workers(int index, std::string&& value) {
-  workers_.Mutable(index)->assign(std::move(value));
-  // @@protoc_insertion_point(field_set:RaftConfig.workers)
-}
-inline void RaftConfig::set_workers(int index, const char* value) {
-  GOOGLE_DCHECK(value != nullptr);
-  workers_.Mutable(index)->assign(value);
-  // @@protoc_insertion_point(field_set_char:RaftConfig.workers)
-}
-inline void RaftConfig::set_workers(int index, const char* value, size_t size) {
-  workers_.Mutable(index)->assign(
-    reinterpret_cast<const char*>(value), size);
-  // @@protoc_insertion_point(field_set_pointer:RaftConfig.workers)
-}
-inline std::string* RaftConfig::_internal_add_workers() {
-  return workers_.Add();
-}
-inline void RaftConfig::add_workers(const std::string& value) {
-  workers_.Add()->assign(value);
-  // @@protoc_insertion_point(field_add:RaftConfig.workers)
-}
-inline void RaftConfig::add_workers(std::string&& value) {
-  workers_.Add(std::move(value));
-  // @@protoc_insertion_point(field_add:RaftConfig.workers)
-}
-inline void RaftConfig::add_workers(const char* value) {
-  GOOGLE_DCHECK(value != nullptr);
-  workers_.Add()->assign(value);
-  // @@protoc_insertion_point(field_add_char:RaftConfig.workers)
-}
-inline void RaftConfig::add_workers(const char* value, size_t size) {
-  workers_.Add()->assign(reinterpret_cast<const char*>(value), size);
-  // @@protoc_insertion_point(field_add_pointer:RaftConfig.workers)
-}
-inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>&
-RaftConfig::workers() const {
-  // @@protoc_insertion_point(field_list:RaftConfig.workers)
-  return workers_;
-}
-inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>*
-RaftConfig::mutable_workers() {
-  // @@protoc_insertion_point(field_mutable_list:RaftConfig.workers)
-  return &workers_;
 }
 
 #ifdef __GNUC__

@@ -18,8 +18,10 @@ class Core;
 
 class TaskManager {
  public:
-  TaskManager() = default;
-  explicit TaskManager(Core *core) : core_(core) {}
+  using CoreRef = Core&;
+
+  TaskManager() noexcept = delete;
+  explicit TaskManager(CoreRef core) : core_(core) {}
   ~TaskManager() = default;
 
   error UploadTaskData(const Bytes &task_data, const TaskID &task_id, const Bytes &lib);
@@ -29,7 +31,7 @@ class TaskManager {
   error SendTaskResult(const TaskWrapper &task_wrapper);
 
  private:
-  Core *core_;
+  CoreRef core_;
 };
 
 }  // namespace raft

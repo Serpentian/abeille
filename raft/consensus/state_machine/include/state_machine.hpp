@@ -6,13 +6,13 @@
 
 #include "common/errors/include/errors.hpp"
 #include "raft/consensus/log/include/log.hpp"
-#include "raft/core/include/core.hpp"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
+#include "raft/task_manager/include/task_manager.hpp"
 
 namespace abeille {
 namespace raft {
 
-// Forward declaration
-class Core;
+class TaskManager;
 
 struct TaskIDWrapper {
   TaskIDWrapper(const std::string &filename, uint64_t client_id) noexcept
@@ -24,7 +24,8 @@ struct TaskIDWrapper {
 
   struct Hash {
     size_t operator()(const TaskIDWrapper &tw) const noexcept {
-      return std::hash<std::string>{}(tw.filename_ + std::to_string(tw.client_id_));
+      return std::hash<std::string>{}(tw.filename_ +
+                                      std::to_string(tw.client_id_));
     }
   };
 
@@ -34,14 +35,17 @@ struct TaskIDWrapper {
 
 class StateMachine {
  public:
-  using HashTable = std::unordered_map<TaskIDWrapper, TaskWrapper, TaskIDWrapper::Hash>;
+  typedef std::shared_ptr<Log> LogRef;
+  typedef TaskManager& TaskMgrRef;
+  typedef std::unordered_map<TaskIDWrapper, TaskWrapper, TaskIDWrapper::Hash>
+      HashTable;
 
-  explicit StateMachine(Core *core) : core_(core) {}
+  explicit StateMachine(LogRef log, TaskMgrRef mgr) : log_(log), mgr_(mgr) {}
   Index GetCommitIndex() const noexcept { return commit_index_; }
-  void Commit(Index index) noexcept;
+  void Commit(Index index, bool is_leader) noexcept;
 
  private:
-  error applyCommand(const Log::EntryConstReference entry) noexcept;
+  error applyCommand(Log::EntryConstReference entry, bool is_leader) noexcept;
 
   // Reaching consensus on this data:
   HashTable assigned_;
@@ -49,8 +53,9 @@ class StateMachine {
 
   // Index of the last commited entry
   Index commit_index_ = 0;
-  // for accessing log and task_mgr
-  Core *core_;
+
+  LogRef log_;
+  TaskMgrRef mgr_;
 };
 
 }  // namespace raft

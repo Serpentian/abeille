@@ -8,23 +8,19 @@
 namespace abeille {
 namespace raft {
 
-void StateMachine::Commit(Index index) noexcept {
-  // log will be refactored to singleton
-  Index last_log_index = core_->raft_->log_->LastIndex();
-  Index max_idx = last_log_index >= index ? index : last_log_index;
-
-  for (Index idx = commit_index_ + 1; idx <= max_idx; ++idx) {
-    auto status = applyCommand((*core_->raft_->log_)[idx]);
+void StateMachine::Commit(Index index, bool is_leader) noexcept {
+  for (Index idx = commit_index_ + 1; idx <= index; ++idx) {
+    auto status = applyCommand((*log_)[idx], is_leader);
     if (!status.ok()) {
       LOG_ERROR("Error while applying commited entry");
     }
   }
-
-  commit_index_ = max_idx;
-  // LOG_DEBUG("StateMachine: %lu - %lu", assigned_.size(), completed_.size());
+  commit_index_ = index;
+  LOG_INFO("Updating commit index from %lu to %lu", commit_index_, index);
 }
 
-error StateMachine::applyCommand(const Log::EntryConstReference entry) noexcept {
+error StateMachine::applyCommand(Log::EntryConstReference entry,
+                                 bool is_leader) noexcept {
   auto tw = TaskIDWrapper("duck", entry.task_wrapper().task_id().client_id());
   auto task_pair = std::make_pair(tw, entry.task_wrapper());
   auto failure = error(error::Code::FAILURE);
@@ -33,8 +29,8 @@ error StateMachine::applyCommand(const Log::EntryConstReference entry) noexcept 
     auto add_task_status = entry.add_request().to();
     if (add_task_status == TaskStatus::TASK_STATUS_ASSIGNED) {
       assigned_.insert(task_pair);
-      if (core_->raft_->IsLeader()) {
-        error err = core_->task_mgr_->ProcessTask(entry.task_wrapper());
+      if (is_leader) {
+        error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
         }
@@ -61,16 +57,16 @@ error StateMachine::applyCommand(const Log::EntryConstReference entry) noexcept 
 
     if (move_to_task_status == TaskStatus::TASK_STATUS_ASSIGNED) {
       assigned_.insert(task_pair);
-      if (core_->raft_->IsLeader()) {
-        error err = core_->task_mgr_->ProcessTask(entry.task_wrapper());
+      if (is_leader) {
+        error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
         }
       }
     } else if (move_to_task_status == TaskStatus::TASK_STATUS_COMPLETED) {
       completed_.insert(task_pair);
-      if (core_->raft_->IsLeader()) {
-        error err = core_->task_mgr_->SendTaskResult(entry.task_wrapper());
+      if (is_leader) {
+        error err = mgr_.SendTaskResult(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
         }

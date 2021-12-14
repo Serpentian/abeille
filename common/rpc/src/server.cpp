@@ -34,6 +34,7 @@ error Server::Run() {
   return error();
 }
 
+// call only once!
 void Server::Shutdown() {
   LOG_INFO("shutting down...");
   server_->Shutdown(std::chrono::system_clock::now());

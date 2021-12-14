@@ -7,8 +7,8 @@
 #include <condition_variable>
 #include <memory>
 
-#include "common/errors/include/errors.hpp"
 #include "common/rpc/include/server.hpp"
+#include "common/errors/include/errors.hpp"
 #include "raft/config/include/config.hpp"
 #include "raft/consensus/raft/include/raft_consensus.hpp"
 #include "raft/consensus/raft_pool/include/raft_pool.hpp"
@@ -29,82 +29,50 @@ class RaftServiceImpl;
 class UserServiceImpl;
 class WorkerServiceImpl;
 
-// FIXME: refactor to singleton
 // Holds the Abeille raft server's daemon's top-level objects
-// The purpose of main() is to create and run a Core object
+// The purpose of main() is to create, init and run a Core object
 class Core {
  public:
-  typedef std::shared_ptr<RaftConsensus> RaftRef;
-  typedef std::shared_ptr<TaskManager> TaskMgrRef;
-  typedef std::unique_ptr<grpc::Service> ServiceRef;
-  typedef std::unique_ptr<RaftPool> RaftThreadPoolRef;
-  typedef std::unique_ptr<Server> ServerRef;
-  typedef std::atomic<uint64_t> ThreadsNum;
-  typedef std::shared_ptr<Core> This;
+  typedef RaftConsensus& RaftRef;
+  typedef TaskManager& TaskMgrRef;
+  typedef std::unique_ptr<RaftConsensus> RaftPtr;
+  typedef std::unique_ptr<TaskManager> TaskMgrPtr;
+  typedef std::unique_ptr<grpc::Service> ServicePtr;
+  typedef std::unique_ptr<Server> ServerPtr;
   typedef error Status;
 
-  // Constructors:
-  //  * Default constructor initializes all pointer with nullptr
-  //  * Explicit one uses config in order to initialize itself & server
-  //    with config. Config is also used for thread pool initialization
-  Core() = default;
-  explicit Core(Config &&conf) noexcept;
-  Core(Core &&other) = delete;
-
-  // Default destructor:
-  //  * just calls Shutdown method
+  Core() noexcept;
+  void Init() noexcept;
   ~Core();
 
-  // Run():
-  //  * launches all threads from every top-level object
-  //  Shutdown():
-  //  * launches Shutdown from all top-level objects
-  //  * waits untill all pool thread will be closed
+  // Launches/ shutdowsn all threads from every top-level object
   void Run() noexcept;
   void Shutdown() noexcept;
 
+  ServerId GetId() const noexcept { return server_id_; }
+  TaskMgrRef GetTaskManager() noexcept { return *task_mgr_.get(); }
+  RaftRef GetRaft() noexcept { return *raft_.get(); }
+
   // Non-copyable object
   Core(const Core &) = delete;
+  Core(Core &&other) = delete;
   Core &operator=(const Core &) = delete;
 
- public:
-  uint64_t server_id_ = 0;
-  // In order to track the state of the peer and worker threads
-  std::condition_variable pool_state_changed_;
-  std::mutex mutex;
-
-  TaskMgrRef TaskManger() noexcept { return task_mgr_; }
-
  private:
-  // Pretty self-explanatory
-  Config config_;
-  RaftRef raft_ = nullptr;
-  TaskMgrRef task_mgr_ = nullptr;
+  uint64_t server_id_;
+  bool shutdown_;
 
-  // Making outbound RPCs to Raft_nodes
-  RaftThreadPoolRef raft_pool_ = nullptr;
+  RaftPtr raft_;
+  TaskMgrPtr task_mgr_;
 
-  // Listens for inbound RPCs from raft nodes and pass them to the services
-  ServerRef raft_server_ = nullptr;
+  // Process inbound RPCs
+  ServerPtr raft_server_;
+  ServicePtr raft_service_;
+  ServicePtr user_service_;
+  ServicePtr worker_service_;
 
-  // It's better to store services here and not to rely on grpc
-  ServiceRef raft_service_ = nullptr;
-  ServiceRef user_service_ = nullptr;
-  ServiceRef worker_service_ = nullptr;
-
-  // The number of peer's / worker's thread currently active
-  ThreadsNum num_peers_threads_ = 0;
-  ThreadsNum num_workers_threads_ = 0;
-
-  // Is core being shutting down
-  bool shutdown_ = false;
-
-  friend class RaftConsensus;
-  friend class RaftPool;
-  friend class Peer;
   friend class Worker;
   friend class TaskManager;
-  friend class StateMachine;
   friend class WorkerServiceImpl;
 };
 

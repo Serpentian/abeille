@@ -6,37 +6,34 @@
 #include <chrono>
 #include <cstdlib>
 
-#include "raft/core/include/core.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/logger.hpp"
 #include "common/utils/include/types.hpp"
+#include "raft/core/include/core.hpp"
 using namespace google::protobuf::util;
 
 namespace abeille {
 namespace raft {
 
-RaftConsensus::RaftConsensus(Core *core) noexcept
-    : id_(core->config_.GetId()),
+RaftConsensus::RaftConsensus(RaftConsensus::CoreRef core) noexcept
+    : id_(core.GetId()),
       core_(core),
       log_(new Log()),
-      state_machine_(new StateMachine(core)) {}
+      state_machine_(new StateMachine(log_, core_.GetTaskManager())),
+      raft_pool_(new RaftPool(*this)),
+      num_peers_threads_(0) {}
 
-RaftConsensus::~RaftConsensus() {
-  if (!shutdown_) Shutdown();
+RaftConsensus::~RaftConsensus() { Shutdown(); }
 
-  if (timer_thread_.joinable()) {
-    timer_thread_.join();
-  }
-}
-
-void RaftConsensus::AddPeer() noexcept {
-  ++core_->num_peers_threads_;
-  core_->pool_state_changed_.notify_all();
-}
-
-void RaftConsensus::Run() {
+void RaftConsensus::Run() noexcept {
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
+  raft_pool_->Run();
   LOG_INFO("RaftConsensus for server %lu was started", id_);
+}
+
+void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
+  log_->Append(entry);
+  raft_state_changed_.notify_all();
 }
 
 void RaftConsensus::stepDown(uint64_t new_term) {
@@ -68,14 +65,27 @@ void RaftConsensus::timerThreadMain() {
     if (Clock::now() >= start_new_election_at_) {
       startNewElection();
     }
-
     raft_state_changed_.wait_until(lock_guard, start_new_election_at_);
   }
 }
 
 void RaftConsensus::Shutdown() noexcept {
-  shutdown_ = true;
-  raft_state_changed_.notify_all();
+  if (!shutdown_) {
+    shutdown_ = true;
+
+    if (timer_thread_.joinable()) {
+      timer_thread_.join();
+    }
+
+    raft_pool_->Shutdown();
+    LOG_INFO("Waiting for threads to finish...");
+    raft_state_changed_.notify_all();
+
+    std::unique_lock<std::mutex> lock_guard(mutex_);
+    while (num_peers_threads_ > 0) raft_state_changed_.wait(lock_guard);
+
+    LOG_INFO("All peer's threads have been shutted down");
+  }
 }
 
 void RaftConsensus::resetElectionTimer() {
@@ -92,7 +102,7 @@ void RaftConsensus::becomeLeader() {
   leader_id_ = id_;
   start_new_election_at_ = TimePoint::max();
   hold_election_for = TimePoint::max();
-  core_->raft_pool_->updatePeers();
+  raft_pool_->UpdatePeers();
   raft_state_changed_.notify_all();
 }
 
@@ -112,11 +122,18 @@ void RaftConsensus::startNewElection() {
   state_ = State::CANDIDATE;
   voted_for_ = id_;
   resetElectionTimer();
-  core_->raft_pool_->beginRequestVote();
+  raft_pool_->BeginRequestVote();
   raft_state_changed_.notify_all();
 
   // if we are the only server
-  if (core_->raft_pool_->majorityVotes()) becomeLeader();
+  if (raft_pool_->MajorityVotes()) becomeLeader();
+}
+
+void RaftConsensus::commitEntry(Index index) {
+  // add commit to log for dumping
+  Index last_log_index = log_->LastIndex();
+  Index max_idx = last_log_index >= index ? index : last_log_index;
+  state_machine_->Commit(max_idx, IsLeader());
 }
 
 void RaftConsensus::advanceCommitIndex() {
@@ -126,7 +143,7 @@ void RaftConsensus::advanceCommitIndex() {
 
   Index commit_idx = state_machine_->GetCommitIndex();
   // LOG_DEBUG("Commit idx from state machine: %lu", commit_idx);
-  Index new_commit_idx = core_->raft_pool_->poolCommitIndex(commit_idx);
+  Index new_commit_idx = raft_pool_->PoolCommitIndex(commit_idx);
   // LOG_DEBUG("Commit idx from RaftPoo: %lu", new_commit_idx);
 
   if (commit_idx >= new_commit_idx) {
@@ -134,20 +151,10 @@ void RaftConsensus::advanceCommitIndex() {
   }
 
   if (log_->GetEntry(new_commit_idx)->term() != current_term_) {
-    LOG_INFO("Returning from advance commit");
-
-    /*
-    std::string msg_str;
-    MessageToJsonString(*log_->GetEntry(new_commit_idx), &msg_str);
-    std::cout << msg_str << std::endl;
-    */
-
     return;
   }
 
-  state_machine_->Commit(new_commit_idx);
-  LOG_INFO("Updating commit index from %lu to %lu", commit_idx, new_commit_idx);
-
+  commitEntry(new_commit_idx);
   raft_state_changed_.notify_all();
 }
 
@@ -173,9 +180,8 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
 
   uint8_t entries_num = 0;
   if (log_->LastIndex() >= peer.next_index_) {
-    // LOG_DEBUG("Task replicating ... ");
     request.set_allocated_entry(log_->GetEntry(peer.next_index_));
-    entries_num = 1;
+    ++entries_num;
     assert(request.has_entry());
   }
 
@@ -237,7 +243,7 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &, Peer &peer) {
     if (response.vote_granted()) {
       peer.have_vote_ = true;
       raft_state_changed_.notify_all();
-      if (core_->raft_pool_->majorityVotes()) becomeLeader();
+      if (raft_pool_->MajorityVotes()) becomeLeader();
     } else
       LOG_INFO("RequestVote was declined");
   }
@@ -245,6 +251,8 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &, Peer &peer) {
 
 void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
   LOG_INFO("Peer thread for server %lu was started", peer->id_);
+  ++num_peers_threads_;
+
   std::unique_lock<std::mutex> lock_guard(mutex_);
   TimePoint wait_until = TimePoint::min();
 
@@ -271,12 +279,11 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
           wait_until = peer->next_heartbeat_time_;
         break;
     }
-
     raft_state_changed_.wait_until(lock_guard, wait_until);
   }
 
-  --core_->num_peers_threads_;
-  core_->pool_state_changed_.notify_all();
+  --num_peers_threads_;
+  raft_state_changed_.notify_all();
 }
 
 void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
@@ -342,7 +349,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   if (state_machine_->GetCommitIndex() < msg->leader_commit()) {
     LOG_INFO("Commiting new entries");
-    state_machine_->Commit(msg->leader_commit());
+    commitEntry(msg->leader_commit());
   }
 }
 
