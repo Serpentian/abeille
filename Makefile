@@ -11,11 +11,11 @@ EXAMPLES_DIR:=examples
 
 debug:
 	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
-	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
+	scan-build make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 	cp -r ${EXAMPLES_DIR} ${BUILD_DIR}
 
-build: clean proto
-	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
+build: clean proto user-proto
+	cmake -B ${BUILD_DIR}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 
 abeille-raft: clean proto
@@ -43,3 +43,6 @@ proto:
 
 user-proto:
 	protoc -I ${USER_PROTO_SRC_DIR} --cpp_out=${USER_PROTO_SRC_DIR}  ${USER_PROTO_SRC_DIR}/*.proto
+
+docker:
+	DOCKER_BUILDKIT=1 docker build -t abeille:latest .

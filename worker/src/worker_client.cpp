@@ -37,7 +37,7 @@ void Client::handleCommandAssign(const ConnResp &resp) {
 
   task_id_ = resp.task_id();
   status_ = WORKER_STATUS_BUSY;
-  LOG_INFO("got assigned [%llu] task", resp.task_id());
+  LOG_INFO("got assigned [%llu] task", resp.task_id().filename().c_str());
 }
 
 void Client::handleCommandProcess(const ConnResp &resp) {

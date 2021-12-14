@@ -14,8 +14,8 @@
 namespace abeille {
 namespace cli {
 
-static constexpr const char *HELP_COMMAND = "help";
-static constexpr const char *EXIT_COMMAND = "exit";
+static constexpr const char HELP_COMMAND[] = "help";
+static constexpr const char EXIT_COMMAND[] = "exit";
 
 class CLI {
  public:
@@ -29,7 +29,6 @@ class CLI {
   bool Process(std::string &line);
 
   virtual void Help() const noexcept;
-
   virtual void Exit() noexcept;
 
  private:

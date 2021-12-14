@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.18)
 
 project(abeille)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 option(ENABLE_DEBUG "Enable debug mode" OFF)
 option(ENABLE_TESTS "Enable tests" OFF)
 option(ENABLE_CPPCHECK "Enable cppcheck" OFF)
@@ -14,6 +17,7 @@ add_compile_options(-g)
 add_compile_options(-Wpedantic -Wall -Wextra -Wshadow)
 add_compile_options(-Wno-unused-parameter -Wno-unused-function)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 if(ENABLE_DEBUG)
   add_compile_definitions(DEBUG)
@@ -32,8 +36,7 @@ find_program(CMAKE_CXX_CPPCHECK cppcheck)
     list(
       APPEND CMAKE_CXX_CPPCHECK
       "--enable=all" "--quiet"
-      "--suppress=missingInclude" "--suppress=unusedFunction"
-      "lib"
+      "common" "raft" "user" "worker"
     )
       
     add_custom_target(cppcheck
@@ -60,8 +63,8 @@ elseif(NOT ENABLE_COVERAGE)
   add_compile_options("-O3")
 endif()
 
-add_subdirectory(cpp-linenoise)
 add_subdirectory(common)
 add_subdirectory(raft)
 add_subdirectory(worker)
 add_subdirectory(user)
+add_subdirectory(cpp-linenoise)
