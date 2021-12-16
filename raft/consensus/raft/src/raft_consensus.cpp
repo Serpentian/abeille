@@ -15,19 +15,30 @@ using namespace google::protobuf::util;
 namespace abeille {
 namespace raft {
 
-RaftConsensus::RaftConsensus(RaftConsensus::CoreRef core) noexcept
+RaftConsensus::RaftConsensus(RaftConsensus::CoreRef core,
+                             std::unique_ptr<Snapshot> &&snapshot) noexcept
     : id_(core.GetId()),
       core_(core),
       log_(new Log()),
       state_machine_(new StateMachine(log_, core_.GetTaskManager())),
-      raft_pool_(new RaftPool(*this)),
-      num_peers_threads_(0) {}
+      num_peers_threads_(0) {
+
+  if (snapshot != nullptr) {
+    const uint64_t commit_index = snapshot->commit_index();
+    log_->Init(std::move(snapshot));
+    commitEntry(commit_index);
+  }
+
+  raft_pool_ = std::make_unique<RaftPool>(*this);
+}
 
 RaftConsensus::~RaftConsensus() { Shutdown(); }
 
 void RaftConsensus::Run() noexcept {
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
   raft_pool_->Run();
+  log_->Run();
+
   LOG_INFO("RaftConsensus for server %lu was started", id_);
 }
 
@@ -78,19 +89,23 @@ void RaftConsensus::Shutdown() noexcept {
     }
 
     raft_pool_->Shutdown();
+    log_->Shutdown();
+
     LOG_INFO("Waiting for threads to finish...");
     raft_state_changed_.notify_all();
-
     std::unique_lock<std::mutex> lock_guard(mutex_);
-    while (num_peers_threads_ > 0) raft_state_changed_.wait(lock_guard);
+    while (num_peers_threads_ > 0) {
+      raft_state_changed_.wait(lock_guard);
+    }
 
     LOG_INFO("All peer's threads have been shutted down");
   }
 }
 
 void RaftConsensus::resetElectionTimer() {
+  // election timeout is 300 - 900 ms
   uint64_t rand_duration =
-      rand() % ELECTION_TIMEOUT_.count() + ELECTION_TIMEOUT_.count();
+      rand() % (2 * ELECTION_TIMEOUT_.count()) + ELECTION_TIMEOUT_.count();
   std::chrono::milliseconds duration(rand_duration);
   start_new_election_at_ = Clock::now() + duration;
   raft_state_changed_.notify_all();
@@ -121,6 +136,7 @@ void RaftConsensus::startNewElection() {
   ++current_term_;
   state_ = State::CANDIDATE;
   voted_for_ = id_;
+  leader_id_ = 0;
   resetElectionTimer();
   raft_pool_->BeginRequestVote();
   raft_state_changed_.notify_all();
@@ -130,10 +146,10 @@ void RaftConsensus::startNewElection() {
 }
 
 void RaftConsensus::commitEntry(Index index) {
-  // add commit to log for dumping
   Index last_log_index = log_->LastIndex();
   Index max_idx = last_log_index >= index ? index : last_log_index;
   state_machine_->Commit(max_idx, IsLeader());
+  log_->SetCommitIndex(max_idx);
 }
 
 void RaftConsensus::advanceCommitIndex() {
@@ -144,13 +160,13 @@ void RaftConsensus::advanceCommitIndex() {
   Index commit_idx = state_machine_->GetCommitIndex();
   // LOG_DEBUG("Commit idx from state machine: %lu", commit_idx);
   Index new_commit_idx = raft_pool_->PoolCommitIndex(commit_idx);
-  // LOG_DEBUG("Commit idx from RaftPoo: %lu", new_commit_idx);
+  // LOG_DEBUG("Commit idx from RaftPool: %lu", new_commit_idx);
 
   if (commit_idx >= new_commit_idx) {
     return;
   }
 
-  if (log_->GetEntry(new_commit_idx)->term() != current_term_) {
+  if ((*log_)[new_commit_idx].term() != current_term_) {
     return;
   }
 
@@ -158,7 +174,7 @@ void RaftConsensus::advanceCommitIndex() {
   raft_state_changed_.notify_all();
 }
 
-void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
+void RaftConsensus::appendEntry(Peer &peer) {
   assert(state_ == State::LEADER);
   // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
 
@@ -168,7 +184,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
   if (prev_log_idx == 0) {
     prev_log_term = 0;
   } else {
-    prev_log_term = log_->GetEntry(prev_log_idx)->term();
+    prev_log_term = (*log_)[prev_log_idx].term();
   }
 
   AppendEntryRequest request;
@@ -178,9 +194,11 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
   request.set_prev_log_term(prev_log_term);
   request.set_leader_commit(state_machine_->GetCommitIndex());
 
+  Entry to_peer;
   uint8_t entries_num = 0;
   if (log_->LastIndex() >= peer.next_index_) {
-    request.set_allocated_entry(log_->GetEntry(peer.next_index_));
+    to_peer = (*log_)[peer.next_index_];
+    request.set_allocated_entry(&to_peer);
     ++entries_num;
     assert(request.has_entry());
   }
@@ -191,7 +209,15 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
   grpc::Status status = peer.stub_->AppendEntry(&context, request, &response);
   request.release_entry();
 
-  if (current_term_ != request.term() || peer.exiting_) return;
+  /*
+  if (!status.ok()) {
+    return;
+  }
+  */
+
+  if (current_term_ != request.term() || peer.exiting_) {
+    return;
+  }
 
   if (response.term() > current_term_) {
     LOG_INFO("Recieved AppendEntry response with term %lu. Updating...",
@@ -212,7 +238,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &, Peer &peer) {
   }
 }
 
-void RaftConsensus::requestVote(std::unique_lock<std::mutex> &, Peer &peer) {
+void RaftConsensus::requestVote(Peer &peer) {
   RequestVoteRequest request;
   request.set_term(current_term_);
   request.set_candidate_id(id_);
@@ -227,6 +253,7 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &, Peer &peer) {
   status = peer.stub_->RequestVote(&context, request, &response);
 
   if (!status.ok()) {
+    // LOG_ERROR("%s", status.error_message().c_str());
     return;
   }
 
@@ -266,7 +293,7 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
 
       case State::CANDIDATE:
         if (!peer->vote_request_done_)
-          requestVote(lock_guard, *peer);
+          requestVote(*peer);
         else
           wait_until = TimePoint::max();
         break;
@@ -274,7 +301,7 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
       case State::LEADER:
         if (log_->LastIndex() > peer->match_index_ ||
             peer->next_heartbeat_time_ <= now) {
-          appendEntry(lock_guard, *peer);
+          appendEntry(*peer);
         } else
           wait_until = peer->next_heartbeat_time_;
         break;

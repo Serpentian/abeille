@@ -37,6 +37,7 @@ class StateMachine {
  public:
   typedef std::shared_ptr<Log> LogRef;
   typedef TaskManager& TaskMgrRef;
+  typedef error Status;
   typedef std::unordered_map<TaskIDWrapper, TaskWrapper, TaskIDWrapper::Hash>
       HashTable;
 
@@ -45,7 +46,7 @@ class StateMachine {
   void Commit(Index index, bool is_leader) noexcept;
 
  private:
-  error applyCommand(Log::EntryConstReference entry, bool is_leader) noexcept;
+  Status applyCommand(Log::EntryConstReference entry, bool is_leader) noexcept;
 
   // Reaching consensus on this data:
   HashTable assigned_;

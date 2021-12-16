@@ -42,7 +42,7 @@ class Core {
   typedef error Status;
 
   Core() noexcept;
-  void Init() noexcept;
+  Status Init() noexcept;
   ~Core();
 
   // Launches/ shutdowsn all threads from every top-level object

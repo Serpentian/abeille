@@ -32,11 +32,40 @@ Core::Core() noexcept
 
 // This method must be called before any other one
 // Config has to be checked before core initializing
-void Core::Init() noexcept {
+Core::Status Core::Init() noexcept {
   Config& config = Config::GetInstance();
+  std::string file_name = config.GetFileName();
+  std::ifstream input(file_name, std::ios::in | std::ios::binary);
+  if (!input.is_open()) {
+    LOG_ERROR("Unable to open FILE '%s'", file_name.c_str());
+    return error(error::Code::FAILURE);
+  }
+
+  // Config initializing
+  std::unique_ptr<Snapshot> snapshot = nullptr;
+  if (config.IsRestoring()) {
+    snapshot = std::make_unique<Snapshot>();
+    if (!snapshot->ParseFromIstream(&input)) {
+      LOG_ERROR("Failed to parse snapshot file");
+      return error(error::Code::FAILURE);
+    }
+    config.ProtoInit(snapshot->config());
+
+  } else {
+    config.JsonInit(input);
+  }
+
+  input.close();
+
+  if (!config.IsOk()) {
+    LOG_ERROR("Config wasn't initialized");
+    return Status(Status::Code::FAILURE);
+  }
+
+  // Node initializing
   server_id_ = config.GetId();
   task_mgr_ = std::make_unique<TaskManager>(*this);
-  raft_ = std::make_unique<RaftConsensus>(*this);
+  raft_ = std::make_unique<RaftConsensus>(*this, std::move(snapshot));
 
   // Services init
   raft_service_ = std::make_unique<RaftS>(GetRaft());
@@ -50,9 +79,9 @@ void Core::Init() noexcept {
       {config.GetWorkerAddress(), worker_service_.get()}};
 
   raft_server_ = std::make_unique<abeille::rpc::Server>(services);
+  return Status();
 }
 
-// TODO: Test for EXPECT_DEATH
 void Core::Run() noexcept {
   LOG_INFO("Launching raft module...");
   raft_->Run();
@@ -69,8 +98,13 @@ void Core::Shutdown() noexcept {
     LOG_INFO("Shutting down all instances...");
     shutdown_ = true;
 
-    raft_server_->Shutdown();
-    raft_->Shutdown();
+    if (raft_server_) {
+      raft_server_->Shutdown();
+    }
+
+    if (raft_) {
+      raft_->Shutdown();
+    }
   }
 }
 

@@ -161,5 +161,16 @@ message RaftConfig {
   string raft_address = 2;
   string worker_address = 3;
   repeated string peers = 4;
+
+  uint64 snapshot_after = 5;
+  string snapshot_to = 6;
+}
+
+// ----------------------------- Snapshot ----------------------------- //
+
+message Snapshot {
+  repeated Entry entries = 1;
+  RaftConfig config = 2;
+  uint64 commit_index = 3;
 }
 

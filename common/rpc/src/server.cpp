@@ -36,7 +36,7 @@ error Server::Run() {
 
 // call only once!
 void Server::Shutdown() {
-  LOG_INFO("shutting down...");
+  LOG_INFO("Shutting down the server...");
   server_->Shutdown(std::chrono::system_clock::now());
   thread_->join();
 }

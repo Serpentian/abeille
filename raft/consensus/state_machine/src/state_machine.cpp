@@ -15,8 +15,9 @@ void StateMachine::Commit(Index index, bool is_leader) noexcept {
       LOG_ERROR("Error while applying commited entry");
     }
   }
-  commit_index_ = index;
+
   LOG_INFO("Updating commit index from %lu to %lu", commit_index_, index);
+  commit_index_ = index;
 }
 
 error StateMachine::applyCommand(Log::EntryConstReference entry,
@@ -33,6 +34,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
+          return failure;
         }
       }
     } else if (add_task_status == TaskStatus::TASK_STATUS_COMPLETED) {
@@ -61,6 +63,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
+          return failure;
         }
       }
     } else if (move_to_task_status == TaskStatus::TASK_STATUS_COMPLETED) {
@@ -69,6 +72,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
         error err = mgr_.SendTaskResult(entry.task_wrapper());
         if (!err.ok()) {
           LOG_ERROR("%s", err.what().c_str());
+          return failure;
         }
       }
     } else {

@@ -7,15 +7,11 @@
 #include <thread>
 
 #include "common/errors/include/errors.hpp"
-#include "raft/core/include/core.hpp"
-#include "raft/consensus/log/include/log.hpp"
-#include "raft/consensus/state_machine/include/state_machine.hpp"
-#include "raft/consensus/raft_pool/include/raft_pool.hpp"
-#include "raft/consensus/raft_pool/include/peer.hpp"
 #include "common/rpc/proto/abeille.pb.h"
 #include "common/utils/include/types.hpp"
 #include "raft/consensus/log/include/log.hpp"
 #include "raft/consensus/raft_pool/include/peer.hpp"
+#include "raft/consensus/raft_pool/include/raft_pool.hpp"
 #include "raft/consensus/state_machine/include/state_machine.hpp"
 #include "raft/core/include/core.hpp"
 
@@ -29,9 +25,8 @@ class StateMachine;
 
 class RaftConsensus {
  public:
-
   enum class State { FOLLOWER, CANDIDATE, LEADER };
-  typedef Core& CoreRef;
+  typedef Core &CoreRef;
   typedef std::shared_ptr<Log> LogRef;
   typedef std::unique_ptr<RaftPool> RaftThreadPoolRef;
   typedef std::unique_ptr<StateMachine> StateMachineRef;
@@ -41,7 +36,8 @@ class RaftConsensus {
   typedef std::atomic<uint64_t> ThreadsNum;
 
   RaftConsensus() noexcept = delete;
-  explicit RaftConsensus(CoreRef core) noexcept;
+  explicit RaftConsensus(CoreRef core,
+                         std::unique_ptr<Snapshot> &&snapshot) noexcept;
   ~RaftConsensus();
 
   // Starts/shutdown timerThreadMain and
@@ -54,11 +50,13 @@ class RaftConsensus {
   Term GetTerm() const noexcept { return current_term_; }
 
   // Interface for appending Entry to cluster
-  void AppendEntry(const Entry& entry) noexcept;
+  void AppendEntry(const Entry &entry) noexcept;
 
   // process RPCs from another server
-  void HandleAppendEntry(const AppendEntryRequest *msg, AppendEntryResponse *resp);
-  void HandleRequestVote(const RequestVoteRequest *msg, RequestVoteResponse *resp);
+  void HandleAppendEntry(const AppendEntryRequest *msg,
+                         AppendEntryResponse *resp);
+  void HandleRequestVote(const RequestVoteRequest *msg,
+                         RequestVoteResponse *resp);
 
  private:
   // Main logic for every node depending on current state of server
@@ -78,8 +76,8 @@ class RaftConsensus {
   void commitEntry(Index index);
 
   // RPC request
-  void appendEntry(std::unique_lock<std::mutex> &, Peer &peer);
-  void requestVote(std::unique_lock<std::mutex> &, Peer &peer);
+  void appendEntry(Peer &peer);
+  void requestVote(Peer &peer);
 
  private:
   uint64_t id_ = 0;
@@ -95,11 +93,11 @@ class RaftConsensus {
   RaftThreadPoolRef raft_pool_ = nullptr;
 
   // Triggers when almost anything inside raft happens
+  std::mutex mutex_;
   std::condition_variable raft_state_changed_;
-  mutable std::mutex mutex_;
   ThreadsNum num_peers_threads_;
 
-  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(500));
+  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(300));
   // when the next heartbeat should be sent
   TimeDuration HEARTBEAT_PERIOD_ =
       std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
