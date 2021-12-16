@@ -19,8 +19,7 @@ void StateMachine::Commit(Index index, bool is_leader) noexcept {
   LOG_INFO("Updating commit index from %lu to %lu", commit_index_, index);
 }
 
-error StateMachine::applyCommand(Log::EntryConstReference entry,
-                                 bool is_leader) noexcept {
+error StateMachine::applyCommand(Log::EntryConstReference entry, bool is_leader) noexcept {
   auto tw = TaskIDWrapper("duck", entry.task_wrapper().task_id().client_id());
   auto task_pair = std::make_pair(tw, entry.task_wrapper());
   auto failure = error(error::Code::FAILURE);

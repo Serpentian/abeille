@@ -1,25 +1,26 @@
-#ifndef ABEILLE_WORKER_DLFCH_WRAPPER_HPP_
-#define ABEILLE_WORKER_DLFCH_WRAPPER_HPP_
-
-#include <dlfcn.h>
+#ifndef ABEILLE_WORKER_DLFCN_WRAPPER_HPP_
+#define ABEILLE_WORKER_DLFCN_WRAPPER_HPP_
 
 #include <string>
+
+#include "dlfcn.h"
 
 namespace abeille {
 namespace worker {
 
 class DLFCNWrapper {
  public:
-  DLFCNWrapper(const std::string &filename, int flag) noexcept;
+  DLFCNWrapper(const std::string &filepath, int mode) noexcept;
   ~DLFCNWrapper() noexcept;
 
-  void *GetAddress(const std::string &symbol) const;
+  bool ok() const noexcept;
+  void *GetAddress(const std::string &symbol) const noexcept;
 
  private:
-  void *descriptor_;
+  void *handle_;
 };
 
 }  // namespace worker
 }  // namespace abeille
 
-#endif  // ABEILLE_WORKER_DLFCH_WRAPPER_HPP_
+#endif  // ABEILLE_WORKER_DLFCN_WRAPPER_HPP_

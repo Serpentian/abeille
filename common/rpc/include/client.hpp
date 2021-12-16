@@ -46,7 +46,6 @@ class Client {
   }
 
   void Shutdown() {
-    ctx_->TryCancel();
     shutdown_ = true;
     LOG_INFO("shutting down...");
   }

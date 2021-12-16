@@ -34,7 +34,8 @@ void Client::CommandHandler(const ConnResp &resp) {
   }
 }
 
-error Client::UploadData(const Task::Data &task_data, const std::string &filename, const std::string &lib) {
+error Client::UploadData(const Task::Data &task_data, const std::string &filename,
+                         const std::string &lib) {
   status_ = USER_STATUS_UPLOAD_DATA;
   Registry::Instance().task_descriptions.push({lib, filename, task_data});
   std::unique_lock<std::mutex> lk(mutex_);

@@ -39,7 +39,7 @@ void Config::Init(std::ifstream &file) {
   id_ = address2uint(raft_address_);
 
   auto peers = proto_config.peers();
-  peers_ = std::move(std::vector<std::string>(peers.begin(), peers.end()));
+  peers_ = std::vector<std::string>(peers.begin(), peers.end());
 }
 
 std::once_flag Config::flag_;
