@@ -14,20 +14,20 @@
 using abeille::common::ClientConfig;
 using abeille::worker::Client;
 
+bool shutdown = false;
 static constexpr const char LIBS_DIR_PATH[] = "worker/data/";
 
-bool my_shutdown = false;
-Client worker_client;
+struct WorkerClientWrapper {
+  Client worker_client;
+};
 
-void onShutdown() { worker_client.Shutdown(); }
+void signalHandler(int signal) { shutdown = true; }
 
-void signalHandler(int signal) { my_shutdown = true; }
-
-void listenShutdown() {
-  while (!my_shutdown) {
+void listenShutdown(WorkerClientWrapper &wrapper) {
+  while (!shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
-  onShutdown();
+  wrapper.worker_client.Shutdown();
 }
 
 int main(int argc, char *argv[]) {
@@ -50,16 +50,17 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  err = worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  WorkerClientWrapper wrapper;
+  err = wrapper.worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
-  std::thread([&] { worker_client.Run(); }).detach();
+  std::thread([&] { wrapper.worker_client.Run(); }).detach();
 
   std::signal(SIGINT, signalHandler);
-  std::thread(listenShutdown).join();
+  std::thread(listenShutdown, std::ref(wrapper)).join();
 
   return 0;
 }

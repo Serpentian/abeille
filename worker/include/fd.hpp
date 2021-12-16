@@ -1,10 +1,11 @@
 #ifndef ABEILLE_WORKER_FD_HPP_
 #define ABEILLE_WORKER_FD_HPP_
 
+#include <unistd.h>
+
 #include <string>
 
 #include "common/errors/include/errors.hpp"
-
 namespace abeille {
 namespace worker {
 namespace fd {
