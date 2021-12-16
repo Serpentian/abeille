@@ -9,7 +9,7 @@ namespace worker {
 
 static constexpr const char ProcessAbstractTaskDataFuncName[] = "ProcessAbstractTaskData";
 
-// wrap the function with extern "C" so to have unmangled names for access through dlsym
+// Wrap the function with extern "C" to have unmangled symbol.
 extern "C" {
 error ProcessAbstractTaskData(const Bytes &task_data, Bytes &task_result);
 }

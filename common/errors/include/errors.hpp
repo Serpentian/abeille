@@ -21,6 +21,9 @@ class error {
   bool ok() const noexcept { return code_ == Code::OK; }
   bool is(const error& other) const noexcept { return code_ == other.code_; }
 
+  operator std::string() const noexcept { return message_; }
+  operator const char*() const noexcept { return message_.c_str(); }
+
  private:
   Code code_ = Code::OK;
   std::string message_;

@@ -7,25 +7,27 @@
 #include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
+#include "worker/include/ipc.hpp"
+#include "worker/include/libs_registry.hpp"
 #include "worker/include/worker_client.hpp"
 
 using abeille::common::ClientConfig;
 using abeille::worker::Client;
 
+bool shutdown = false;
 static constexpr const char LIBS_DIR_PATH[] = "worker/data/";
 
-bool shutdown = false;
-Client worker_client(LIBS_DIR_PATH);
-
-void onShutdown() { worker_client.Shutdown(); }
+struct WorkerClientWrapper {
+  Client worker_client;
+};
 
 void signalHandler(int signal) { shutdown = true; }
 
-void listenShutdown() {
+void listenShutdown(WorkerClientWrapper &wrapper) {
   while (!shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
-  onShutdown();
+  wrapper.worker_client.Shutdown();
 }
 
 int main(int argc, char *argv[]) {
@@ -34,23 +36,31 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
+  abeille::worker::LibsRegistry::Instance().SetLibsDirPath(LIBS_DIR_PATH);
+  error err = abeille::worker::IPC::Instance().Run();
+  if (!err.ok()) {
+    LOG_ERROR("%s", err.what().c_str());
+    return -1;
+  }
+
   std::string config_path = argv[1];
-  error err = ClientConfig::Instance().Init(config_path);
+  err = ClientConfig::Instance().Init(config_path);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
-  err = worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  WorkerClientWrapper wrapper;
+  err = wrapper.worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
-  std::thread([&] { worker_client.Run(); }).detach();
+  std::thread([&] { wrapper.worker_client.Run(); }).detach();
 
   std::signal(SIGINT, signalHandler);
-  std::thread(listenShutdown).join();
+  std::thread(listenShutdown, std::ref(wrapper)).join();
 
   return 0;
 }

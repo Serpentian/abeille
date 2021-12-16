@@ -3,7 +3,7 @@
 
 #include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/cli.hpp"
-#include "user_client.hpp"
+#include "user/include/user_client.hpp"
 
 using abeille::cli::CLI;
 using abeille::common::ClientConfig;

@@ -1,0 +1,7 @@
+syntax = "proto3";
+package IPC;
+
+message Request {
+  bytes data = 1;
+  uint64 user_id = 2;
+}

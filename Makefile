@@ -6,6 +6,7 @@ MAKE_FLAGS=-j$(shell nproc)
 
 PROTO_SRC_DIR:=common/rpc/proto
 USER_PROTO_SRC_DIR:=user/model/proto
+WORKER_PROTO_SRC_DIR:=worker/model/proto
 
 EXAMPLES_DIR:=examples
 
@@ -14,8 +15,8 @@ debug:
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 	cp -r ${EXAMPLES_DIR} ${BUILD_DIR}
 
-build: clean proto
-	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
+build: clean proto user-proto
+	cmake -B ${BUILD_DIR}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 
 abeille-raft: clean proto
@@ -41,5 +42,9 @@ proto:
 	protoc -I ${PROTO_SRC_DIR} --grpc_out=${PROTO_SRC_DIR} --plugin=protoc-gen-grpc=`which grpc_cpp_plugin` ${PROTO_SRC_DIR}/*.proto
 	protoc -I ${PROTO_SRC_DIR} --cpp_out=${PROTO_SRC_DIR}  ${PROTO_SRC_DIR}/*.proto
 
-user-proto:
 	protoc -I ${USER_PROTO_SRC_DIR} --cpp_out=${USER_PROTO_SRC_DIR}  ${USER_PROTO_SRC_DIR}/*.proto
+	
+	protoc -I ${WORKER_PROTO_SRC_DIR} --cpp_out=${WORKER_PROTO_SRC_DIR}  ${WORKER_PROTO_SRC_DIR}/*.proto
+
+docker:
+	DOCKER_BUILDKIT=1 docker build -t abeille:latest .

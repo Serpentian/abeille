@@ -28,7 +28,8 @@ class Client : public UserClient {
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;
 
-  error UploadData(const Task::Data &task_data, const std::string &filename, const std::string &lib);
+  error UploadData(const Task::Data &task_data, const std::string &filename,
+                   const std::string &lib);
 
  private:
   error handleCommandRedirect(const ConnResp &resp);

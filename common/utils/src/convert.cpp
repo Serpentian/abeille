@@ -18,12 +18,16 @@ uint64_t address2uint(const std::string &address) {
 }
 
 std::string uint2address(uint64_t n) {
-  return std::to_string(((n >> shift_mask[3]) & 0xFF)) + "." + std::to_string(((n >> shift_mask[2]) & 0xFF)) + "." +
-         std::to_string(((n >> shift_mask[1]) & 0xFF)) + "." + std::to_string(((n >> shift_mask[0]) & 0xFF)) + ":" +
+  return std::to_string(((n >> shift_mask[0]) & 0xFF)) + "." +
+         std::to_string(((n >> shift_mask[1]) & 0xFF)) + "." +
+         std::to_string(((n >> shift_mask[2]) & 0xFF)) + "." +
+         std::to_string(((n >> shift_mask[3]) & 0xFF)) + ":" +
          std::to_string(n & 0xFFFF);
 }
 
-std::string ExtractAddress(const std::string &str) { return str.substr(str.find(':') + 1); }
+std::string ExtractAddress(const std::string &str) {
+  return str.substr(str.find(':') + 1);
+}
 
 std::vector<std::string> Split(const std::string &str, char ch) {
   auto left = str.find_first_not_of(ch);

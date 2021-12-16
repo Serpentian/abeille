@@ -2,6 +2,7 @@
 #define ABEILLE_UTILS_LOGGER_H_
 
 #include <cstdarg>
+#include <cstring>
 #include <string>
 
 enum LOG_LEVEL {
