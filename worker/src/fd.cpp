@@ -1,8 +1,11 @@
 #include "worker/include/fd.hpp"
 
 #include <sys/socket.h>
+#include <unistd.h>
 
 #include <array>
+
+#include "common/utils/include/logger.hpp"
 
 namespace abeille {
 namespace worker {

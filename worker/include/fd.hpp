@@ -1,12 +1,9 @@
 #ifndef ABEILLE_WORKER_FD_HPP_
 #define ABEILLE_WORKER_FD_HPP_
 
-#include <unistd.h>
-
 #include <string>
 
 #include "common/errors/include/errors.hpp"
-#include "common/utils/include/logger.hpp"
 
 namespace abeille {
 namespace worker {
