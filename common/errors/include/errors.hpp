@@ -9,7 +9,7 @@ class error {
 
   error() = default;
   explicit error(Code code) noexcept : code_(code) {}
-  error(const std::string& message, Code code = Code::FAILURE) noexcept
+  explicit error(const std::string& message, Code code = Code::FAILURE) noexcept
       : code_(code), message_(message) {}
   ~error() = default;
 

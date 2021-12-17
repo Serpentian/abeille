@@ -21,8 +21,8 @@ struct BidirectionalPipes {
   int resp[2];
 };
 
-int GetReadChannel(int pipe[2]) noexcept;
-int GetWriteChannel(int pipe[2]) noexcept;
+int GetReadChannel(const int pipe[2]) noexcept;
+int GetWriteChannel(const int pipe[2]) noexcept;
 
 void CloseReadChannel(int pipe[2]) noexcept;
 void CloseWriteChannel(int pipe[2]) noexcept;

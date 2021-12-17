@@ -4,6 +4,8 @@ CMAKE_DEBUG_FLAGS=-DENABLE_DEBUG=ON -DENABLE_TESTS=OFF -DENABLE_CPPCHECK=OFF -DE
 CMAKE_TEST_FLAGS=${CMAKE_DEBUG_FLAGS} -DENABLE_COVERAGE=ON
 MAKE_FLAGS=-j$(shell nproc)
 
+CMAKE_CHECK_FLAGS=-DENABLE_DEBUG=ON -DENABLE_TESTS=OFF -DENABLE_CPPCHECK=ON -DENABLE_SANITIZERS=ON
+
 PROTO_SRC_DIR:=common/rpc/proto
 USER_PROTO_SRC_DIR:=user/model/proto
 WORKER_PROTO_SRC_DIR:=worker/model/proto
@@ -23,13 +25,9 @@ abeille-raft: clean proto
 	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} abeille-raft
 
-abeille-worker: clean proto
-	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
-	make ${MAKE_FLAGS} -C ${BUILD_DIR} abeille-worker
-
-abeille-client: clean proto
-	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
-	make ${MAKE_FLAGS} -C ${BUILD_DIR} abeille-client
+check: clean
+	cmake -B ${BUILD_DIR} ${CMAKE_CHECK_FLAGS}
+	scan-build make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 
 test:
 	cmake -B ${BUILD_DIR} ${CMAKE_TEST_FLAGS}

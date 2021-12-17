@@ -6,7 +6,9 @@ namespace abeille {
 namespace rpc {
 
 Server::Server(Server &&other) noexcept
-    : services_(std::move(other.services_)), thread_(std::move(other.thread_)), server_(std::move(other.server_)) {}
+    : services_(std::move(other.services_)),
+      thread_(std::move(other.thread_)),
+      server_(std::move(other.server_)) {}
 
 Server &Server::operator=(Server &&other) noexcept {
   if (this != &other) {
@@ -23,8 +25,8 @@ error Server::Run() {
   LOG_INFO("launching the server...");
   thread_ = std::make_unique<std::thread>(std::thread(&Server::launch_and_wait, this));
 
-  std::unique_lock<std::mutex> lk(mut);
-  cv.wait(lk, [&] { return ready; });
+  std::unique_lock<std::mutex> lk(mutex_);
+  cv_.wait(lk, [&] { return ready_; });
 
   if (server_ == nullptr) {
     return error("failed to build and start the server");
@@ -34,11 +36,13 @@ error Server::Run() {
   return error();
 }
 
-// call only once!
 void Server::Shutdown() {
-  LOG_INFO("Shutting down the server...");
-  server_->Shutdown(std::chrono::system_clock::now());
-  thread_->join();
+  if (!shutdown_) {
+    shutdown_ = true;
+    LOG_INFO("Shutting down the server...");
+    server_->Shutdown(std::chrono::system_clock::now());
+    thread_->join();
+  }
 }
 
 void Server::init() {
@@ -51,11 +55,11 @@ void Server::init() {
 
 void Server::launch_and_wait() {
   {
-    std::lock_guard<std::mutex> lk(mut);
+    std::lock_guard<std::mutex> lk(mutex_);
     server_ = builder_.BuildAndStart();
-    ready = true;
+    ready_ = true;
   }
-  cv.notify_one();
+  cv_.notify_one();
   if (server_ != nullptr) {
     server_->Wait();
   }

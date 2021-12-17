@@ -3,7 +3,6 @@
 
 #include <grpcpp/grpcpp.h>
 
-#include <chrono>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -16,8 +15,6 @@
 namespace abeille {
 namespace rpc {
 
-// static constexpr const auto SHUTDOWN_TIMEOUT = std::chrono::seconds(5);
-
 struct ServiceInfo {
   std::string address;
   grpc::Service *service;
@@ -26,7 +23,7 @@ struct ServiceInfo {
 class Server {
  public:
   Server() = default;
-  Server(std::vector<ServiceInfo> services) noexcept : services_(services) {}
+  explicit Server(std::vector<ServiceInfo> &services) noexcept : services_(services) {}
 
   Server(Server &&other) noexcept;
   Server &operator=(Server &&other) noexcept;
@@ -37,7 +34,7 @@ class Server {
  private:
   void init();
   void launch_and_wait();
-  inline bool is_ready() const noexcept { return ready; }
+  inline bool is_ready() const noexcept { return ready_; }
 
  private:
   std::vector<ServiceInfo> services_;
@@ -46,9 +43,11 @@ class Server {
   std::unique_ptr<std::thread> thread_ = nullptr;
   std::unique_ptr<grpc::Server> server_ = nullptr;
 
-  std::mutex mut;
-  bool ready = false;
-  std::condition_variable cv;
+  std::mutex mutex_;
+  bool ready_ = false;
+  std::condition_variable cv_;
+
+  bool shutdown_ = false;
 };
 
 }  // namespace rpc

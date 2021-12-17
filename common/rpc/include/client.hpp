@@ -18,21 +18,17 @@ namespace rpc {
 template <typename ConnReq, typename ConnResp, typename Svc>
 class Client {
  public:
-  using ConnStream = grpc::ClientReaderWriter<ConnReq, ConnResp>;
   using SvcStub = typename Svc::Stub;
+  using ConnStream = grpc::ClientReaderWriter<ConnReq, ConnResp>;
 
   Client() = default;
-  ~Client() noexcept {
-    if (!shutdown_) {
-      Shutdown();
-    }
-  }
+  ~Client() noexcept { Shutdown(); }
 
-  error SetClusterAddresses(
-      const std::vector<std::string> &cluster_addresses) noexcept {
+  error SetClusterAddresses(const std::vector<std::string> &cluster_addresses) noexcept {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
+    address_ = cluster_addresses_.front();
     cluster_addresses_ = cluster_addresses;
     return error();
   }
@@ -40,23 +36,20 @@ class Client {
   virtual void CommandHandler(const ConnResp &resp) = 0;
   virtual void StatusHandler(ConnReq &req) = 0;
 
-  void Run() {
-    address_ = cluster_addresses_[0];
-    std::thread(&Client::connect, this).detach();
-  }
+  void Run() { std::thread(&Client::connect, this).detach(); }
 
-  void Shutdown() {
-    shutdown_ = true;
-    LOG_INFO("shutting down...");
+  void Shutdown() noexcept {
+    if (!shutdown_) {
+      shutdown_ = true;
+      LOG_INFO("shutting down...");
+    }
   }
 
  protected:
   void connect() {
     size_t index = 0;
-    LOG_TRACE();
     while (!handshake() && !shutdown_) {
-      LOG_ERROR("failed to connect to [%s], trying another node...",
-                address_.c_str());
+      LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
 
       address_ = cluster_addresses_[index];
       index = (index + 1) % cluster_addresses_.size();
@@ -70,18 +63,16 @@ class Client {
     }
 
     LOG_INFO("successfully connected to [%s]", address_.c_str());
-    connected_ = true;
 
     keepAlive();
   }
 
   bool handshake() {
-    auto channel =
-        grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
-    stub_ = Svc::NewStub(channel);
+    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
+    svc_stub_ = Svc::NewStub(channel);
 
     ctx_ = std::make_unique<ClientContext>();
-    connect_stream_ = stub_->Connect(ctx_.get());
+    connect_stream_ = svc_stub_->Connect(ctx_.get());
 
     ConnReq req;
     bool ok = connect_stream_->Write(req);
@@ -99,29 +90,26 @@ class Client {
 
       connect_stream_->Write(req);
     }
-
-    connected_ = false;
     connect_stream_->WritesDone();
 
     // if were not shutdown, we need to try to reconnect
     if (!shutdown_) {
       LOG_WARN("disconnected from the server, trying to reconnect...");
       connect();
-    } else {
-      LOG_INFO("disconnected from the server");
     }
+
+    LOG_INFO("disconnected from the server");
   }
 
  protected:
-  std::atomic<bool> shutdown_ = false;
-  std::atomic<bool> connected_ = false;
-
   std::string address_;
   std::vector<std::string> cluster_addresses_;
 
   std::unique_ptr<ClientContext> ctx_ = nullptr;
-  std::unique_ptr<SvcStub> stub_ = nullptr;
+  std::unique_ptr<SvcStub> svc_stub_ = nullptr;
   std::unique_ptr<ConnStream> connect_stream_ = nullptr;
+
+  std::atomic<bool> shutdown_ = false;
 };
 
 }  // namespace rpc

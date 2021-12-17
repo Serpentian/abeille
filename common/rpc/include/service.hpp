@@ -4,8 +4,6 @@
 #include <grpc/grpc.h>
 
 #include <thread>
-#include <unordered_map>
-#include <thread>
 
 #include "common/utils/include/convert.hpp"
 
@@ -16,7 +14,7 @@ using grpc::Status;
 namespace abeille {
 namespace rpc {
 
-static constexpr auto SERVICE_COOLDOWN = std::chrono::milliseconds(500);
+static constexpr const auto SERVICE_COOLDOWN = std::chrono::milliseconds(500);
 
 template <typename ConnReq, typename ConnResp, typename Svc>
 class Service : public Svc {
@@ -36,11 +34,10 @@ class Service : public Svc {
 
     ConnReq req;
     while (stream->Read(&req)) {
-      ConnResp resp;
-      CommandHandler(client_id, resp);
-
       StatusHandler(client_id, req);
 
+      ConnResp resp;
+      CommandHandler(client_id, resp);
       bool ok = stream->Write(resp);
       if (!ok) {
         break;

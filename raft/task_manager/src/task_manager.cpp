@@ -21,11 +21,12 @@ error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id,
   auto svc = static_cast<WorkerServiceImpl *>(core_.worker_service_.get());
   error err = svc->AssignTask(task_id, worker_id);
   if (!err.ok()) {
-    return err.what();
+    return err;
   }
 
   auto add_request = new AddRequest();
-  LOG_DEBUG("assigned task#[%s] to [%s]", task_id.filename().c_str(), uint2address(worker_id).c_str());
+  LOG_DEBUG("assigned task#[%s] to [%s]", task_id.filename().c_str(),
+            uint2address(worker_id).c_str());
   task_wrapper->set_worker_id(worker_id);
   add_request->set_to(TASK_STATUS_ASSIGNED);
 

@@ -55,7 +55,6 @@ void Client::handleCommandProcess(const ConnResp &resp) {
 }
 
 void Client::handleCommandRedirect(const ConnResp &resp) {
-  connected_ = false;
   leader_id_ = resp.leader_id();
   address_ = uint2address(resp.leader_id());
   LOG_INFO("got redirected to the [%s]", address_.c_str());

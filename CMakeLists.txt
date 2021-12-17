@@ -36,7 +36,8 @@ find_program(CMAKE_CXX_CPPCHECK cppcheck)
   if(CMAKE_CXX_CPPCHECK)
     list(
       APPEND CMAKE_CXX_CPPCHECK
-      "--enable=all" "--quiet"
+      "--enable=warning,style,performance,portability" "--quiet" "-j 4"
+      "-i proto" "--suppress=preprocessorErrorDirective"
       "common" "raft" "user" "worker"
     )
       

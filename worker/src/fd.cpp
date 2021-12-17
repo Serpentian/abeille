@@ -29,8 +29,8 @@ void BidirectionalPipes::ClosePipes() noexcept {
   close(resp[1]);
 }
 
-int GetReadChannel(int pipe[2]) noexcept { return pipe[0]; }
-int GetWriteChannel(int pipe[2]) noexcept { return pipe[1]; }
+int GetReadChannel(const int pipe[2]) noexcept { return pipe[0]; }
+int GetWriteChannel(const int pipe[2]) noexcept { return pipe[1]; }
 
 void CloseReadChannel(int pipe[2]) noexcept { close(pipe[0]); }
 void CloseWriteChannel(int pipe[2]) noexcept { close(pipe[1]); }
