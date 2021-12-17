@@ -5,7 +5,9 @@
 
 #include <atomic>
 #include <memory>
+#include <string>
 #include <thread>
+#include <vector>
 
 #include "common/errors/include/errors.hpp"
 #include "common/utils/include/logger.hpp"
@@ -28,8 +30,8 @@ class Client {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
-    address_ = cluster_addresses_.front();
     cluster_addresses_ = cluster_addresses;
+    address_ = cluster_addresses_.front();
     return error();
   }
 

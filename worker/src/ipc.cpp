@@ -1,7 +1,5 @@
 #include "worker/include/ipc.hpp"
 
-#include <sys/socket.h>
-
 #include <thread>
 
 #include "common/rpc/proto/abeille.pb.h"
@@ -21,13 +19,12 @@ IPC::~IPC() noexcept {
 }
 
 error IPC::Run() {
-  // create socket pair (pipe)
-  // it will be used for forwarding mayflies' file descriptors
-  if (socketpair(PF_UNIX, SOCK_DGRAM, 0, socket_pipe_) < 0) {
-    return error("socketpair failed");
+  error err = stream_.CreatePipes();
+  if (!err.ok()) {
+    return err;
   }
 
-  error err = stream_.CreatePipes();
+  err = mayfly_stream_.CreatePipes();
   if (!err.ok()) {
     return err;
   }
@@ -39,13 +36,19 @@ error IPC::Run() {
     CloseWriteChannel(stream_.req);
     CloseReadChannel(stream_.resp);
 
+    CloseWriteChannel(mayfly_stream_.req);
+    CloseReadChannel(mayfly_stream_.resp);
+
     err = runManagerJob();
     if (!err.ok()) {
-      LOG_ERROR(err);
+      return err;
     }
 
     CloseReadChannel(stream_.req);
     CloseWriteChannel(stream_.resp);
+
+    CloseReadChannel(mayfly_stream_.req);
+    CloseWriteChannel(mayfly_stream_.resp);
 
     exit(0);
   }
@@ -53,25 +56,34 @@ error IPC::Run() {
   CloseWriteChannel(stream_.resp);
   CloseReadChannel(stream_.req);
 
+  CloseWriteChannel(mayfly_stream_.resp);
+  CloseReadChannel(mayfly_stream_.req);
+
   return error();
 }
 
-void IPC::Shutdown() noexcept { shutdown_ = true; }
+void IPC::Shutdown() noexcept {
+  shutdown_ = true;
+  stream_.ClosePipes();
+  mayfly_stream_.ClosePipes();
+}
 
 error IPC::ProcessTask(const Request &request, Bytes &response) {
+  // send command to spawn a mayfly
   error err = WritePODToChannel(GetWriteChannel(stream_.req), IPCCommand::GetExecutorsPipe);
   if (!err.ok()) {
     return err;
   }
 
-  int fd = ReceiveFD(GetReadChannel(socket_pipe_));
+  // write to the mayfly
   std::string message = request.SerializeAsString();
-  err = WriteToChannel(fd, message);
+  err = WriteToChannel(GetWriteChannel(mayfly_stream_.req), message);
   if (!err.ok()) {
     return err;
   }
 
-  err = ReadFromChannel(GetReadChannel(stream_.resp), response);
+  // read the response from the mayfly
+  err = ReadFromChannel(GetReadChannel(mayfly_stream_.resp), response);
   if (!err.ok()) {
     return err;
   }
@@ -84,16 +96,9 @@ error IPC::runManagerJob() {
   int read_channel = GetReadChannel(stream_.req);
   while (!shutdown_ && ReadPODFromChannel(read_channel, command).ok()) {
     if (command == IPCCommand::GetExecutorsPipe) {
-      error err = mayfly_stream_.CreatePipes();
+      error err = createMayfly();
       if (!err.ok()) {
         return err;
-      }
-
-      SendFD(GetWriteChannel(socket_pipe_), GetWriteChannel(mayfly_stream_.req));
-
-      err = createMayfly();
-      if (!err.ok()) {
-        LOG_ERROR(err);
       }
     }
   }
@@ -106,22 +111,12 @@ error IPC::createMayfly() {
   if (pid == -1) {
     return error("failed to fork");
   } else if (pid == 0) {
-    CloseWriteChannel(mayfly_stream_.req);
-    CloseReadChannel(mayfly_stream_.resp);
-
     error err = runMayflyJob();
     if (!err.ok()) {
       LOG_ERROR(err);
     }
-
-    CloseReadChannel(mayfly_stream_.req);
-    CloseWriteChannel(mayfly_stream_.resp);
-
     exit(0);
   }
-
-  mayfly_stream_.ClosePipes();
-
   return error();
 }
 
@@ -141,8 +136,7 @@ error IPC::runMayflyJob() {
     return err;
   }
 
-  LOG_DEBUG("writing response");
-  err = WriteToChannel(GetWriteChannel(stream_.resp), task_result);
+  err = WriteToChannel(GetWriteChannel(mayfly_stream_.resp), task_result);
   if (!err.ok()) {
     return err;
   }
@@ -159,7 +153,7 @@ error IPC::processTaskData(uint64_t user_id, const Bytes &task_data, Bytes &task
   }
 
   auto func_ptr = dw.GetAddress(ProcessAbstractTaskDataFuncName);
-  if (func_ptr == nullptr) {
+  if (!func_ptr) {
     return error("failed to find the symbol");
   }
 

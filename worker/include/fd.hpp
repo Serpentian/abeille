@@ -30,9 +30,6 @@ void CloseWriteChannel(int pipe[2]) noexcept;
 error ReadFromChannel(int channel, std::string &message);
 error WriteToChannel(int channel, const std::string &message);
 
-int SendFD(int socket, int fd);
-int ReceiveFD(int socket);
-
 template <typename POD>
 error ReadPODFromChannel(int channel, POD &pod) {
   size_t bytes = sizeof(pod);

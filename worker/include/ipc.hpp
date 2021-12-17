@@ -38,7 +38,6 @@ class IPC {
   error processTaskData(uint64_t user_id, const Bytes &task_data, Bytes &task_result) const;
 
  private:
-  int socket_pipe_[2];
   BidirectionalPipes stream_;
   BidirectionalPipes mayfly_stream_;
 
