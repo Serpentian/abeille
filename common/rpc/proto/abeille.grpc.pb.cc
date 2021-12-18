@@ -23,6 +23,7 @@
 static const char* RaftService_method_names[] = {
   "/RaftService/AppendEntry",
   "/RaftService/RequestVote",
+  "/RaftService/InstallSnapshot",
 };
 
 std::unique_ptr< RaftService::Stub> RaftService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -34,6 +35,7 @@ std::unique_ptr< RaftService::Stub> RaftService::NewStub(const std::shared_ptr< 
 RaftService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
   : channel_(channel), rpcmethod_AppendEntry_(RaftService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_RequestVote_(RaftService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_InstallSnapshot_(RaftService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status RaftService::Stub::AppendEntry(::grpc::ClientContext* context, const ::AppendEntryRequest& request, ::AppendEntryResponse* response) {
@@ -82,6 +84,29 @@ void RaftService::Stub::async::RequestVote(::grpc::ClientContext* context, const
   return result;
 }
 
+::grpc::Status RaftService::Stub::InstallSnapshot(::grpc::ClientContext* context, const ::InstallSnapshotRequest& request, ::InstallSnapshotResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::InstallSnapshotRequest, ::InstallSnapshotResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_InstallSnapshot_, context, request, response);
+}
+
+void RaftService::Stub::async::InstallSnapshot(::grpc::ClientContext* context, const ::InstallSnapshotRequest* request, ::InstallSnapshotResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::InstallSnapshotRequest, ::InstallSnapshotResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_InstallSnapshot_, context, request, response, std::move(f));
+}
+
+void RaftService::Stub::async::InstallSnapshot(::grpc::ClientContext* context, const ::InstallSnapshotRequest* request, ::InstallSnapshotResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_InstallSnapshot_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::InstallSnapshotResponse>* RaftService::Stub::PrepareAsyncInstallSnapshotRaw(::grpc::ClientContext* context, const ::InstallSnapshotRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::InstallSnapshotResponse, ::InstallSnapshotRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_InstallSnapshot_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::InstallSnapshotResponse>* RaftService::Stub::AsyncInstallSnapshotRaw(::grpc::ClientContext* context, const ::InstallSnapshotRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncInstallSnapshotRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 RaftService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       RaftService_method_names[0],
@@ -103,6 +128,16 @@ RaftService::Service::Service() {
              ::RequestVoteResponse* resp) {
                return service->RequestVote(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      RaftService_method_names[2],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< RaftService::Service, ::InstallSnapshotRequest, ::InstallSnapshotResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](RaftService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::InstallSnapshotRequest* req,
+             ::InstallSnapshotResponse* resp) {
+               return service->InstallSnapshot(ctx, req, resp);
+             }, this)));
 }
 
 RaftService::Service::~Service() {
@@ -116,6 +151,13 @@ RaftService::Service::~Service() {
 }
 
 ::grpc::Status RaftService::Service::RequestVote(::grpc::ServerContext* context, const ::RequestVoteRequest* request, ::RequestVoteResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status RaftService::Service::InstallSnapshot(::grpc::ServerContext* context, const ::InstallSnapshotRequest* request, ::InstallSnapshotResponse* response) {
   (void) context;
   (void) request;
   (void) response;

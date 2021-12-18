@@ -31,5 +31,13 @@ Status RaftServiceImpl::RequestVote(ServerContext *context,
   return Status::OK;
 }
 
+
+Status RaftServiceImpl::InstallSnapshot(ServerContext *context,
+                         const InstallSnapshotRequest *request,
+                                        InstallSnapshotResponse *response) {
+  raft_.HandleInstallSnapshot(request, response);
+  return Status::OK;
+}
+
 }  // namespace raft
 }  // namespace abeille

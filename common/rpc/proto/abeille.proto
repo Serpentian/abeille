@@ -54,6 +54,8 @@ message Entry {
 service RaftService {
   rpc AppendEntry(AppendEntryRequest) returns (AppendEntryResponse) {}
   rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse) {}
+  rpc InstallSnapshot(InstallSnapshotRequest) 
+                                      returns (InstallSnapshotResponse) {}
 }
 
 // Invoked by leader to replicate log entries
@@ -68,9 +70,9 @@ message AppendEntryRequest {
 }
 
 message AppendEntryResponse {
-  uint64 term = 1;  // current term for leader to update itself
-  bool success = 2; // true if follower contained entry
-                    // matching prev_log_index and prev_log_term
+  uint64 term = 1;           // current term for leader to update itself
+  bool success = 2;          // true if follower contained entry
+                             // matching prev_log_index and prev_log_term
 }
 
 message RequestVoteRequest {
@@ -81,8 +83,20 @@ message RequestVoteRequest {
 }
 
 message RequestVoteResponse {
-  uint64 term = 1;       // current term for candidate to update itself
-  bool vote_granted = 2; // true if candidate recieved vote
+  uint64 term = 1;           // current term for candidate to update itself
+  bool vote_granted = 2;     // true if candidate recieved vote
+}
+
+message InstallSnapshotRequest {
+  uint64 term = 1; 
+  uint64 leader_id = 2;
+  uint64 last_index = 3;
+  uint64 last_term = 4;
+  Snapshot snapshot = 5;
+}
+
+message InstallSnapshotResponse {
+  uint64 term = 1;
 }
 
 // ----------------------------- User Service ----------------------------- //
@@ -169,8 +183,12 @@ message RaftConfig {
 // ----------------------------- Snapshot ----------------------------- //
 
 message Snapshot {
-  repeated Entry entries = 1;
-  RaftConfig config = 2;
-  uint64 commit_index = 3;
+  uint64 last_index = 1;
+  uint64 last_term = 2;
+  // Crutch: key in map cannot be msg type
+  repeated TaskID assigned_ids = 3;
+  repeated TaskWrapper assigned_tasks = 4;
+  repeated TaskID completed_ids = 5;
+  repeated TaskWrapper completed_tasks = 6;
 }
 

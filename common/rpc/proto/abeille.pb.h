@@ -47,7 +47,7 @@ struct TableStruct_abeille_2eproto {
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::AuxiliaryParseTableField aux[]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
-  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[17]
+  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[19]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::FieldMetadata field_metadata[];
   static const ::PROTOBUF_NAMESPACE_ID::internal::SerializationTable serialization_table[];
@@ -69,6 +69,12 @@ extern ClientRPCConfigDefaultTypeInternal _ClientRPCConfig_default_instance_;
 class Entry;
 struct EntryDefaultTypeInternal;
 extern EntryDefaultTypeInternal _Entry_default_instance_;
+class InstallSnapshotRequest;
+struct InstallSnapshotRequestDefaultTypeInternal;
+extern InstallSnapshotRequestDefaultTypeInternal _InstallSnapshotRequest_default_instance_;
+class InstallSnapshotResponse;
+struct InstallSnapshotResponseDefaultTypeInternal;
+extern InstallSnapshotResponseDefaultTypeInternal _InstallSnapshotResponse_default_instance_;
 class MoveRequest;
 struct MoveRequestDefaultTypeInternal;
 extern MoveRequestDefaultTypeInternal _MoveRequest_default_instance_;
@@ -111,6 +117,8 @@ template<> ::AppendEntryRequest* Arena::CreateMaybeMessage<::AppendEntryRequest>
 template<> ::AppendEntryResponse* Arena::CreateMaybeMessage<::AppendEntryResponse>(Arena*);
 template<> ::ClientRPCConfig* Arena::CreateMaybeMessage<::ClientRPCConfig>(Arena*);
 template<> ::Entry* Arena::CreateMaybeMessage<::Entry>(Arena*);
+template<> ::InstallSnapshotRequest* Arena::CreateMaybeMessage<::InstallSnapshotRequest>(Arena*);
+template<> ::InstallSnapshotResponse* Arena::CreateMaybeMessage<::InstallSnapshotResponse>(Arena*);
 template<> ::MoveRequest* Arena::CreateMaybeMessage<::MoveRequest>(Arena*);
 template<> ::RaftConfig* Arena::CreateMaybeMessage<::RaftConfig>(Arena*);
 template<> ::RequestVoteRequest* Arena::CreateMaybeMessage<::RequestVoteRequest>(Arena*);
@@ -1984,6 +1992,337 @@ class RequestVoteResponse final :
 };
 // -------------------------------------------------------------------
 
+class InstallSnapshotRequest final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:InstallSnapshotRequest) */ {
+ public:
+  inline InstallSnapshotRequest() : InstallSnapshotRequest(nullptr) {}
+  ~InstallSnapshotRequest() override;
+  explicit constexpr InstallSnapshotRequest(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  InstallSnapshotRequest(const InstallSnapshotRequest& from);
+  InstallSnapshotRequest(InstallSnapshotRequest&& from) noexcept
+    : InstallSnapshotRequest() {
+    *this = ::std::move(from);
+  }
+
+  inline InstallSnapshotRequest& operator=(const InstallSnapshotRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline InstallSnapshotRequest& operator=(InstallSnapshotRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const InstallSnapshotRequest& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const InstallSnapshotRequest* internal_default_instance() {
+    return reinterpret_cast<const InstallSnapshotRequest*>(
+               &_InstallSnapshotRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    10;
+
+  friend void swap(InstallSnapshotRequest& a, InstallSnapshotRequest& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(InstallSnapshotRequest* other) {
+    if (other == this) return;
+    if (GetOwningArena() == other->GetOwningArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(InstallSnapshotRequest* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline InstallSnapshotRequest* New() const final {
+    return new InstallSnapshotRequest();
+  }
+
+  InstallSnapshotRequest* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<InstallSnapshotRequest>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const InstallSnapshotRequest& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom(const InstallSnapshotRequest& from);
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to, const ::PROTOBUF_NAMESPACE_ID::Message&from);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  void SharedCtor();
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(InstallSnapshotRequest* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "InstallSnapshotRequest";
+  }
+  protected:
+  explicit InstallSnapshotRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kSnapshotFieldNumber = 5,
+    kTermFieldNumber = 1,
+    kLeaderIdFieldNumber = 2,
+    kLastIndexFieldNumber = 3,
+    kLastTermFieldNumber = 4,
+  };
+  // .Snapshot snapshot = 5;
+  bool has_snapshot() const;
+  private:
+  bool _internal_has_snapshot() const;
+  public:
+  void clear_snapshot();
+  const ::Snapshot& snapshot() const;
+  PROTOBUF_MUST_USE_RESULT ::Snapshot* release_snapshot();
+  ::Snapshot* mutable_snapshot();
+  void set_allocated_snapshot(::Snapshot* snapshot);
+  private:
+  const ::Snapshot& _internal_snapshot() const;
+  ::Snapshot* _internal_mutable_snapshot();
+  public:
+  void unsafe_arena_set_allocated_snapshot(
+      ::Snapshot* snapshot);
+  ::Snapshot* unsafe_arena_release_snapshot();
+
+  // uint64 term = 1;
+  void clear_term();
+  ::PROTOBUF_NAMESPACE_ID::uint64 term() const;
+  void set_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_term() const;
+  void _internal_set_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // uint64 leader_id = 2;
+  void clear_leader_id();
+  ::PROTOBUF_NAMESPACE_ID::uint64 leader_id() const;
+  void set_leader_id(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_leader_id() const;
+  void _internal_set_leader_id(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // uint64 last_index = 3;
+  void clear_last_index();
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_index() const;
+  void set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_last_index() const;
+  void _internal_set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // uint64 last_term = 4;
+  void clear_last_term();
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_term() const;
+  void set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_last_term() const;
+  void _internal_set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:InstallSnapshotRequest)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::Snapshot* snapshot_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 term_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 leader_id_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_index_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_term_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_abeille_2eproto;
+};
+// -------------------------------------------------------------------
+
+class InstallSnapshotResponse final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:InstallSnapshotResponse) */ {
+ public:
+  inline InstallSnapshotResponse() : InstallSnapshotResponse(nullptr) {}
+  ~InstallSnapshotResponse() override;
+  explicit constexpr InstallSnapshotResponse(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  InstallSnapshotResponse(const InstallSnapshotResponse& from);
+  InstallSnapshotResponse(InstallSnapshotResponse&& from) noexcept
+    : InstallSnapshotResponse() {
+    *this = ::std::move(from);
+  }
+
+  inline InstallSnapshotResponse& operator=(const InstallSnapshotResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline InstallSnapshotResponse& operator=(InstallSnapshotResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const InstallSnapshotResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const InstallSnapshotResponse* internal_default_instance() {
+    return reinterpret_cast<const InstallSnapshotResponse*>(
+               &_InstallSnapshotResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    11;
+
+  friend void swap(InstallSnapshotResponse& a, InstallSnapshotResponse& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(InstallSnapshotResponse* other) {
+    if (other == this) return;
+    if (GetOwningArena() == other->GetOwningArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(InstallSnapshotResponse* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline InstallSnapshotResponse* New() const final {
+    return new InstallSnapshotResponse();
+  }
+
+  InstallSnapshotResponse* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<InstallSnapshotResponse>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const InstallSnapshotResponse& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom(const InstallSnapshotResponse& from);
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to, const ::PROTOBUF_NAMESPACE_ID::Message&from);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  void SharedCtor();
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(InstallSnapshotResponse* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "InstallSnapshotResponse";
+  }
+  protected:
+  explicit InstallSnapshotResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kTermFieldNumber = 1,
+  };
+  // uint64 term = 1;
+  void clear_term();
+  ::PROTOBUF_NAMESPACE_ID::uint64 term() const;
+  void set_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_term() const;
+  void _internal_set_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:InstallSnapshotResponse)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 term_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_abeille_2eproto;
+};
+// -------------------------------------------------------------------
+
 class UserConnectRequest final :
     public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:UserConnectRequest) */ {
  public:
@@ -2028,7 +2367,7 @@ class UserConnectRequest final :
                &_UserConnectRequest_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    10;
+    12;
 
   friend void swap(UserConnectRequest& a, UserConnectRequest& b) {
     a.Swap(&b);
@@ -2215,7 +2554,7 @@ class UserConnectResponse final :
                &_UserConnectResponse_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    11;
+    13;
 
   friend void swap(UserConnectResponse& a, UserConnectResponse& b) {
     a.Swap(&b);
@@ -2385,7 +2724,7 @@ class WorkerConnectRequest final :
                &_WorkerConnectRequest_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    12;
+    14;
 
   friend void swap(WorkerConnectRequest& a, WorkerConnectRequest& b) {
     a.Swap(&b);
@@ -2544,7 +2883,7 @@ class WorkerConnectResponse final :
                &_WorkerConnectResponse_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    13;
+    15;
 
   friend void swap(WorkerConnectResponse& a, WorkerConnectResponse& b) {
     a.Swap(&b);
@@ -2746,7 +3085,7 @@ class ClientRPCConfig final :
                &_ClientRPCConfig_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    14;
+    16;
 
   friend void swap(ClientRPCConfig& a, ClientRPCConfig& b) {
     a.Swap(&b);
@@ -2900,7 +3239,7 @@ class RaftConfig final :
                &_RaftConfig_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    15;
+    17;
 
   friend void swap(RaftConfig& a, RaftConfig& b) {
     a.Swap(&b);
@@ -3129,7 +3468,7 @@ class Snapshot final :
                &_Snapshot_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    16;
+    18;
 
   friend void swap(Snapshot& a, Snapshot& b) {
     a.Swap(&b);
@@ -3200,53 +3539,101 @@ class Snapshot final :
   // accessors -------------------------------------------------------
 
   enum : int {
-    kEntriesFieldNumber = 1,
-    kConfigFieldNumber = 2,
-    kCommitIndexFieldNumber = 3,
+    kAssignedIdsFieldNumber = 3,
+    kAssignedTasksFieldNumber = 4,
+    kCompletedIdsFieldNumber = 5,
+    kCompletedTasksFieldNumber = 6,
+    kLastIndexFieldNumber = 1,
+    kLastTermFieldNumber = 2,
   };
-  // repeated .Entry entries = 1;
-  int entries_size() const;
+  // repeated .TaskID assigned_ids = 3;
+  int assigned_ids_size() const;
   private:
-  int _internal_entries_size() const;
+  int _internal_assigned_ids_size() const;
   public:
-  void clear_entries();
-  ::Entry* mutable_entries(int index);
-  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Entry >*
-      mutable_entries();
+  void clear_assigned_ids();
+  ::TaskID* mutable_assigned_ids(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >*
+      mutable_assigned_ids();
   private:
-  const ::Entry& _internal_entries(int index) const;
-  ::Entry* _internal_add_entries();
+  const ::TaskID& _internal_assigned_ids(int index) const;
+  ::TaskID* _internal_add_assigned_ids();
   public:
-  const ::Entry& entries(int index) const;
-  ::Entry* add_entries();
-  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Entry >&
-      entries() const;
+  const ::TaskID& assigned_ids(int index) const;
+  ::TaskID* add_assigned_ids();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >&
+      assigned_ids() const;
 
-  // .RaftConfig config = 2;
-  bool has_config() const;
+  // repeated .TaskWrapper assigned_tasks = 4;
+  int assigned_tasks_size() const;
   private:
-  bool _internal_has_config() const;
+  int _internal_assigned_tasks_size() const;
   public:
-  void clear_config();
-  const ::RaftConfig& config() const;
-  PROTOBUF_MUST_USE_RESULT ::RaftConfig* release_config();
-  ::RaftConfig* mutable_config();
-  void set_allocated_config(::RaftConfig* config);
+  void clear_assigned_tasks();
+  ::TaskWrapper* mutable_assigned_tasks(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >*
+      mutable_assigned_tasks();
   private:
-  const ::RaftConfig& _internal_config() const;
-  ::RaftConfig* _internal_mutable_config();
+  const ::TaskWrapper& _internal_assigned_tasks(int index) const;
+  ::TaskWrapper* _internal_add_assigned_tasks();
   public:
-  void unsafe_arena_set_allocated_config(
-      ::RaftConfig* config);
-  ::RaftConfig* unsafe_arena_release_config();
+  const ::TaskWrapper& assigned_tasks(int index) const;
+  ::TaskWrapper* add_assigned_tasks();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >&
+      assigned_tasks() const;
 
-  // uint64 commit_index = 3;
-  void clear_commit_index();
-  ::PROTOBUF_NAMESPACE_ID::uint64 commit_index() const;
-  void set_commit_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  // repeated .TaskID completed_ids = 5;
+  int completed_ids_size() const;
   private:
-  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_commit_index() const;
-  void _internal_set_commit_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  int _internal_completed_ids_size() const;
+  public:
+  void clear_completed_ids();
+  ::TaskID* mutable_completed_ids(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >*
+      mutable_completed_ids();
+  private:
+  const ::TaskID& _internal_completed_ids(int index) const;
+  ::TaskID* _internal_add_completed_ids();
+  public:
+  const ::TaskID& completed_ids(int index) const;
+  ::TaskID* add_completed_ids();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >&
+      completed_ids() const;
+
+  // repeated .TaskWrapper completed_tasks = 6;
+  int completed_tasks_size() const;
+  private:
+  int _internal_completed_tasks_size() const;
+  public:
+  void clear_completed_tasks();
+  ::TaskWrapper* mutable_completed_tasks(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >*
+      mutable_completed_tasks();
+  private:
+  const ::TaskWrapper& _internal_completed_tasks(int index) const;
+  ::TaskWrapper* _internal_add_completed_tasks();
+  public:
+  const ::TaskWrapper& completed_tasks(int index) const;
+  ::TaskWrapper* add_completed_tasks();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >&
+      completed_tasks() const;
+
+  // uint64 last_index = 1;
+  void clear_last_index();
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_index() const;
+  void set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_last_index() const;
+  void _internal_set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  public:
+
+  // uint64 last_term = 2;
+  void clear_last_term();
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_term() const;
+  void set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint64 _internal_last_term() const;
+  void _internal_set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
   public:
 
   // @@protoc_insertion_point(class_scope:Snapshot)
@@ -3256,9 +3643,12 @@ class Snapshot final :
   template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
-  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Entry > entries_;
-  ::RaftConfig* config_;
-  ::PROTOBUF_NAMESPACE_ID::uint64 commit_index_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID > assigned_ids_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper > assigned_tasks_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID > completed_ids_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper > completed_tasks_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_index_;
+  ::PROTOBUF_NAMESPACE_ID::uint64 last_term_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_abeille_2eproto;
 };
@@ -4481,6 +4871,204 @@ inline void RequestVoteResponse::set_vote_granted(bool value) {
 
 // -------------------------------------------------------------------
 
+// InstallSnapshotRequest
+
+// uint64 term = 1;
+inline void InstallSnapshotRequest::clear_term() {
+  term_ = uint64_t{0u};
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::_internal_term() const {
+  return term_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::term() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotRequest.term)
+  return _internal_term();
+}
+inline void InstallSnapshotRequest::_internal_set_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  term_ = value;
+}
+inline void InstallSnapshotRequest::set_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_term(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotRequest.term)
+}
+
+// uint64 leader_id = 2;
+inline void InstallSnapshotRequest::clear_leader_id() {
+  leader_id_ = uint64_t{0u};
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::_internal_leader_id() const {
+  return leader_id_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::leader_id() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotRequest.leader_id)
+  return _internal_leader_id();
+}
+inline void InstallSnapshotRequest::_internal_set_leader_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  leader_id_ = value;
+}
+inline void InstallSnapshotRequest::set_leader_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_leader_id(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotRequest.leader_id)
+}
+
+// uint64 last_index = 3;
+inline void InstallSnapshotRequest::clear_last_index() {
+  last_index_ = uint64_t{0u};
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::_internal_last_index() const {
+  return last_index_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::last_index() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotRequest.last_index)
+  return _internal_last_index();
+}
+inline void InstallSnapshotRequest::_internal_set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  last_index_ = value;
+}
+inline void InstallSnapshotRequest::set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_last_index(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotRequest.last_index)
+}
+
+// uint64 last_term = 4;
+inline void InstallSnapshotRequest::clear_last_term() {
+  last_term_ = uint64_t{0u};
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::_internal_last_term() const {
+  return last_term_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotRequest::last_term() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotRequest.last_term)
+  return _internal_last_term();
+}
+inline void InstallSnapshotRequest::_internal_set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  last_term_ = value;
+}
+inline void InstallSnapshotRequest::set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_last_term(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotRequest.last_term)
+}
+
+// .Snapshot snapshot = 5;
+inline bool InstallSnapshotRequest::_internal_has_snapshot() const {
+  return this != internal_default_instance() && snapshot_ != nullptr;
+}
+inline bool InstallSnapshotRequest::has_snapshot() const {
+  return _internal_has_snapshot();
+}
+inline void InstallSnapshotRequest::clear_snapshot() {
+  if (GetArenaForAllocation() == nullptr && snapshot_ != nullptr) {
+    delete snapshot_;
+  }
+  snapshot_ = nullptr;
+}
+inline const ::Snapshot& InstallSnapshotRequest::_internal_snapshot() const {
+  const ::Snapshot* p = snapshot_;
+  return p != nullptr ? *p : reinterpret_cast<const ::Snapshot&>(
+      ::_Snapshot_default_instance_);
+}
+inline const ::Snapshot& InstallSnapshotRequest::snapshot() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotRequest.snapshot)
+  return _internal_snapshot();
+}
+inline void InstallSnapshotRequest::unsafe_arena_set_allocated_snapshot(
+    ::Snapshot* snapshot) {
+  if (GetArenaForAllocation() == nullptr) {
+    delete reinterpret_cast<::PROTOBUF_NAMESPACE_ID::MessageLite*>(snapshot_);
+  }
+  snapshot_ = snapshot;
+  if (snapshot) {
+    
+  } else {
+    
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:InstallSnapshotRequest.snapshot)
+}
+inline ::Snapshot* InstallSnapshotRequest::release_snapshot() {
+  
+  ::Snapshot* temp = snapshot_;
+  snapshot_ = nullptr;
+#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
+  auto* old =  reinterpret_cast<::PROTOBUF_NAMESPACE_ID::MessageLite*>(temp);
+  temp = ::PROTOBUF_NAMESPACE_ID::internal::DuplicateIfNonNull(temp);
+  if (GetArenaForAllocation() == nullptr) { delete old; }
+#else  // PROTOBUF_FORCE_COPY_IN_RELEASE
+  if (GetArenaForAllocation() != nullptr) {
+    temp = ::PROTOBUF_NAMESPACE_ID::internal::DuplicateIfNonNull(temp);
+  }
+#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
+  return temp;
+}
+inline ::Snapshot* InstallSnapshotRequest::unsafe_arena_release_snapshot() {
+  // @@protoc_insertion_point(field_release:InstallSnapshotRequest.snapshot)
+  
+  ::Snapshot* temp = snapshot_;
+  snapshot_ = nullptr;
+  return temp;
+}
+inline ::Snapshot* InstallSnapshotRequest::_internal_mutable_snapshot() {
+  
+  if (snapshot_ == nullptr) {
+    auto* p = CreateMaybeMessage<::Snapshot>(GetArenaForAllocation());
+    snapshot_ = p;
+  }
+  return snapshot_;
+}
+inline ::Snapshot* InstallSnapshotRequest::mutable_snapshot() {
+  ::Snapshot* _msg = _internal_mutable_snapshot();
+  // @@protoc_insertion_point(field_mutable:InstallSnapshotRequest.snapshot)
+  return _msg;
+}
+inline void InstallSnapshotRequest::set_allocated_snapshot(::Snapshot* snapshot) {
+  ::PROTOBUF_NAMESPACE_ID::Arena* message_arena = GetArenaForAllocation();
+  if (message_arena == nullptr) {
+    delete snapshot_;
+  }
+  if (snapshot) {
+    ::PROTOBUF_NAMESPACE_ID::Arena* submessage_arena =
+        ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper<::Snapshot>::GetOwningArena(snapshot);
+    if (message_arena != submessage_arena) {
+      snapshot = ::PROTOBUF_NAMESPACE_ID::internal::GetOwnedMessage(
+          message_arena, snapshot, submessage_arena);
+    }
+    
+  } else {
+    
+  }
+  snapshot_ = snapshot;
+  // @@protoc_insertion_point(field_set_allocated:InstallSnapshotRequest.snapshot)
+}
+
+// -------------------------------------------------------------------
+
+// InstallSnapshotResponse
+
+// uint64 term = 1;
+inline void InstallSnapshotResponse::clear_term() {
+  term_ = uint64_t{0u};
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotResponse::_internal_term() const {
+  return term_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint64 InstallSnapshotResponse::term() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotResponse.term)
+  return _internal_term();
+}
+inline void InstallSnapshotResponse::_internal_set_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  term_ = value;
+}
+inline void InstallSnapshotResponse::set_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_term(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotResponse.term)
+}
+
+// -------------------------------------------------------------------
+
 // UserConnectRequest
 
 // .UserStatus status = 1;
@@ -5481,159 +6069,213 @@ inline void RaftConfig::set_allocated_snapshot_to(std::string* snapshot_to) {
 
 // Snapshot
 
-// repeated .Entry entries = 1;
-inline int Snapshot::_internal_entries_size() const {
-  return entries_.size();
+// uint64 last_index = 1;
+inline void Snapshot::clear_last_index() {
+  last_index_ = uint64_t{0u};
 }
-inline int Snapshot::entries_size() const {
-  return _internal_entries_size();
+inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::_internal_last_index() const {
+  return last_index_;
 }
-inline void Snapshot::clear_entries() {
-  entries_.Clear();
+inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::last_index() const {
+  // @@protoc_insertion_point(field_get:Snapshot.last_index)
+  return _internal_last_index();
 }
-inline ::Entry* Snapshot::mutable_entries(int index) {
-  // @@protoc_insertion_point(field_mutable:Snapshot.entries)
-  return entries_.Mutable(index);
+inline void Snapshot::_internal_set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  last_index_ = value;
 }
-inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Entry >*
-Snapshot::mutable_entries() {
-  // @@protoc_insertion_point(field_mutable_list:Snapshot.entries)
-  return &entries_;
+inline void Snapshot::set_last_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_last_index(value);
+  // @@protoc_insertion_point(field_set:Snapshot.last_index)
 }
-inline const ::Entry& Snapshot::_internal_entries(int index) const {
-  return entries_.Get(index);
+
+// uint64 last_term = 2;
+inline void Snapshot::clear_last_term() {
+  last_term_ = uint64_t{0u};
 }
-inline const ::Entry& Snapshot::entries(int index) const {
-  // @@protoc_insertion_point(field_get:Snapshot.entries)
-  return _internal_entries(index);
+inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::_internal_last_term() const {
+  return last_term_;
 }
-inline ::Entry* Snapshot::_internal_add_entries() {
-  return entries_.Add();
+inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::last_term() const {
+  // @@protoc_insertion_point(field_get:Snapshot.last_term)
+  return _internal_last_term();
 }
-inline ::Entry* Snapshot::add_entries() {
-  ::Entry* _add = _internal_add_entries();
-  // @@protoc_insertion_point(field_add:Snapshot.entries)
+inline void Snapshot::_internal_set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  
+  last_term_ = value;
+}
+inline void Snapshot::set_last_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+  _internal_set_last_term(value);
+  // @@protoc_insertion_point(field_set:Snapshot.last_term)
+}
+
+// repeated .TaskID assigned_ids = 3;
+inline int Snapshot::_internal_assigned_ids_size() const {
+  return assigned_ids_.size();
+}
+inline int Snapshot::assigned_ids_size() const {
+  return _internal_assigned_ids_size();
+}
+inline void Snapshot::clear_assigned_ids() {
+  assigned_ids_.Clear();
+}
+inline ::TaskID* Snapshot::mutable_assigned_ids(int index) {
+  // @@protoc_insertion_point(field_mutable:Snapshot.assigned_ids)
+  return assigned_ids_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >*
+Snapshot::mutable_assigned_ids() {
+  // @@protoc_insertion_point(field_mutable_list:Snapshot.assigned_ids)
+  return &assigned_ids_;
+}
+inline const ::TaskID& Snapshot::_internal_assigned_ids(int index) const {
+  return assigned_ids_.Get(index);
+}
+inline const ::TaskID& Snapshot::assigned_ids(int index) const {
+  // @@protoc_insertion_point(field_get:Snapshot.assigned_ids)
+  return _internal_assigned_ids(index);
+}
+inline ::TaskID* Snapshot::_internal_add_assigned_ids() {
+  return assigned_ids_.Add();
+}
+inline ::TaskID* Snapshot::add_assigned_ids() {
+  ::TaskID* _add = _internal_add_assigned_ids();
+  // @@protoc_insertion_point(field_add:Snapshot.assigned_ids)
   return _add;
 }
-inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Entry >&
-Snapshot::entries() const {
-  // @@protoc_insertion_point(field_list:Snapshot.entries)
-  return entries_;
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >&
+Snapshot::assigned_ids() const {
+  // @@protoc_insertion_point(field_list:Snapshot.assigned_ids)
+  return assigned_ids_;
 }
 
-// .RaftConfig config = 2;
-inline bool Snapshot::_internal_has_config() const {
-  return this != internal_default_instance() && config_ != nullptr;
+// repeated .TaskWrapper assigned_tasks = 4;
+inline int Snapshot::_internal_assigned_tasks_size() const {
+  return assigned_tasks_.size();
 }
-inline bool Snapshot::has_config() const {
-  return _internal_has_config();
+inline int Snapshot::assigned_tasks_size() const {
+  return _internal_assigned_tasks_size();
 }
-inline void Snapshot::clear_config() {
-  if (GetArenaForAllocation() == nullptr && config_ != nullptr) {
-    delete config_;
-  }
-  config_ = nullptr;
+inline void Snapshot::clear_assigned_tasks() {
+  assigned_tasks_.Clear();
 }
-inline const ::RaftConfig& Snapshot::_internal_config() const {
-  const ::RaftConfig* p = config_;
-  return p != nullptr ? *p : reinterpret_cast<const ::RaftConfig&>(
-      ::_RaftConfig_default_instance_);
+inline ::TaskWrapper* Snapshot::mutable_assigned_tasks(int index) {
+  // @@protoc_insertion_point(field_mutable:Snapshot.assigned_tasks)
+  return assigned_tasks_.Mutable(index);
 }
-inline const ::RaftConfig& Snapshot::config() const {
-  // @@protoc_insertion_point(field_get:Snapshot.config)
-  return _internal_config();
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >*
+Snapshot::mutable_assigned_tasks() {
+  // @@protoc_insertion_point(field_mutable_list:Snapshot.assigned_tasks)
+  return &assigned_tasks_;
 }
-inline void Snapshot::unsafe_arena_set_allocated_config(
-    ::RaftConfig* config) {
-  if (GetArenaForAllocation() == nullptr) {
-    delete reinterpret_cast<::PROTOBUF_NAMESPACE_ID::MessageLite*>(config_);
-  }
-  config_ = config;
-  if (config) {
-    
-  } else {
-    
-  }
-  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:Snapshot.config)
+inline const ::TaskWrapper& Snapshot::_internal_assigned_tasks(int index) const {
+  return assigned_tasks_.Get(index);
 }
-inline ::RaftConfig* Snapshot::release_config() {
-  
-  ::RaftConfig* temp = config_;
-  config_ = nullptr;
-#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
-  auto* old =  reinterpret_cast<::PROTOBUF_NAMESPACE_ID::MessageLite*>(temp);
-  temp = ::PROTOBUF_NAMESPACE_ID::internal::DuplicateIfNonNull(temp);
-  if (GetArenaForAllocation() == nullptr) { delete old; }
-#else  // PROTOBUF_FORCE_COPY_IN_RELEASE
-  if (GetArenaForAllocation() != nullptr) {
-    temp = ::PROTOBUF_NAMESPACE_ID::internal::DuplicateIfNonNull(temp);
-  }
-#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
-  return temp;
+inline const ::TaskWrapper& Snapshot::assigned_tasks(int index) const {
+  // @@protoc_insertion_point(field_get:Snapshot.assigned_tasks)
+  return _internal_assigned_tasks(index);
 }
-inline ::RaftConfig* Snapshot::unsafe_arena_release_config() {
-  // @@protoc_insertion_point(field_release:Snapshot.config)
-  
-  ::RaftConfig* temp = config_;
-  config_ = nullptr;
-  return temp;
+inline ::TaskWrapper* Snapshot::_internal_add_assigned_tasks() {
+  return assigned_tasks_.Add();
 }
-inline ::RaftConfig* Snapshot::_internal_mutable_config() {
-  
-  if (config_ == nullptr) {
-    auto* p = CreateMaybeMessage<::RaftConfig>(GetArenaForAllocation());
-    config_ = p;
-  }
-  return config_;
+inline ::TaskWrapper* Snapshot::add_assigned_tasks() {
+  ::TaskWrapper* _add = _internal_add_assigned_tasks();
+  // @@protoc_insertion_point(field_add:Snapshot.assigned_tasks)
+  return _add;
 }
-inline ::RaftConfig* Snapshot::mutable_config() {
-  ::RaftConfig* _msg = _internal_mutable_config();
-  // @@protoc_insertion_point(field_mutable:Snapshot.config)
-  return _msg;
-}
-inline void Snapshot::set_allocated_config(::RaftConfig* config) {
-  ::PROTOBUF_NAMESPACE_ID::Arena* message_arena = GetArenaForAllocation();
-  if (message_arena == nullptr) {
-    delete config_;
-  }
-  if (config) {
-    ::PROTOBUF_NAMESPACE_ID::Arena* submessage_arena =
-        ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper<::RaftConfig>::GetOwningArena(config);
-    if (message_arena != submessage_arena) {
-      config = ::PROTOBUF_NAMESPACE_ID::internal::GetOwnedMessage(
-          message_arena, config, submessage_arena);
-    }
-    
-  } else {
-    
-  }
-  config_ = config;
-  // @@protoc_insertion_point(field_set_allocated:Snapshot.config)
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >&
+Snapshot::assigned_tasks() const {
+  // @@protoc_insertion_point(field_list:Snapshot.assigned_tasks)
+  return assigned_tasks_;
 }
 
-// uint64 commit_index = 3;
-inline void Snapshot::clear_commit_index() {
-  commit_index_ = uint64_t{0u};
+// repeated .TaskID completed_ids = 5;
+inline int Snapshot::_internal_completed_ids_size() const {
+  return completed_ids_.size();
 }
-inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::_internal_commit_index() const {
-  return commit_index_;
+inline int Snapshot::completed_ids_size() const {
+  return _internal_completed_ids_size();
 }
-inline ::PROTOBUF_NAMESPACE_ID::uint64 Snapshot::commit_index() const {
-  // @@protoc_insertion_point(field_get:Snapshot.commit_index)
-  return _internal_commit_index();
+inline void Snapshot::clear_completed_ids() {
+  completed_ids_.Clear();
 }
-inline void Snapshot::_internal_set_commit_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
-  
-  commit_index_ = value;
+inline ::TaskID* Snapshot::mutable_completed_ids(int index) {
+  // @@protoc_insertion_point(field_mutable:Snapshot.completed_ids)
+  return completed_ids_.Mutable(index);
 }
-inline void Snapshot::set_commit_index(::PROTOBUF_NAMESPACE_ID::uint64 value) {
-  _internal_set_commit_index(value);
-  // @@protoc_insertion_point(field_set:Snapshot.commit_index)
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >*
+Snapshot::mutable_completed_ids() {
+  // @@protoc_insertion_point(field_mutable_list:Snapshot.completed_ids)
+  return &completed_ids_;
+}
+inline const ::TaskID& Snapshot::_internal_completed_ids(int index) const {
+  return completed_ids_.Get(index);
+}
+inline const ::TaskID& Snapshot::completed_ids(int index) const {
+  // @@protoc_insertion_point(field_get:Snapshot.completed_ids)
+  return _internal_completed_ids(index);
+}
+inline ::TaskID* Snapshot::_internal_add_completed_ids() {
+  return completed_ids_.Add();
+}
+inline ::TaskID* Snapshot::add_completed_ids() {
+  ::TaskID* _add = _internal_add_completed_ids();
+  // @@protoc_insertion_point(field_add:Snapshot.completed_ids)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskID >&
+Snapshot::completed_ids() const {
+  // @@protoc_insertion_point(field_list:Snapshot.completed_ids)
+  return completed_ids_;
+}
+
+// repeated .TaskWrapper completed_tasks = 6;
+inline int Snapshot::_internal_completed_tasks_size() const {
+  return completed_tasks_.size();
+}
+inline int Snapshot::completed_tasks_size() const {
+  return _internal_completed_tasks_size();
+}
+inline void Snapshot::clear_completed_tasks() {
+  completed_tasks_.Clear();
+}
+inline ::TaskWrapper* Snapshot::mutable_completed_tasks(int index) {
+  // @@protoc_insertion_point(field_mutable:Snapshot.completed_tasks)
+  return completed_tasks_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >*
+Snapshot::mutable_completed_tasks() {
+  // @@protoc_insertion_point(field_mutable_list:Snapshot.completed_tasks)
+  return &completed_tasks_;
+}
+inline const ::TaskWrapper& Snapshot::_internal_completed_tasks(int index) const {
+  return completed_tasks_.Get(index);
+}
+inline const ::TaskWrapper& Snapshot::completed_tasks(int index) const {
+  // @@protoc_insertion_point(field_get:Snapshot.completed_tasks)
+  return _internal_completed_tasks(index);
+}
+inline ::TaskWrapper* Snapshot::_internal_add_completed_tasks() {
+  return completed_tasks_.Add();
+}
+inline ::TaskWrapper* Snapshot::add_completed_tasks() {
+  ::TaskWrapper* _add = _internal_add_completed_tasks();
+  // @@protoc_insertion_point(field_add:Snapshot.completed_tasks)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::TaskWrapper >&
+Snapshot::completed_tasks() const {
+  // @@protoc_insertion_point(field_list:Snapshot.completed_tasks)
+  return completed_tasks_;
 }
 
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------

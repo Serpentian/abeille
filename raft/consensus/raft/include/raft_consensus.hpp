@@ -27,17 +27,16 @@ class RaftConsensus {
  public:
   enum class State { FOLLOWER, CANDIDATE, LEADER };
   typedef Core &CoreRef;
-  typedef std::shared_ptr<Log> LogRef;
-  typedef std::unique_ptr<RaftPool> RaftThreadPoolRef;
-  typedef std::unique_ptr<StateMachine> StateMachineRef;
+  typedef std::shared_ptr<Log> LogPtr;
+  typedef std::unique_ptr<RaftPool> RaftThreadPoolPtr;
+  typedef std::unique_ptr<StateMachine> StateMachinePtr;
   typedef std::chrono::steady_clock::time_point TimePoint;
   typedef std::chrono::milliseconds TimeDuration;
   typedef std::chrono::steady_clock Clock;
   typedef std::atomic<uint64_t> ThreadsNum;
 
   RaftConsensus() noexcept = delete;
-  explicit RaftConsensus(CoreRef core,
-                         std::unique_ptr<Snapshot> &&snapshot) noexcept;
+  explicit RaftConsensus(CoreRef core) noexcept;
   ~RaftConsensus();
 
   // Starts/shutdown timerThreadMain and
@@ -57,6 +56,9 @@ class RaftConsensus {
                          AppendEntryResponse *resp);
   void HandleRequestVote(const RequestVoteRequest *msg,
                          RequestVoteResponse *resp);
+
+  void HandleInstallSnapshot(const InstallSnapshotRequest *msg,
+                               InstallSnapshotResponse *resp);
 
  private:
   // Main logic for every node depending on current state of server
@@ -78,6 +80,7 @@ class RaftConsensus {
   // RPC request
   void appendEntry(Peer &peer);
   void requestVote(Peer &peer);
+  void installSnapshot(Peer &peer);
 
  private:
   uint64_t id_ = 0;
@@ -88,9 +91,9 @@ class RaftConsensus {
   Term current_term_ = 0;
 
   CoreRef core_;
-  LogRef log_ = nullptr;
-  StateMachineRef state_machine_;
-  RaftThreadPoolRef raft_pool_ = nullptr;
+  LogPtr log_ = nullptr;
+  StateMachinePtr state_machine_;
+  RaftThreadPoolPtr raft_pool_ = nullptr;
 
   // Triggers when almost anything inside raft happens
   std::mutex mutex_;

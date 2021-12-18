@@ -34,27 +34,14 @@ Core::Core() noexcept
 // Config has to be checked before core initializing
 Core::Status Core::Init() noexcept {
   Config& config = Config::GetInstance();
-  std::string file_name = config.GetFileName();
-  std::ifstream input(file_name, std::ios::in | std::ios::binary);
+  std::string config_name = config.GetConfigName();
+  std::ifstream input(config_name, std::ios::in | std::ios::binary);
   if (!input.is_open()) {
-    LOG_ERROR("Unable to open FILE '%s'", file_name.c_str());
+    LOG_ERROR("Unable to open FILE '%s'", config_name.c_str());
     return error(error::Code::FAILURE);
   }
 
-  // Config initializing
-  std::unique_ptr<Snapshot> snapshot = nullptr;
-  if (config.IsRestoring()) {
-    snapshot = std::make_unique<Snapshot>();
-    if (!snapshot->ParseFromIstream(&input)) {
-      LOG_ERROR("Failed to parse snapshot file");
-      return error(error::Code::FAILURE);
-    }
-    config.ProtoInit(snapshot->config());
-
-  } else {
-    config.JsonInit(input);
-  }
-
+  config.Init(input);
   input.close();
 
   if (!config.IsOk()) {
@@ -65,7 +52,7 @@ Core::Status Core::Init() noexcept {
   // Node initializing
   server_id_ = config.GetId();
   task_mgr_ = std::make_unique<TaskManager>(*this);
-  raft_ = std::make_unique<RaftConsensus>(*this, std::move(snapshot));
+  raft_ = std::make_unique<RaftConsensus>(*this);
 
   // Services init
   raft_service_ = std::make_unique<RaftS>(GetRaft());

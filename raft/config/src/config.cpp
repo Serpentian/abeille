@@ -11,10 +11,31 @@ namespace abeille {
 namespace raft {
 
 bool Config::IsOk() const noexcept {
-  return id_ != 0 && !user_address_.empty() && !raft_address_.empty() && !worker_address_.empty();
+  bool is_ok = true;
+  if (user_address_.empty()) {
+    LOG_ERROR("User address wasn't set");
+    is_ok = false;
+  }
+
+  if (raft_address_.empty()) {
+    LOG_ERROR("Raft address wasn't set");
+    is_ok = false;
+  }
+
+  if (worker_address_.empty()) {
+    LOG_ERROR("Worker address wasn't set");
+    is_ok = false;
+  }
+
+  if (snapshot_to.empty()) {
+    LOG_ERROR("Snapshot file wasn't set");
+    is_ok = false;
+  }
+
+  return is_ok;
 }
 
-void Config::ProtoInit(const RaftConfig& proto) noexcept {
+void Config::protoInit(const RaftConfig& proto) noexcept {
   proto_config_ = proto;
   auto peers = proto.peers();
   peers_ = std::vector<std::string>(peers.begin(), peers.end());
@@ -36,7 +57,7 @@ void Config::ProtoInit(const RaftConfig& proto) noexcept {
   }
 }
 
-void Config::JsonInit(std::ifstream& file) {
+void Config::Init(std::ifstream& file) {
   util::JsonParseOptions opt;
   opt.ignore_unknown_fields = true;
   opt.case_insensitive_enum_parsing = false;
@@ -53,13 +74,17 @@ void Config::JsonInit(std::ifstream& file) {
     return;
   }
 
-  ProtoInit(proto_config);
+  protoInit(proto_config);
 }
 
 const std::string& Config::GetWorkerAddress() const noexcept { return worker_address_; }
 
-const std::string& Config::GetFileName() const noexcept { return raft_file_name_; }
-const std::string& Config::GetSnapshotTo() const noexcept { return snapshot_to; }
+const std::string& Config::GetConfigName() const noexcept {
+  return config_file_name_;
+}
+const std::string& Config::GetSnapshotTo() const noexcept {
+  return snapshot_to;
+}
 
 std::once_flag Config::flag_;
 std::shared_ptr<Config> Config::instance_ = nullptr;
