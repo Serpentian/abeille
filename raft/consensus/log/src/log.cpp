@@ -10,21 +10,31 @@ namespace raft {
 // ---------------------- Getters ----------------------------//
 
 // if idx == 0, then return last logged term else, log_[idx].term
-Term Log::GetTerm(Index idx) const noexcept {
+Term Log::GetTerm(Index idx) noexcept {
+  std::lock_guard<std::mutex> lck(mutex_);
   if (log_.empty()) {
     return 0;
   }
   return idx == 0 ? log_.back().term() : log_[idx - 1 - snapshot_index_].term();
 }
 
-Index Log::LastIndex() const noexcept { return log_.size() + snapshot_index_; }
-Index Log::StartIndex() const noexcept { return snapshot_index_ + 1; }
+Index Log::LastIndex() noexcept {
+  std::lock_guard<std::mutex> lck(mutex_);
+  return log_.size() + snapshot_index_;
+}
 
-Log::EntryConstReference Log::operator[](size_t pos) const {
+Index Log::StartIndex() noexcept {
+  std::lock_guard<std::mutex> lck(mutex_);
+  return snapshot_index_ + 1;
+}
+
+Log::EntryConstReference Log::operator[](size_t pos) {
+  std::lock_guard<std::mutex> lck(mutex_);
   return log_[pos - 1 - snapshot_index_];
 }
 
-bool Log::HasEntryWith(Index idx, Term term) const noexcept {
+bool Log::HasEntryWith(Index idx, Term term) noexcept {
+  std::lock_guard<std::mutex> lck(mutex_);
   return log_[idx - 1 - snapshot_index_].term() == term;
 }
 

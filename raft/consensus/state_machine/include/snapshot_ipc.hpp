@@ -25,9 +25,9 @@ class SnapshotIPC {
   typedef error Status;
 
   SnapshotIPC();
-  Status SendIndex(Index idx) noexcept;
+  Status SendIndex(Index idx) const noexcept;
   // 0 if not in queue or error, 1 if error inside fork
-  Index GetIndex() noexcept;
+  Index GetIndex() const noexcept;
 };
 
 }  // namespace raft

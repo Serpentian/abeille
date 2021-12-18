@@ -25,13 +25,13 @@ class Log {
   Log() noexcept = default;
   ~Log() noexcept = default;
 
-  // these are thread-safe ones
-  Term GetTerm(Index idx = 0) const noexcept;
-  Index LastIndex() const noexcept;
-  Index StartIndex() const noexcept;
+  // If no lock, collisions occured
+  Term GetTerm(Index idx = 0) noexcept;
+  Index LastIndex() noexcept;
+  Index StartIndex() noexcept;
   // May throw exception if index == 0 || index > LastIndex()
-  EntryConstReference operator[](Index pos) const;
-  bool HasEntryWith(Index idx, Term term) const noexcept;
+  EntryConstReference operator[](Index pos);
+  bool HasEntryWith(Index idx, Term term) noexcept;
 
   // lock_guard
   size_t Purge(Index index) noexcept;

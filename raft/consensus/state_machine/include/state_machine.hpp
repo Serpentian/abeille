@@ -87,6 +87,7 @@ class StateMachine {
   void forkedSnapshot() noexcept;
   void snapshot() noexcept;
   void updateLog() noexcept;
+  int pid_ = -1;
 
   // Reaching consensus on this data:
   HashTable assigned_;
@@ -103,6 +104,7 @@ class StateMachine {
   Index snapshotted_index_ = 0;
   Term snapshotted_term_ = 0;
   std::thread snapshot_thread_;
+  std::thread fork_snapshot_thread_;
   Config& config_ = Config::GetInstance();
   std::condition_variable state_changed_;
   std::unique_ptr<SnapshotIPC> ipc_ = nullptr;

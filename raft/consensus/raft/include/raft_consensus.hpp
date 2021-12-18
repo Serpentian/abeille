@@ -100,10 +100,10 @@ class RaftConsensus {
   std::condition_variable raft_state_changed_;
   ThreadsNum num_peers_threads_;
 
-  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(300));
+  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(600));
   // when the next heartbeat should be sent
   TimeDuration HEARTBEAT_PERIOD_ =
-      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
+      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 3);
   // the time at which timerThreadMain() should start a new election
   TimePoint start_new_election_at_ = TimePoint::max();
   // don't respond to request votes until

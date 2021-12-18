@@ -1,6 +1,7 @@
 #include "raft/consensus/state_machine/include/state_machine.hpp"
 
 #include <unistd.h>
+#include <signal.h>
 
 #include <chrono>
 
@@ -116,6 +117,12 @@ void StateMachine::Shutdown() noexcept {
     if (snapshot_thread_.joinable()) {
       snapshot_thread_.join();
     }
+
+    // Zombie process otherwise!!!
+    if (pid_ > 0) {
+      kill(pid_, SIGKILL);
+    }
+
     LOG_INFO("State machine was shutted down successfully");
   }
 }
@@ -165,16 +172,13 @@ void StateMachine::snapshotThreadMain() noexcept {
   std::unique_lock<std::mutex> lock_guard(mutex_);
   while (!exiting_) {
     // cheking status of fork & log cleaning
+    wait_until = Clock::time_point::max();
     if (snapshotting) {
       updateLog();
       wait_until = Clock::now() + std::chrono::milliseconds(500);
-    } else {
-      wait_until = Clock::time_point::max();
-    }
-
-    if ((commit_index_ - snapshotted_index_) >= snapshot_after ||
-        !snapshotting) {
+    } else if  ((commit_index_ - snapshotted_index_) >= snapshot_after) {
       snapshot();
+      wait_until = Clock::now() + std::chrono::milliseconds(500);
     }
 
     state_changed_.wait_until(lock_guard, wait_until);
@@ -183,23 +187,29 @@ void StateMachine::snapshotThreadMain() noexcept {
 
 // we need to use copy-on-write (fork)
 void StateMachine::snapshot() noexcept {
+  LOG_INFO("Snapshotting...");
   auto failure = error(error::Code::FAILURE);
   snapshotting = true;
-  int pid = fork();
+  /*
+  pid_ = fork();
 
-  if (pid == -1) {
+  if (pid_ == -1) {
     LOG_ERROR("Unable to fork for snapshotting");
     return;
   }
 
-  if (pid == 0) {
+  if (pid_ == 0) {
     forkedSnapshot();
   }
+  */
+
+
 }
 
 // works with copy of the address space. No need for lock
 void StateMachine::forkedSnapshot() noexcept {
   assert(ipc_ != nullptr);
+  LOG_TRACE();
 
   Index idx = 1;
   std::string file_name = config_.GetSnapshotTo();
@@ -209,14 +219,13 @@ void StateMachine::forkedSnapshot() noexcept {
   if (!output.is_open()) {
     LOG_ERROR("Unable to open file for snapshot writing");
     ipc_->SendIndex(idx);
-    return;
+    exit(EXIT_FAILURE);
   }
 
   // snapshot filling
   Snapshot snapshot;
   snapshot.set_last_index(commit_index_);
   snapshot.set_last_term(commit_term_);
-  ipc_->SendIndex(idx);
 
   for (auto pair : assigned_) {
     auto id = snapshot.add_assigned_ids();
@@ -237,12 +246,13 @@ void StateMachine::forkedSnapshot() noexcept {
   if (!snapshot.SerializeToOstream(&output)) {
     LOG_ERROR("Failed to write snapshot");
     ipc_->SendIndex(idx);
-    return;
+    exit(EXIT_FAILURE);
   }
 
   output.close();
   idx = commit_index_;
   ipc_->SendIndex(idx);
+  exit(EXIT_SUCCESS);
 }
 
 // already locked
@@ -266,6 +276,7 @@ void StateMachine::updateLog() noexcept {
   snapshotted_index_ = snapshot_idx;
   snapshotted_term_ = snapshot_term;
   snapshotting = false;
+  pid_ = -1;
   LOG_INFO("Snapshotted successfully. Dropped %zu entries from log", count);
 }
 
@@ -316,6 +327,8 @@ StateMachine::Status StateMachine::SaveSnapshot(const Snapshot& snapshot) noexce
   snapshotting = false;
   LOG_INFO("Snapshot was saved successfully. Dropped %zu entries from log",
            count);
+
+  return Status();
 }
 
 }  // namespace raft

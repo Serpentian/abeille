@@ -15,17 +15,18 @@ SnapshotIPC::SnapshotIPC() {
   }
 }
 
-SnapshotIPC::Status SnapshotIPC::SendIndex(Index idx) noexcept {
+SnapshotIPC::Status SnapshotIPC::SendIndex(Index idx) const noexcept {
   auto failure = Status(Status::Code::FAILURE);
   if (msgqid == -1) {
     LOG_ERROR("No message queue was created");
     return failure;
   }
 
-  auto index = std::to_string(idx);
-  Message msg = {1, {*index.c_str()}};
+  Message msg;
+  msg.type = 1;
+  strcpy(msg.text, std::to_string(idx).c_str());
 
-  if (msgsnd(msgqid, &msg, strlen(msg.text + 1), 0) == -1) {
+  if (msgsnd(msgqid, (void*) &msg, sizeof(msg.text), IPC_NOWAIT) == -1) {
     LOG_ERROR("Error while sending IPC message from fork");
     return failure;
   }
@@ -33,7 +34,7 @@ SnapshotIPC::Status SnapshotIPC::SendIndex(Index idx) noexcept {
   return Status();
 }
 
-Index SnapshotIPC::GetIndex() noexcept {
+Index SnapshotIPC::GetIndex() const noexcept {
   Index index = 0;
   if (msgqid == -1) {
     LOG_ERROR("No message queue was created");
@@ -41,8 +42,8 @@ Index SnapshotIPC::GetIndex() noexcept {
   }
 
   // if not in queue the calling thread will return immediately
-  Message msg = {1, ""};
-  if (msgrcv(msgqid, &msg, MAX_SEND_SIZE, 1, -1) == -1) {
+   Message msg;
+  if (msgrcv(msgqid, (void*)&msg, MAX_SEND_SIZE, 1, IPC_NOWAIT) == -1) {
     return index;
   }
 

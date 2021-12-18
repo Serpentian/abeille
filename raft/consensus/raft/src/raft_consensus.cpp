@@ -172,13 +172,13 @@ void RaftConsensus::appendEntry(Peer &peer) {
   assert(state_ == State::LEADER);
   // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
 
-  Index prev_log_idx = peer.next_index_ - 1;
-
-  if (log_->StartIndex() > peer.next_index_) {
+  if (log_->LastIndex() >= peer.next_index_ &&
+      log_->StartIndex() > peer.next_index_) {
     installSnapshot(peer);
     return;
   }
 
+  Index prev_log_idx = peer.next_index_ - 1;
   Term prev_log_term;
   if (prev_log_idx == 0) {
     prev_log_term = 0;
@@ -300,8 +300,10 @@ void RaftConsensus::installSnapshot(Peer &peer) {
   grpc::ClientContext context;
   InstallSnapshotResponse response;
   TimePoint start = Clock::now();
+  LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
   grpc::Status status =
       peer.stub_->InstallSnapshot(&context, request, &response);
+  request.release_snapshot();
 
   if (!status.ok()) {
     LOG_ERROR(status.error_message().c_str());
