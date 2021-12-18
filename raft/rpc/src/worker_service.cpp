@@ -12,8 +12,6 @@ namespace raft {
 void WorkerServiceImpl::ConnectHandler(uint64_t client_id) {
   LOG_INFO("worker connection from [%s]", uint2address(client_id).c_str());
   client_ids_.push_back(client_id);
-  client_wrappers_[client_id];
-  LOG_DEBUG("[%s]", WorkerStatus_Name(client_wrappers_[client_id].status).c_str());
 }
 
 void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
@@ -36,32 +34,42 @@ void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
   resp.set_command(command);
   cw.commands.pop();
 
+  error err;
   switch (command) {
     case WORKER_COMMAND_ASSIGN:
-      handleCommandAssign(cw, resp);
+      err = handleCommandAssign(cw, resp);
       break;
     case WORKER_COMMAND_PROCESS:
-      handleCommandProcess(cw, resp);
+      err = handleCommandProcess(cw, resp);
       break;
     default:
       break;
   }
+
+  if (!err.ok()) {
+    LOG_ERROR(err);
+  }
 }
 
-void WorkerServiceImpl::handleCommandAssign(ClientWrapper &cw, ConnResp &resp) {
+error WorkerServiceImpl::handleCommandAssign(ClientWrapper &cw, ConnResp &resp) {
   resp.set_allocated_task_id(new TaskID(cw.task_wrapper.task_id()));
+  return error();
 }
 
-void WorkerServiceImpl::handleCommandProcess(ClientWrapper &cw, ConnResp &resp) {
-  LOG_TRACE();
+error WorkerServiceImpl::handleCommandProcess(ClientWrapper &cw, ConnResp &resp) {
   if (cw.task_wrapper.task_data().empty()) {
-    LOG_ERROR("empty task data");
-    return;
+    return error("empty task data");
+  } else if (cw.task_wrapper.lib().empty()) {
+    return error("empty lib");
+  } else if (!cw.task_wrapper.has_task_id()) {
+    return error("empty task id");
   }
 
   resp.set_allocated_task_id(new TaskID(cw.task_wrapper.task_id()));
   resp.set_task_data(cw.task_wrapper.task_data());
   resp.set_lib(cw.task_wrapper.lib());
+
+  return error();
 }
 
 void WorkerServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {
@@ -70,50 +78,38 @@ void WorkerServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {
   // update the status of the worker
   cw.status = req.status();
 
+  error err;
   switch (cw.status) {
     case WORKER_STATUS_COMPLETED:
-      handleStatusCompleted(cw, req);
+      err = handleStatusCompleted(cw, req);
       break;
     default:
       break;
   }
+
+  if (!err.ok()) {
+    LOG_ERROR(err);
+  }
 }
 
-void WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw, const ConnReq &req) {
-  LOG_DEBUG("worker has finished task#[%s]", req.task_state().task_id().filename().c_str());
+error WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw, const ConnReq &req) {
+  if (!req.task_state().has_task_id()) {
+    return error("empty task id");
+  } else if (req.task_state().task_result().empty()) {
+    return error("empty task result");
+  }
+
+  LOG_INFO("worker has finished task#[%s]", req.task_state().task_id().filename().c_str());
   core_.task_mgr_->UploadTaskResult(req.task_state().task_id(), req.task_state().task_result());
+
+  return error();
 }
 
-// TODO: refactor this crap
 error WorkerServiceImpl::AssignTask(const TaskID &task_id, uint64_t &worker_id) {
-  while (client_ids_.empty()) {
-    LOG_WARN("no workers are connected, waiting...");
-    std::this_thread::sleep_for(std::chrono::seconds(3));
-  }
-
-  // round-robin load balancing
-  size_t count = 0;
-  curr_client_id_ = (curr_client_id_ + 1) % client_ids_.size();
-  auto status = client_wrappers_[client_ids_[curr_client_id_]].status;
-  while (status == WORKER_STATUS_DOWN) {
-    ++count;
-    if (count == client_ids_.size()) {
-      count = 0;
-      LOG_DEBUG("no active worker to assign the task, retrying...");
-      std::this_thread::sleep_for(std::chrono::seconds(3));
-    }
-    curr_client_id_ = (curr_client_id_ + 1) % client_ids_.size();
-    status = client_wrappers_[client_ids_[curr_client_id_]].status;
-  }
-
-  auto &cw = client_wrappers_[client_ids_[curr_client_id_]];
+  worker_id = getActiveWorker();
+  auto &cw = client_wrappers_[worker_id];
   cw.task_wrapper.set_allocated_task_id(new TaskID(task_id));
   cw.commands.push(WORKER_COMMAND_ASSIGN);
-
-  worker_id = client_ids_[curr_client_id_];
-  LOG_DEBUG("[%llu]-[%s]-[%s]-[%s]", worker_id, uint2address(worker_id).c_str(), WorkerStatus_Name(cw.status).c_str(),
-            task_id.filename().c_str());
-
   return error();
 }
 
@@ -136,6 +132,32 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
 void WorkerServiceImpl::DisconnectHandler(uint64_t client_id) {
   client_wrappers_[client_id].status = WORKER_STATUS_DOWN;
   LOG_WARN("connection with worker [%s] was lost", uint2address(client_id).c_str());
+}
+
+uint64_t WorkerServiceImpl::getActiveWorker() noexcept {
+  while (client_ids_.empty() && !core_.shutdown_) {
+    LOG_WARN("no workers are connected, waiting...");
+    std::this_thread::sleep_for(std::chrono::seconds(3));
+  }
+
+  if (core_.shutdown_) {
+    return 0;
+  }
+
+  // round-robin load balancing
+  curr_client_index_ = (curr_client_index_ + 1) % client_ids_.size();
+  auto status = client_wrappers_[client_ids_[curr_client_index_]].status;
+
+  while (status == WORKER_STATUS_DOWN && !core_.shutdown_) {
+    if (curr_client_index_ + 1 == client_ids_.size()) {
+      LOG_INFO("no active worker to assign a task, retrying...");
+      std::this_thread::sleep_for(std::chrono::seconds(3));
+    }
+    curr_client_index_ = (curr_client_index_ + 1) % client_ids_.size();
+    status = client_wrappers_[client_ids_[curr_client_index_]].status;
+  }
+
+  return client_ids_[curr_client_index_];
 }
 
 }  // namespace raft

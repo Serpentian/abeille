@@ -38,35 +38,47 @@ class Client {
   virtual void CommandHandler(const ConnResp &resp) = 0;
   virtual void StatusHandler(ConnReq &req) = 0;
 
-  void Run() { std::thread(&Client::connect, this).detach(); }
+  void Run() { connect_thread_ = std::thread(&Client::connect, this); }
 
   void Shutdown() noexcept {
     if (!shutdown_) {
-      shutdown_ = true;
       LOG_INFO("shutting down...");
+      shutdown_ = true;
+      connect_stream_->WritesDone();
+      if (connect_thread_.joinable()) {
+        connect_thread_.join();
+      }
     }
   }
 
  protected:
+  void reconnect(const std::string &address) {
+    LOG_INFO("reconnecting to [%s]", address.c_str());
+    address_ = address;
+    connect_stream_->WritesDone();
+  }
+
   void connect() {
-    size_t index = 0;
-    while (!handshake() && !shutdown_) {
-      LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
+    while (!shutdown_) {
+      size_t index = 0;
+      while (!handshake() && !shutdown_) {
+        LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
 
-      address_ = cluster_addresses_[index];
-      index = (index + 1) % cluster_addresses_.size();
+        address_ = cluster_addresses_[index];
+        index = (index + 1) % cluster_addresses_.size();
 
-      std::this_thread::sleep_for(std::chrono::seconds(3));
+        std::this_thread::sleep_for(std::chrono::seconds(3));
+      }
+
+      // if were shutdown, return to perform shutdown
+      if (shutdown_) {
+        return;
+      }
+
+      LOG_INFO("successfully connected to [%s]", address_.c_str());
+
+      keepAlive();
     }
-
-    // if were shutdown, return to perform shutdown
-    if (shutdown_) {
-      return;
-    }
-
-    LOG_INFO("successfully connected to [%s]", address_.c_str());
-
-    keepAlive();
   }
 
   bool handshake() {
@@ -84,7 +96,7 @@ class Client {
 
   void keepAlive() {
     ConnResp resp;
-    while (connect_stream_->Read(&resp) && !shutdown_) {
+    while (connect_stream_->Read(&resp)) {
       CommandHandler(resp);
 
       ConnReq req;
@@ -92,15 +104,6 @@ class Client {
 
       connect_stream_->Write(req);
     }
-    connect_stream_->WritesDone();
-
-    // if were not shutdown, we need to try to reconnect
-    if (!shutdown_) {
-      LOG_WARN("disconnected from the server, trying to reconnect...");
-      connect();
-    }
-
-    LOG_INFO("disconnected from the server");
   }
 
  protected:
@@ -111,6 +114,7 @@ class Client {
   std::unique_ptr<SvcStub> svc_stub_ = nullptr;
   std::unique_ptr<ConnStream> connect_stream_ = nullptr;
 
+  std::thread connect_thread_;
   std::atomic<bool> shutdown_ = false;
 };
 

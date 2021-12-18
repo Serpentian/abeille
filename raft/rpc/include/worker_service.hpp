@@ -22,8 +22,7 @@ namespace raft {
 class Core;
 
 using WorkerServiceSpec =
-    abeille::rpc::Service<WorkerConnectRequest, WorkerConnectResponse,
-                          WorkerService::Service>;
+    abeille::rpc::Service<WorkerConnectRequest, WorkerConnectResponse, WorkerService::Service>;
 
 class WorkerServiceImpl final : public WorkerServiceSpec {
  public:
@@ -37,7 +36,7 @@ class WorkerServiceImpl final : public WorkerServiceSpec {
   using ConnReq = WorkerConnectRequest;
   using ConnResp = WorkerConnectResponse;
   using ClientsMap = std::unordered_map<uint64_t, ClientWrapper>;
-  using CoreRef = Core&;
+  using CoreRef = Core &;
 
   explicit WorkerServiceImpl(CoreRef core) noexcept : core_(core){};
 
@@ -51,16 +50,19 @@ class WorkerServiceImpl final : public WorkerServiceSpec {
   error GetResult(uint64_t worker_id, Bytes &task_result);
 
  private:
-  void handleCommandAssign(ClientWrapper &cw, ConnResp &resp);
-  void handleCommandProcess(ClientWrapper &cw, ConnResp &resp);
-  void handleStatusCompleted(ClientWrapper &cw, const ConnReq &req);
+  error handleCommandAssign(ClientWrapper &cw, ConnResp &resp);
+  error handleCommandProcess(ClientWrapper &cw, ConnResp &resp);
+
+  error handleStatusCompleted(ClientWrapper &cw, const ConnReq &req);
+
+  uint64_t getActiveWorker() noexcept;
 
  private:
+  CoreRef core_;
   ClientsMap client_wrappers_;
 
-  size_t curr_client_id_ = 0;
+  size_t curr_client_index_ = 0;
   std::vector<uint64_t> client_ids_;
-  CoreRef core_;
 };
 
 }  // namespace raft

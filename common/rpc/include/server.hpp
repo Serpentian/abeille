@@ -9,6 +9,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <atomic>
 
 #include "common/errors/include/errors.hpp"
 
@@ -47,7 +48,7 @@ class Server {
   bool ready_ = false;
   std::condition_variable cv_;
 
-  bool shutdown_ = false;
+  std::atomic<bool> shutdown_ = false;
 };
 
 }  // namespace rpc

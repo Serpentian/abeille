@@ -45,9 +45,7 @@ error Client::UploadData(const Task::Data &task_data, const std::string &filenam
 
 error Client::handleCommandRedirect(const ConnResp &resp) {
   leader_id_ = resp.leader_id();
-  address_ = uint2address(resp.leader_id());
-  LOG_INFO("got redirected to the [%s]", address_.c_str());
-  connect();
+  reconnect(uint2address(resp.leader_id()));
   return error();
 }
 

@@ -21,7 +21,6 @@ Server &Server::operator=(Server &&other) noexcept {
 
 error Server::Run() {
   init();
-
   LOG_INFO("launching the server...");
   thread_ = std::make_unique<std::thread>(std::thread(&Server::launch_and_wait, this));
 

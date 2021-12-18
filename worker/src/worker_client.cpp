@@ -15,50 +15,55 @@ namespace abeille {
 namespace worker {
 
 void Client::CommandHandler(const ConnResp &resp) {
+  error err;
   switch (resp.command()) {
     case WORKER_COMMAND_REDIRECT:
-      handleCommandRedirect(resp);
+      err = handleCommandRedirect(resp);
       break;
     case WORKER_COMMAND_ASSIGN:
-      handleCommandAssign(resp);
+      err = handleCommandAssign(resp);
       break;
     case WORKER_COMMAND_PROCESS:
-      handleCommandProcess(resp);
+      err = handleCommandProcess(resp);
       break;
     default:
       break;
   }
+
+  if (!err.ok()) {
+    LOG_ERROR(err);
+  }
 }
 
-void Client::handleCommandAssign(const ConnResp &resp) {
+error Client::handleCommandAssign(const ConnResp &resp) {
   if (resp.task_id().client_id() == 0) {
-    LOG_ERROR("client id is zero");
-    return;
+    return error("client id is zero");
   }
 
   status_ = WORKER_STATUS_BUSY;
   LOG_INFO("got assigned [%s] task", resp.task_id().filename().c_str());
+
+  return error();
 }
 
-void Client::handleCommandProcess(const ConnResp &resp) {
+error Client::handleCommandProcess(const ConnResp &resp) {
   if (resp.task_data().empty()) {
-    LOG_ERROR("empty task data");
-    return;
+    return error("empty task data");
   }
 
   error err = LibsRegistry::Instance().SaveLibrary(resp.task_id().client_id(), resp.lib());
   if (!err.ok()) {
-    LOG_ERROR("%s", err.what().c_str());
+    return err;
   }
 
   std::thread(&Client::processTaskData, this, resp.task_id(), resp.task_data()).detach();
+  return error();
 }
 
-void Client::handleCommandRedirect(const ConnResp &resp) {
+error Client::handleCommandRedirect(const ConnResp &resp) {
   leader_id_ = resp.leader_id();
-  address_ = uint2address(resp.leader_id());
-  LOG_INFO("got redirected to the [%s]", address_.c_str());
-  connect();
+  reconnect(uint2address(resp.leader_id()));
+  return error();
 }
 
 void Client::StatusHandler(ConnReq &req) {
@@ -66,23 +71,31 @@ void Client::StatusHandler(ConnReq &req) {
     status_ = WORKER_STATUS_COMPLETED;
   }
 
-  req.set_status(status_);
+  error err;
   switch (status_) {
     case WORKER_STATUS_COMPLETED:
-      handleStatusCompleted(req);
+      err = handleStatusCompleted(req);
       break;
     default:
       break;
   }
+
+  if (err.ok()) {
+    req.set_status(status_);
+  } else {
+    req.set_status(WORKER_STATUS_IDLE);
+  }
+
   status_ = WORKER_STATUS_IDLE;
 }
 
-void Client::handleStatusCompleted(ConnReq &req) {
+error Client::handleStatusCompleted(ConnReq &req) {
   auto &task_state = task_states_.front();
   LOG_DEBUG("completed [%s] from [%s]", task_state.task_id().filename().c_str(),
             uint2address(task_state.task_id().client_id()).c_str());
   req.set_allocated_task_state(new TaskState(std::move(task_state)));
   task_states_.pop();
+  return error();
 }
 
 void Client::processTaskData(const TaskID &task_id, const Bytes &task_data) {

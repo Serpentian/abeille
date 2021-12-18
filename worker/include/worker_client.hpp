@@ -30,11 +30,11 @@ class Client : public WorkerClient {
   void StatusHandler(ConnReq &req) override;
 
  private:
-  void handleCommandAssign(const ConnResp &resp);
-  void handleCommandProcess(const ConnResp &resp);
-  void handleCommandRedirect(const ConnResp &resp);
+  error handleCommandAssign(const ConnResp &resp);
+  error handleCommandProcess(const ConnResp &resp);
+  error handleCommandRedirect(const ConnResp &resp);
 
-  void handleStatusCompleted(ConnReq &req);
+  error handleStatusCompleted(ConnReq &req);
 
   void processTaskData(const TaskID &task_id, const Bytes &task_data);
 
