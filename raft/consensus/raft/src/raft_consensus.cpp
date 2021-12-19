@@ -172,18 +172,23 @@ void RaftConsensus::appendEntry(Peer &peer) {
   assert(state_ == State::LEADER);
   // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
 
-  if (log_->LastIndex() >= peer.next_index_ &&
-      log_->StartIndex() > peer.next_index_) {
+  if (log_->StartIndex() > peer.next_index_) {
+    /*
+    LOG_DEBUG("Peer: %zu, LogLast: %lu, LogStart: %lu, PeerNext: %zu", peer.id_,
+              log_->LastIndex(), log_->StartIndex(), peer.next_index_);
+              */
     installSnapshot(peer);
     return;
   }
 
-  Index prev_log_idx = peer.next_index_ - 1;
   Term prev_log_term;
+  Index prev_log_idx = peer.next_index_ - 1;
   if (prev_log_idx == 0) {
     prev_log_term = 0;
   } else if (prev_log_idx >= log_->StartIndex()) {
     prev_log_term = (*log_)[prev_log_idx].term();
+  } else if (prev_log_idx == state_machine_->GetSnapshotIndex()) {
+    prev_log_term = state_machine_->GetSnapshotTerm();
   } else {
     installSnapshot(peer);
     return;
@@ -198,7 +203,8 @@ void RaftConsensus::appendEntry(Peer &peer) {
 
   Entry to_peer;
   uint8_t entries_num = 0;
-  if (log_->LastIndex() >= peer.next_index_) {
+  if (log_->LastIndex() >= peer.next_index_ &&
+      !(state_machine_->IsSnapshotting())) {
     to_peer = (*log_)[peer.next_index_];
     request.set_allocated_entry(&to_peer);
     ++entries_num;
@@ -246,7 +252,7 @@ void RaftConsensus::requestVote(Peer &peer) {
   request.set_term(current_term_);
   request.set_candidate_id(id_);
   request.set_last_log_entry(log_->LastIndex());
-  request.set_last_log_term(log_->GetTerm());
+  request.set_last_log_term(getLastLogTerm());
 
   RequestVoteResponse response;
   grpc::ClientContext context;
@@ -300,14 +306,16 @@ void RaftConsensus::installSnapshot(Peer &peer) {
   grpc::ClientContext context;
   InstallSnapshotResponse response;
   TimePoint start = Clock::now();
-  LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
+  // LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
   grpc::Status status =
       peer.stub_->InstallSnapshot(&context, request, &response);
   request.release_snapshot();
 
+  /*
   if (!status.ok()) {
     LOG_ERROR(status.error_message().c_str());
   }
+  */
 
   if (current_term_ != request.term() || peer.exiting_) {
     return;
@@ -318,12 +326,14 @@ void RaftConsensus::installSnapshot(Peer &peer) {
              response.term());
     stepDown(response.term());
 
-  } else {
+  } else if (response.success()) {
     peer.next_heartbeat_time_ = start + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
     peer.match_index_ = snapshot_idx;
     peer.next_index_ = snapshot_idx + 1;
     advanceCommitIndex();
+  } else {
+    // LOG_WARN("InstallSnapshot to %lu was unsuccessfull", peer.id_);
   }
 }
 
@@ -408,7 +418,8 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
     return;
   }
 
-  if (msg->prev_log_term() != log_->GetTerm()) {
+  if (msg->prev_log_index() >= log_->StartIndex() &&
+      msg->prev_log_term() != (*log_)[log_->LastIndex()].term()) {
     LOG_INFO("Rejecting AppendEntry... Terms don't agree");
     return;
   }
@@ -417,7 +428,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   resp->set_success(true);
   if (msg->has_entry()) {
     LOG_DEBUG("Logging task ...");
-    size_t num = log_->Purge(msg->prev_log_index());
+    size_t num = log_->DropAfter(msg->prev_log_index());
     if (num != 0) {
       LOG_INFO("Dropping %lu entries from log", num);
     }
@@ -431,13 +442,23 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   }
 }
 
+Term RaftConsensus::getLastLogTerm() noexcept {
+  Term last_idx = log_->LastIndex();
+  if (last_idx >= log_->StartIndex()) {
+    return (*log_)[last_idx].term();
+  }
+
+  return state_machine_->GetSnapshotIndex();
+}
+
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
   LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
   std::lock_guard<std::mutex> lockGuard(mutex_);
+  Term last_term = getLastLogTerm();
 
-  bool is_ok = (msg->last_log_term() > log_->GetTerm() ||
-                (msg->last_log_term() == log_->GetTerm() &&
+  bool is_ok = (msg->last_log_term() > last_term ||
+                (msg->last_log_term() == last_term &&
                  msg->last_log_entry() >= log_->LastIndex()));
 
   if (hold_election_for > Clock::now()) {
@@ -469,6 +490,7 @@ void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
   std::lock_guard<std::mutex> lockGuard(mutex_);
 
   resp->set_term(current_term_);
+  resp->set_success(false);
   if (msg->term() < current_term_) {
     LOG_INFO("InstallSnapshot caller is stale");
     return;
@@ -498,8 +520,10 @@ void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
     return;
   }
 
-  log_->Discard();
+  log_->DropBefore(msg->snapshot().last_index() + 1);
+  state_machine_->SaveSnapshot(msg->snapshot());
   state_machine_->Reset(msg->snapshot());
+  resp->set_success(true);
 }
 
 }  // namespace raft

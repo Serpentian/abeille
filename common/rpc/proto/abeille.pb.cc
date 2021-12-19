@@ -179,7 +179,8 @@ struct InstallSnapshotRequestDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT InstallSnapshotRequestDefaultTypeInternal _InstallSnapshotRequest_default_instance_;
 constexpr InstallSnapshotResponse::InstallSnapshotResponse(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
-  : term_(uint64_t{0u}){}
+  : term_(uint64_t{0u})
+  , success_(false){}
 struct InstallSnapshotResponseDefaultTypeInternal {
   constexpr InstallSnapshotResponseDefaultTypeInternal()
     : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
@@ -399,6 +400,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::InstallSnapshotResponse, term_),
+  PROTOBUF_FIELD_OFFSET(::InstallSnapshotResponse, success_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::UserConnectRequest, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -475,13 +477,13 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 74, -1, sizeof(::RequestVoteResponse)},
   { 81, -1, sizeof(::InstallSnapshotRequest)},
   { 91, -1, sizeof(::InstallSnapshotResponse)},
-  { 97, -1, sizeof(::UserConnectRequest)},
-  { 106, -1, sizeof(::UserConnectResponse)},
-  { 114, -1, sizeof(::WorkerConnectRequest)},
-  { 121, -1, sizeof(::WorkerConnectResponse)},
-  { 131, -1, sizeof(::ClientRPCConfig)},
-  { 137, -1, sizeof(::RaftConfig)},
-  { 148, -1, sizeof(::Snapshot)},
+  { 98, -1, sizeof(::UserConnectRequest)},
+  { 107, -1, sizeof(::UserConnectResponse)},
+  { 115, -1, sizeof(::WorkerConnectRequest)},
+  { 122, -1, sizeof(::WorkerConnectResponse)},
+  { 132, -1, sizeof(::ClientRPCConfig)},
+  { 138, -1, sizeof(::RaftConfig)},
+  { 149, -1, sizeof(::Snapshot)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -531,56 +533,57 @@ const char descriptor_table_protodef_abeille_2eproto[] PROTOBUF_SECTION_VARIABLE
   "m\030\001 \001(\004\022\024\n\014vote_granted\030\002 \001(\010\"}\n\026Install"
   "SnapshotRequest\022\014\n\004term\030\001 \001(\004\022\021\n\tleader_"
   "id\030\002 \001(\004\022\022\n\nlast_index\030\003 \001(\004\022\021\n\tlast_ter"
-  "m\030\004 \001(\004\022\033\n\010snapshot\030\005 \001(\0132\t.Snapshot\"\'\n\027"
-  "InstallSnapshotResponse\022\014\n\004term\030\001 \001(\004\"c\n"
-  "\022UserConnectRequest\022\033\n\006status\030\001 \001(\0162\013.Us"
-  "erStatus\022\021\n\ttask_data\030\002 \001(\014\022\020\n\010filename\030"
-  "\003 \001(\t\022\013\n\003lib\030\004 \001(\014\"g\n\023UserConnectRespons"
-  "e\022\035\n\007command\030\001 \001(\0162\014.UserCommand\022\021\n\tlead"
-  "er_id\030\002 \001(\004\022\036\n\ntask_state\030\003 \001(\0132\n.TaskSt"
-  "ate\"U\n\024WorkerConnectRequest\022\035\n\006status\030\001 "
-  "\001(\0162\r.WorkerStatus\022\036\n\ntask_state\030\002 \001(\0132\n"
-  ".TaskState\"\205\001\n\025WorkerConnectResponse\022\037\n\007"
-  "command\030\001 \001(\0162\016.WorkerCommand\022\021\n\tleader_"
-  "id\030\002 \001(\004\022\030\n\007task_id\030\003 \001(\0132\007.TaskID\022\021\n\tta"
-  "sk_data\030\004 \001(\014\022\013\n\003lib\030\005 \001(\014\",\n\017ClientRPCC"
-  "onfig\022\031\n\021cluster_addresses\030\001 \003(\t\"\214\001\n\nRaf"
-  "tConfig\022\024\n\014user_address\030\001 \001(\t\022\024\n\014raft_ad"
-  "dress\030\002 \001(\t\022\026\n\016worker_address\030\003 \001(\t\022\r\n\005p"
-  "eers\030\004 \003(\t\022\026\n\016snapshot_after\030\005 \001(\004\022\023\n\013sn"
-  "apshot_to\030\006 \001(\t\"\275\001\n\010Snapshot\022\022\n\nlast_ind"
-  "ex\030\001 \001(\004\022\021\n\tlast_term\030\002 \001(\004\022\035\n\014assigned_"
-  "ids\030\003 \003(\0132\007.TaskID\022$\n\016assigned_tasks\030\004 \003"
-  "(\0132\014.TaskWrapper\022\036\n\rcompleted_ids\030\005 \003(\0132"
-  "\007.TaskID\022%\n\017completed_tasks\030\006 \003(\0132\014.Task"
-  "Wrapper*A\n\nTaskStatus\022\030\n\024TASK_STATUS_ASS"
-  "IGNED\020\000\022\031\n\025TASK_STATUS_COMPLETED\020\001*:\n\013Ra"
-  "ftCommand\022\024\n\020RAFT_COMMAND_ADD\020\000\022\025\n\021RAFT_"
-  "COMMAND_MOVE\020\001*U\n\nUserStatus\022\024\n\020USER_STA"
-  "TUS_DOWN\020\000\022\024\n\020USER_STATUS_IDLE\020\001\022\033\n\027USER"
-  "_STATUS_UPLOAD_DATA\020\002*q\n\013UserCommand\022\025\n\021"
-  "USER_COMMAND_NONE\020\000\022\031\n\025USER_COMMAND_REDI"
-  "RECT\020\001\022\027\n\023USER_COMMAND_ASSIGN\020\002\022\027\n\023USER_"
-  "COMMAND_RESULT\020\003*s\n\014WorkerStatus\022\026\n\022WORK"
-  "ER_STATUS_DOWN\020\000\022\026\n\022WORKER_STATUS_IDLE\020\001"
-  "\022\026\n\022WORKER_STATUS_BUSY\020\002\022\033\n\027WORKER_STATU"
-  "S_COMPLETED\020\003*|\n\rWorkerCommand\022\027\n\023WORKER"
-  "_COMMAND_NONE\020\000\022\031\n\025WORKER_COMMAND_ASSIGN"
-  "\020\001\022\032\n\026WORKER_COMMAND_PROCESS\020\002\022\033\n\027WORKER"
-  "_COMMAND_REDIRECT\020\0032\315\001\n\013RaftService\022:\n\013A"
-  "ppendEntry\022\023.AppendEntryRequest\032\024.Append"
-  "EntryResponse\"\000\022:\n\013RequestVote\022\023.Request"
-  "VoteRequest\032\024.RequestVoteResponse\"\000\022F\n\017I"
-  "nstallSnapshot\022\027.InstallSnapshotRequest\032"
-  "\030.InstallSnapshotResponse\"\0002I\n\013UserServi"
-  "ce\022:\n\007Connect\022\023.UserConnectRequest\032\024.Use"
-  "rConnectResponse\"\000(\0010\0012O\n\rWorkerService\022"
-  ">\n\007Connect\022\025.WorkerConnectRequest\032\026.Work"
-  "erConnectResponse\"\000(\0010\001b\006proto3"
+  "m\030\004 \001(\004\022\033\n\010snapshot\030\005 \001(\0132\t.Snapshot\"8\n\027"
+  "InstallSnapshotResponse\022\014\n\004term\030\001 \001(\004\022\017\n"
+  "\007success\030\002 \001(\010\"c\n\022UserConnectRequest\022\033\n\006"
+  "status\030\001 \001(\0162\013.UserStatus\022\021\n\ttask_data\030\002"
+  " \001(\014\022\020\n\010filename\030\003 \001(\t\022\013\n\003lib\030\004 \001(\014\"g\n\023U"
+  "serConnectResponse\022\035\n\007command\030\001 \001(\0162\014.Us"
+  "erCommand\022\021\n\tleader_id\030\002 \001(\004\022\036\n\ntask_sta"
+  "te\030\003 \001(\0132\n.TaskState\"U\n\024WorkerConnectReq"
+  "uest\022\035\n\006status\030\001 \001(\0162\r.WorkerStatus\022\036\n\nt"
+  "ask_state\030\002 \001(\0132\n.TaskState\"\205\001\n\025WorkerCo"
+  "nnectResponse\022\037\n\007command\030\001 \001(\0162\016.WorkerC"
+  "ommand\022\021\n\tleader_id\030\002 \001(\004\022\030\n\007task_id\030\003 \001"
+  "(\0132\007.TaskID\022\021\n\ttask_data\030\004 \001(\014\022\013\n\003lib\030\005 "
+  "\001(\014\",\n\017ClientRPCConfig\022\031\n\021cluster_addres"
+  "ses\030\001 \003(\t\"\214\001\n\nRaftConfig\022\024\n\014user_address"
+  "\030\001 \001(\t\022\024\n\014raft_address\030\002 \001(\t\022\026\n\016worker_a"
+  "ddress\030\003 \001(\t\022\r\n\005peers\030\004 \003(\t\022\026\n\016snapshot_"
+  "after\030\005 \001(\004\022\023\n\013snapshot_to\030\006 \001(\t\"\275\001\n\010Sna"
+  "pshot\022\022\n\nlast_index\030\001 \001(\004\022\021\n\tlast_term\030\002"
+  " \001(\004\022\035\n\014assigned_ids\030\003 \003(\0132\007.TaskID\022$\n\016a"
+  "ssigned_tasks\030\004 \003(\0132\014.TaskWrapper\022\036\n\rcom"
+  "pleted_ids\030\005 \003(\0132\007.TaskID\022%\n\017completed_t"
+  "asks\030\006 \003(\0132\014.TaskWrapper*A\n\nTaskStatus\022\030"
+  "\n\024TASK_STATUS_ASSIGNED\020\000\022\031\n\025TASK_STATUS_"
+  "COMPLETED\020\001*:\n\013RaftCommand\022\024\n\020RAFT_COMMA"
+  "ND_ADD\020\000\022\025\n\021RAFT_COMMAND_MOVE\020\001*U\n\nUserS"
+  "tatus\022\024\n\020USER_STATUS_DOWN\020\000\022\024\n\020USER_STAT"
+  "US_IDLE\020\001\022\033\n\027USER_STATUS_UPLOAD_DATA\020\002*q"
+  "\n\013UserCommand\022\025\n\021USER_COMMAND_NONE\020\000\022\031\n\025"
+  "USER_COMMAND_REDIRECT\020\001\022\027\n\023USER_COMMAND_"
+  "ASSIGN\020\002\022\027\n\023USER_COMMAND_RESULT\020\003*s\n\014Wor"
+  "kerStatus\022\026\n\022WORKER_STATUS_DOWN\020\000\022\026\n\022WOR"
+  "KER_STATUS_IDLE\020\001\022\026\n\022WORKER_STATUS_BUSY\020"
+  "\002\022\033\n\027WORKER_STATUS_COMPLETED\020\003*|\n\rWorker"
+  "Command\022\027\n\023WORKER_COMMAND_NONE\020\000\022\031\n\025WORK"
+  "ER_COMMAND_ASSIGN\020\001\022\032\n\026WORKER_COMMAND_PR"
+  "OCESS\020\002\022\033\n\027WORKER_COMMAND_REDIRECT\020\0032\315\001\n"
+  "\013RaftService\022:\n\013AppendEntry\022\023.AppendEntr"
+  "yRequest\032\024.AppendEntryResponse\"\000\022:\n\013Requ"
+  "estVote\022\023.RequestVoteRequest\032\024.RequestVo"
+  "teResponse\"\000\022F\n\017InstallSnapshot\022\027.Instal"
+  "lSnapshotRequest\032\030.InstallSnapshotRespon"
+  "se\"\0002I\n\013UserService\022:\n\007Connect\022\023.UserCon"
+  "nectRequest\032\024.UserConnectResponse\"\000(\0010\0012"
+  "O\n\rWorkerService\022>\n\007Connect\022\025.WorkerConn"
+  "ectRequest\032\026.WorkerConnectResponse\"\000(\0010\001"
+  "b\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_abeille_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_abeille_2eproto = {
-  false, false, 2791, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
+  false, false, 2808, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
   &descriptor_table_abeille_2eproto_once, nullptr, 0, 19,
   schemas, file_default_instances, TableStruct_abeille_2eproto::offsets,
   file_level_metadata_abeille_2eproto, file_level_enum_descriptors_abeille_2eproto, file_level_service_descriptors_abeille_2eproto,
@@ -3595,12 +3598,17 @@ InstallSnapshotResponse::InstallSnapshotResponse(::PROTOBUF_NAMESPACE_ID::Arena*
 InstallSnapshotResponse::InstallSnapshotResponse(const InstallSnapshotResponse& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  term_ = from.term_;
+  ::memcpy(&term_, &from.term_,
+    static_cast<size_t>(reinterpret_cast<char*>(&success_) -
+    reinterpret_cast<char*>(&term_)) + sizeof(success_));
   // @@protoc_insertion_point(copy_constructor:InstallSnapshotResponse)
 }
 
 inline void InstallSnapshotResponse::SharedCtor() {
-term_ = uint64_t{0u};
+::memset(reinterpret_cast<char*>(this) + static_cast<size_t>(
+    reinterpret_cast<char*>(&term_) - reinterpret_cast<char*>(this)),
+    0, static_cast<size_t>(reinterpret_cast<char*>(&success_) -
+    reinterpret_cast<char*>(&term_)) + sizeof(success_));
 }
 
 InstallSnapshotResponse::~InstallSnapshotResponse() {
@@ -3630,7 +3638,9 @@ void InstallSnapshotResponse::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  term_ = uint64_t{0u};
+  ::memset(&term_, 0, static_cast<size_t>(
+      reinterpret_cast<char*>(&success_) -
+      reinterpret_cast<char*>(&term_)) + sizeof(success_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -3644,6 +3654,13 @@ const char* InstallSnapshotResponse::_InternalParse(const char* ptr, ::PROTOBUF_
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
           term_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bool success = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
+          success_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
@@ -3682,6 +3699,12 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt64ToArray(1, this->_internal_term(), target);
   }
 
+  // bool success = 2;
+  if (this->_internal_success() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteBoolToArray(2, this->_internal_success(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
@@ -3703,6 +3726,11 @@ size_t InstallSnapshotResponse::ByteSizeLong() const {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt64Size(
         this->_internal_term());
+  }
+
+  // bool success = 2;
+  if (this->_internal_success() != 0) {
+    total_size += 1 + 1;
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -3736,6 +3764,9 @@ void InstallSnapshotResponse::MergeFrom(const InstallSnapshotResponse& from) {
   if (from._internal_term() != 0) {
     _internal_set_term(from._internal_term());
   }
+  if (from._internal_success() != 0) {
+    _internal_set_success(from._internal_success());
+  }
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -3753,7 +3784,12 @@ bool InstallSnapshotResponse::IsInitialized() const {
 void InstallSnapshotResponse::InternalSwap(InstallSnapshotResponse* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(term_, other->term_);
+  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(InstallSnapshotResponse, success_)
+      + sizeof(InstallSnapshotResponse::success_)
+      - PROTOBUF_FIELD_OFFSET(InstallSnapshotResponse, term_)>(
+          reinterpret_cast<char*>(&term_),
+          reinterpret_cast<char*>(&other->term_));
 }
 
 ::PROTOBUF_NAMESPACE_ID::Metadata InstallSnapshotResponse::GetMetadata() const {

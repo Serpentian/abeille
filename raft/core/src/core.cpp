@@ -33,6 +33,7 @@ Core::Core() noexcept
 // This method must be called before any other one
 // Config has to be checked before core initializing
 Core::Status Core::Init() noexcept {
+  LOG_INFO("Core initializing...");
   Config& config = Config::GetInstance();
   std::string config_name = config.GetConfigName();
   std::ifstream input(config_name, std::ios::in | std::ios::binary);

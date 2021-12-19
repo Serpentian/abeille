@@ -1,7 +1,7 @@
 #include "raft/consensus/state_machine/include/state_machine.hpp"
 
-#include <unistd.h>
 #include <signal.h>
+#include <unistd.h>
 
 #include <chrono>
 
@@ -24,7 +24,7 @@ void StateMachine::Commit(Index index, bool is_leader) noexcept {
 
   LOG_INFO("Updating commit index from %lu to %lu", commit_index_, index);
   commit_index_ = index;
-  commit_term_ = log_.GetTerm(index);
+  commit_term_ = log_[index].term();
 
   state_changed_.notify_all();
 }
@@ -100,12 +100,14 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
 // ----------------- Snapshotting logic ----------------- //
 
 void StateMachine::Run() noexcept {
+  /*
   try {
     ipc_ = std::make_unique<SnapshotIPC>();
   } catch (const std::system_error& err) {
     LOG_ERROR(err.what());
     return;
   }
+  */
 
   snapshot_thread_ = std::thread(&StateMachine::snapshotThreadMain, this);
 }
@@ -118,10 +120,11 @@ void StateMachine::Shutdown() noexcept {
       snapshot_thread_.join();
     }
 
-    // Zombie process otherwise!!!
-    if (pid_ > 0) {
-      kill(pid_, SIGKILL);
+    /*
+    if (fork_snapshot_thread_.joinable()) {
+      fork_snapshot_thread_.join();
     }
+    */
 
     LOG_INFO("State machine was shutted down successfully");
   }
@@ -155,33 +158,30 @@ void StateMachine::Reset(const Snapshot& snapshot) noexcept {
   // snapshot will be created automatically in fork if needed
   // don't want to create snapshot here, because it may lock
   // state machine for a long time
-  snapshotted_index_ = 0;
-  snapshotted_term_ = 0;
+  // snapshotted_index_ = 0;
+  // snapshotted_term_ = 0;
 
   commit_index_ = snapshot.last_index();
   commit_term_ = snapshot.last_term();
 
   state_changed_.notify_all();
+  LOG_DEBUG("%lu assigned and %lu completed tasks were restored from snapshot",
+            assigned_.size(), completed_.size());
 }
 
 void StateMachine::snapshotThreadMain() noexcept {
   LOG_INFO("Node's snaphoting is enabled");
   Index snapshot_after = config_.GetSnapshotAfter();
-  Clock::time_point wait_until;
 
   std::unique_lock<std::mutex> lock_guard(mutex_);
   while (!exiting_) {
     // cheking status of fork & log cleaning
-    wait_until = Clock::time_point::max();
-    if (snapshotting) {
-      updateLog();
-      wait_until = Clock::now() + std::chrono::milliseconds(500);
-    } else if  ((commit_index_ - snapshotted_index_) >= snapshot_after) {
+    if ((commit_index_ - snapshotted_index_) >= snapshot_after &&
+        !snapshotting) {
       snapshot();
-      wait_until = Clock::now() + std::chrono::milliseconds(500);
     }
 
-    state_changed_.wait_until(lock_guard, wait_until);
+    state_changed_.wait(lock_guard);
   }
 }
 
@@ -190,44 +190,34 @@ void StateMachine::snapshot() noexcept {
   LOG_INFO("Snapshotting...");
   auto failure = error(error::Code::FAILURE);
   snapshotting = true;
-  /*
-  pid_ = fork();
-
-  if (pid_ == -1) {
-    LOG_ERROR("Unable to fork for snapshotting");
-    return;
-  }
-
-  if (pid_ == 0) {
-    forkedSnapshot();
-  }
-  */
-
-
+//  fork_snapshot_thread_ =
+      std::thread(&StateMachine::forkedSnapshot, this, assigned_, completed_,
+                  commit_index_, commit_term_).detach();
 }
 
-// works with copy of the address space. No need for lock
-void StateMachine::forkedSnapshot() noexcept {
-  assert(ipc_ != nullptr);
+// Imitation of fork
+void StateMachine::forkedSnapshot(HashTable assigned, HashTable completed,
+                                  Index commit_index,
+                                  Term commit_term) noexcept {
   LOG_TRACE();
 
-  Index idx = 1;
+  Index idx = 0;
   std::string file_name = config_.GetSnapshotTo();
   std::ofstream output(file_name,
                        std::ios::out | std::ios::trunc | std::ios::binary);
 
   if (!output.is_open()) {
     LOG_ERROR("Unable to open file for snapshot writing");
-    ipc_->SendIndex(idx);
-    exit(EXIT_FAILURE);
+    updateLog(idx, commit_term);
+    return;
   }
 
   // snapshot filling
   Snapshot snapshot;
-  snapshot.set_last_index(commit_index_);
-  snapshot.set_last_term(commit_term_);
+  snapshot.set_last_index(commit_index);
+  snapshot.set_last_term(commit_term);
 
-  for (auto pair : assigned_) {
+  for (auto pair : assigned) {
     auto id = snapshot.add_assigned_ids();
     id->CopyFrom(pair.first.id_);
 
@@ -235,7 +225,7 @@ void StateMachine::forkedSnapshot() noexcept {
     task->CopyFrom(pair.second);
   }
 
-  for (auto pair : completed_) {
+  for (auto pair : completed) {
     auto id = snapshot.add_completed_ids();
     id->CopyFrom(pair.first.id_);
 
@@ -245,39 +235,31 @@ void StateMachine::forkedSnapshot() noexcept {
 
   if (!snapshot.SerializeToOstream(&output)) {
     LOG_ERROR("Failed to write snapshot");
-    ipc_->SendIndex(idx);
-    exit(EXIT_FAILURE);
-  }
-
-  output.close();
-  idx = commit_index_;
-  ipc_->SendIndex(idx);
-  exit(EXIT_SUCCESS);
-}
-
-// already locked
-void StateMachine::updateLog() noexcept {
-  assert(ipc_ != nullptr);
-  Index snapshot_idx = ipc_->GetIndex();
-  if (snapshot_idx == 0) {
-    LOG_DEBUG("No message in queue. Waiting");
+    updateLog(idx, commit_term);
     return;
   }
 
-  if (snapshot_idx == 1) {
+  output.close();
+  idx = commit_index;
+  updateLog(idx, commit_term);
+}
+
+// already locked
+void StateMachine::updateLog(Index snapshot_idx, Term term) noexcept {
+  std::lock_guard<std::mutex> lck (mutex_);
+  if (snapshot_idx == 0) {
     LOG_DEBUG("Snapshot failed");
     snapshotting = false;
     return;
   }
 
-  Term snapshot_term = log_[snapshot_idx].term();
-  log_.SetSnapshotIndex(snapshot_idx);
-  size_t count = log_.DropBefore(snapshot_idx);
+  LOG_DEBUG("updateLog: dropbefore = %lu", snapshot_idx + 1);
+  size_t count = log_.DropBefore(snapshot_idx + 1);
   snapshotted_index_ = snapshot_idx;
-  snapshotted_term_ = snapshot_term;
+  snapshotted_term_ = term;
   snapshotting = false;
-  pid_ = -1;
   LOG_INFO("Snapshotted successfully. Dropped %zu entries from log", count);
+  state_changed_.notify_all();
 }
 
 // not initialzed if failure
@@ -301,7 +283,8 @@ StateMachine::SnapshotPtr StateMachine::GetSnapshot() const noexcept {
   return snapshot;
 }
 
-StateMachine::Status StateMachine::SaveSnapshot(const Snapshot& snapshot) noexcept {
+StateMachine::Status StateMachine::SaveSnapshot(
+    const Snapshot& snapshot) noexcept {
   auto failure = Status(Status::Code::FAILURE);
   std::string file_name = config_.GetSnapshotTo();
   std::ofstream output(file_name,
@@ -319,9 +302,8 @@ StateMachine::Status StateMachine::SaveSnapshot(const Snapshot& snapshot) noexce
 
   std::lock_guard<std::mutex> guard(mutex_);
   Index last_index = snapshot.last_index();
-  Term snapshot_term = log_[last_index].term();
-  log_.SetSnapshotIndex(last_index);
-  size_t count = log_.DropBefore(last_index);
+  Term snapshot_term = snapshot.last_term();
+  size_t count = log_.DropBefore(last_index + 1);
   snapshotted_index_ = last_index;
   snapshotted_term_ = snapshot_term;
   snapshotting = false;

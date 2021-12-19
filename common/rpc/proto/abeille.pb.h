@@ -2300,6 +2300,7 @@ class InstallSnapshotResponse final :
 
   enum : int {
     kTermFieldNumber = 1,
+    kSuccessFieldNumber = 2,
   };
   // uint64 term = 1;
   void clear_term();
@@ -2310,6 +2311,15 @@ class InstallSnapshotResponse final :
   void _internal_set_term(::PROTOBUF_NAMESPACE_ID::uint64 value);
   public:
 
+  // bool success = 2;
+  void clear_success();
+  bool success() const;
+  void set_success(bool value);
+  private:
+  bool _internal_success() const;
+  void _internal_set_success(bool value);
+  public:
+
   // @@protoc_insertion_point(class_scope:InstallSnapshotResponse)
  private:
   class _Internal;
@@ -2318,6 +2328,7 @@ class InstallSnapshotResponse final :
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::uint64 term_;
+  bool success_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_abeille_2eproto;
 };
@@ -5065,6 +5076,26 @@ inline void InstallSnapshotResponse::_internal_set_term(::PROTOBUF_NAMESPACE_ID:
 inline void InstallSnapshotResponse::set_term(::PROTOBUF_NAMESPACE_ID::uint64 value) {
   _internal_set_term(value);
   // @@protoc_insertion_point(field_set:InstallSnapshotResponse.term)
+}
+
+// bool success = 2;
+inline void InstallSnapshotResponse::clear_success() {
+  success_ = false;
+}
+inline bool InstallSnapshotResponse::_internal_success() const {
+  return success_;
+}
+inline bool InstallSnapshotResponse::success() const {
+  // @@protoc_insertion_point(field_get:InstallSnapshotResponse.success)
+  return _internal_success();
+}
+inline void InstallSnapshotResponse::_internal_set_success(bool value) {
+  
+  success_ = value;
+}
+inline void InstallSnapshotResponse::set_success(bool value) {
+  _internal_set_success(value);
+  // @@protoc_insertion_point(field_set:InstallSnapshotResponse.success)
 }
 
 // -------------------------------------------------------------------

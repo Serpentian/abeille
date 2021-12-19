@@ -9,44 +9,48 @@ namespace raft {
 
 // ---------------------- Getters ----------------------------//
 
-// if idx == 0, then return last logged term else, log_[idx].term
-Term Log::GetTerm(Index idx) noexcept {
-  std::lock_guard<std::mutex> lck(mutex_);
+Index Log::LastIndex() const noexcept {
+  // std::lock_guard<std::mutex> lck(mutex_);
   if (log_.empty()) {
-    return 0;
+    return StartIndex() - 1;
   }
-  return idx == 0 ? log_.back().term() : log_[idx - 1 - snapshot_index_].term();
+
+  return log_.size() + StartIndex() - 1;
 }
 
-Index Log::LastIndex() noexcept {
-  std::lock_guard<std::mutex> lck(mutex_);
-  return log_.size() + snapshot_index_;
+Index Log::StartIndex() const noexcept {
+  // std::lock_guard<std::mutex> lck(mutex_);
+  return start_index_;
 }
 
-Index Log::StartIndex() noexcept {
-  std::lock_guard<std::mutex> lck(mutex_);
-  return snapshot_index_ + 1;
+Log::EntryConstReference Log::operator[](size_t pos) const {
+  // std::lock_guard<std::mutex> lck(mutex_);
+  return log_[pos - StartIndex()];
 }
 
-Log::EntryConstReference Log::operator[](size_t pos) {
-  std::lock_guard<std::mutex> lck(mutex_);
-  return log_[pos - 1 - snapshot_index_];
-}
+bool Log::HasEntryWith(Index idx, Term term) const noexcept {
+  // std::lock_guard<std::mutex> lck(mutex_);
+  if (idx < StartIndex() || idx > LastIndex()) {
+    return false;
+  }
 
-bool Log::HasEntryWith(Index idx, Term term) noexcept {
-  std::lock_guard<std::mutex> lck(mutex_);
-  return log_[idx - 1 - snapshot_index_].term() == term;
+  return log_[idx - 1].term() == term;
 }
 
 // ---------------------- Modifiers ----------------------------//
 
 // These one cannot be commited and, consequently snapshoted
-size_t Log::Purge(Index index) noexcept {
+size_t Log::DropAfter(Index index) noexcept {
   std::lock_guard<std::mutex> lck(mutex_);
-
   size_t count = 0;
-  for (; log_.size() + snapshot_index_ > index; ++count) {
+  /*
+  for (Index i = StartIndex(); i < index; ++i, ++count) {
     log_.pop_back();
+  }
+  */
+  while (LastIndex() != index) {
+    log_.pop_back();
+    ++count;
   }
 
   return count;
@@ -63,19 +67,25 @@ void Log::Discard() noexcept {
 }
 
 size_t Log::DropBefore(Index idx) noexcept {
+  LOG_TRACE();
   std::lock_guard<std::mutex> lck(mutex_);
 
-  size_t count = 0;
-  for (; log_.size() + snapshot_index_ > idx; ++count) {
-    log_.pop_front();
+  if (log_.empty()) {
+    start_index_ = idx;
+    LOG_DEBUG("empty");
+    return 0;
   }
 
-  return count;
-}
+  size_t count = 0;
+  for (Index i = start_index_; i < idx; ++i, ++count) {
+    if (!log_.empty()) {
+      log_.pop_front();
+    }
+  }
 
-void Log::SetSnapshotIndex(Index idx) noexcept {
-  std::lock_guard<std::mutex> lck(mutex_);
-  snapshot_index_ = idx;
+  start_index_ = idx;
+
+  return count;
 }
 
 }  // namespace raft

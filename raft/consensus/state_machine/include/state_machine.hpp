@@ -77,6 +77,7 @@ class StateMachine {
   // this one is pretty long synchronous operation
   SnapshotPtr GetSnapshot() const noexcept;
   Status SaveSnapshot(const Snapshot& snapshot) noexcept;
+  bool IsSnapshotting() const noexcept { return snapshotting; }
 
   void Run() noexcept;
   void Shutdown() noexcept;
@@ -84,10 +85,10 @@ class StateMachine {
  private:
   Status applyCommand(Log::EntryConstReference entry, bool is_leader) noexcept;
   void snapshotThreadMain() noexcept;
-  void forkedSnapshot() noexcept;
+  void updateLog(Index idx, Term term) noexcept;
   void snapshot() noexcept;
-  void updateLog() noexcept;
-  int pid_ = -1;
+  void forkedSnapshot(HashTable assigned, HashTable completed,
+                      Index commit_index, Term commit_term) noexcept;
 
   // Reaching consensus on this data:
   HashTable assigned_;
@@ -104,10 +105,10 @@ class StateMachine {
   Index snapshotted_index_ = 0;
   Term snapshotted_term_ = 0;
   std::thread snapshot_thread_;
-  std::thread fork_snapshot_thread_;
+  // std::thread fork_snapshot_thread_;
   Config& config_ = Config::GetInstance();
   std::condition_variable state_changed_;
-  std::unique_ptr<SnapshotIPC> ipc_ = nullptr;
+  // std::unique_ptr<SnapshotIPC> ipc_ = nullptr;
 
   LogRef log_;
   TaskMgrRef mgr_;

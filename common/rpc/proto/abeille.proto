@@ -97,6 +97,7 @@ message InstallSnapshotRequest {
 
 message InstallSnapshotResponse {
   uint64 term = 1;
+  bool success = 2;
 }
 
 // ----------------------------- User Service ----------------------------- //

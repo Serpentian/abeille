@@ -82,6 +82,8 @@ class RaftConsensus {
   void requestVote(Peer &peer);
   void installSnapshot(Peer &peer);
 
+  Term getLastLogTerm() noexcept;
+
  private:
   uint64_t id_ = 0;
   uint64_t leader_id_ = 0;
