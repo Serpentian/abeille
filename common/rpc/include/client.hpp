@@ -26,7 +26,8 @@ class Client {
   Client() = default;
   ~Client() noexcept { Shutdown(); }
 
-  error SetClusterAddresses(const std::vector<std::string> &cluster_addresses) noexcept {
+  error SetClusterAddresses(
+      const std::vector<std::string> &cluster_addresses) noexcept {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
@@ -44,7 +45,9 @@ class Client {
     if (!shutdown_) {
       LOG_INFO("shutting down...");
       shutdown_ = true;
-      connect_stream_->WritesDone();
+      if (connect_stream_) {
+        connect_stream_->WritesDone();
+      }
       if (connect_thread_.joinable()) {
         connect_thread_.join();
       }
@@ -62,7 +65,8 @@ class Client {
     while (!shutdown_) {
       size_t index = 0;
       while (!handshake() && !shutdown_) {
-        LOG_ERROR("failed to connect to [%s], trying another node...", address_.c_str());
+        LOG_ERROR("failed to connect to [%s], trying another node...",
+                  address_.c_str());
 
         address_ = cluster_addresses_[index];
         index = (index + 1) % cluster_addresses_.size();
@@ -82,7 +86,8 @@ class Client {
   }
 
   bool handshake() {
-    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
+    auto channel =
+        grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
     svc_stub_ = Svc::NewStub(channel);
 
     ctx_ = std::make_unique<ClientContext>();
