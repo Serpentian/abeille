@@ -20,14 +20,16 @@ namespace raft {
 class TaskManager;
 class RaftConsensus;
 
-using UserServiceSpec = abeille::rpc::Service<UserConnectRequest, UserConnectResponse, UserService::Service>;
+using UserServiceSpec =
+    abeille::rpc::Service<UserConnectRequest, UserConnectResponse,
+                          UserService::Service>;
 
 class UserServiceImpl final : public UserServiceSpec {
  public:
   using ConnReq = UserConnectRequest;
   using ConnResp = UserConnectResponse;
-  using RaftRef = RaftConsensus&;
-  using TaskManagerRef = TaskManager&;
+  using RaftRef = RaftConsensus &;
+  using TaskManagerRef = TaskManager &;
 
   struct ClientWrapper {
     uint64_t client_id = 0;

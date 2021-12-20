@@ -18,13 +18,14 @@ class Core;
 
 class TaskManager {
  public:
-  using CoreRef = Core&;
+  using CoreRef = Core &;
 
   TaskManager() noexcept = delete;
   explicit TaskManager(CoreRef core) : core_(core) {}
   ~TaskManager() = default;
 
-  error UploadTaskData(const Bytes &task_data, const TaskID &task_id, const Bytes &lib);
+  error UploadTaskData(const Bytes &task_data, const TaskID &task_id,
+                       const Bytes &lib);
   error ProcessTask(const TaskWrapper &task_wrapper);
 
   error UploadTaskResult(const TaskID &task_id, const Bytes &task_result);

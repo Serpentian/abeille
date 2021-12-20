@@ -9,20 +9,32 @@ class error {
 
   error() = default;
   explicit error(Code code) noexcept : code_(code) {}
-  explicit error(const std::string& message, Code code = Code::FAILURE) noexcept
+  explicit error(const std::string &message, Code code = Code::FAILURE) noexcept
       : code_(code), message_(message) {}
   ~error() = default;
 
-  error& operator=(const error& other) = default;
+  error &operator=(const error &other) = default;
 
-  Code code() const noexcept { return code_; }
-  std::string what() const noexcept { return message_; }
+  Code code() const noexcept {
+    return code_;
+  }
+  std::string what() const noexcept {
+    return message_;
+  }
 
-  bool ok() const noexcept { return code_ == Code::OK; }
-  bool is(const error& other) const noexcept { return code_ == other.code_; }
+  bool ok() const noexcept {
+    return code_ == Code::OK;
+  }
+  bool is(const error &other) const noexcept {
+    return code_ == other.code_;
+  }
 
-  operator std::string() const noexcept { return message_; }
-  operator const char*() const noexcept { return message_.c_str(); }
+  operator std::string() const noexcept {
+    return message_;
+  }
+  operator const char *() const noexcept {
+    return message_.c_str();
+  }
 
  private:
   Code code_ = Code::OK;

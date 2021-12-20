@@ -35,7 +35,8 @@ class IPC {
 
   error createMayfly();
   error runMayflyJob();
-  error processTaskData(uint64_t user_id, const Bytes &task_data, Bytes &task_result) const;
+  error processTaskData(uint64_t user_id, const Bytes &task_data,
+                        Bytes &task_result) const;
 
  private:
   BidirectionalPipes stream_;

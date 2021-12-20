@@ -37,15 +37,15 @@ uint64_t client_id_ = 0;
 */
 
 struct TaskIDWrapper {
-  TaskIDWrapper(const TaskID& id) noexcept : id_(id) {}
+  TaskIDWrapper(const TaskID &id) noexcept : id_(id) {}
 
-  bool operator==(const TaskIDWrapper& other) const noexcept {
+  bool operator==(const TaskIDWrapper &other) const noexcept {
     return id_.filename() == other.id_.filename() &&
            id_.client_id() == other.id_.client_id();
   }
 
   struct Hash {
-    size_t operator()(const TaskIDWrapper& tw) const noexcept {
+    size_t operator()(const TaskIDWrapper &tw) const noexcept {
       return std::hash<std::string>{}(tw.id_.filename() +
                                       std::to_string(tw.id_.client_id()));
     }
@@ -56,9 +56,9 @@ struct TaskIDWrapper {
 
 class StateMachine {
  public:
-  typedef Log& LogRef;
+  typedef Log &LogRef;
   typedef error Status;
-  typedef TaskManager& TaskMgrRef;
+  typedef TaskManager &TaskMgrRef;
   typedef std::chrono::steady_clock Clock;
   typedef std::unique_ptr<Snapshot> SnapshotPtr;
   typedef std::unordered_map<TaskIDWrapper, TaskWrapper, TaskIDWrapper::Hash>
@@ -67,17 +67,27 @@ class StateMachine {
   explicit StateMachine(LogRef log, TaskMgrRef mgr) : log_(log), mgr_(mgr) {}
 
   // const getters are thread-safe
-  Term GetCommitTerm() const noexcept { return commit_term_; }
-  Index GetCommitIndex() const noexcept { return commit_index_; }
-  Term GetSnapshotTerm() const noexcept { return snapshotted_term_; }
-  Index GetSnapshotIndex() const noexcept { return snapshotted_index_; }
+  Term GetCommitTerm() const noexcept {
+    return commit_term_;
+  }
+  Index GetCommitIndex() const noexcept {
+    return commit_index_;
+  }
+  Term GetSnapshotTerm() const noexcept {
+    return snapshotted_term_;
+  }
+  Index GetSnapshotIndex() const noexcept {
+    return snapshotted_index_;
+  }
 
   void Commit(Index index, bool is_leader) noexcept;
-  void Reset(const Snapshot& snapshot) noexcept;
+  void Reset(const Snapshot &snapshot) noexcept;
   // this one is pretty long synchronous operation
   SnapshotPtr GetSnapshot() const noexcept;
-  Status SaveSnapshot(const Snapshot& snapshot) noexcept;
-  bool IsSnapshotting() const noexcept { return snapshotting; }
+  Status SaveSnapshot(const Snapshot &snapshot) noexcept;
+  bool IsSnapshotting() const noexcept {
+    return snapshotting;
+  }
 
   void Run() noexcept;
   void Shutdown() noexcept;
@@ -106,7 +116,7 @@ class StateMachine {
   Term snapshotted_term_ = 0;
   std::thread snapshot_thread_;
   // std::thread fork_snapshot_thread_;
-  Config& config_ = Config::GetInstance();
+  Config &config_ = Config::GetInstance();
   std::condition_variable state_changed_;
   // std::unique_ptr<SnapshotIPC> ipc_ = nullptr;
 

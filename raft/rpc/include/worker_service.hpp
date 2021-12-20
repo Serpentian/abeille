@@ -22,7 +22,8 @@ namespace raft {
 class Core;
 
 using WorkerServiceSpec =
-    abeille::rpc::Service<WorkerConnectRequest, WorkerConnectResponse, WorkerService::Service>;
+    abeille::rpc::Service<WorkerConnectRequest, WorkerConnectResponse,
+                          WorkerService::Service>;
 
 class WorkerServiceImpl final : public WorkerServiceSpec {
  public:

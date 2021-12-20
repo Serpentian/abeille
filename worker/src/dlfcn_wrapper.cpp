@@ -12,7 +12,9 @@ DLFCNWrapper::~DLFCNWrapper() noexcept {
   }
 }
 
-bool DLFCNWrapper::ok() const noexcept { return handle_ != nullptr; }
+bool DLFCNWrapper::ok() const noexcept {
+  return handle_ != nullptr;
+}
 
 void *DLFCNWrapper::GetAddress(const std::string &symbol) const noexcept {
   return dlsym(handle_, symbol.c_str());

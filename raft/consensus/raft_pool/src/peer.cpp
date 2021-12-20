@@ -1,13 +1,14 @@
 #include "raft/consensus/raft_pool/include/peer.hpp"
-#include "raft/consensus/raft/include/raft_consensus.hpp"
+
 #include "common/rpc/proto/abeille.pb.h"
 #include "common/utils/include/logger.hpp"
+#include "raft/consensus/raft/include/raft_consensus.hpp"
 
 namespace abeille {
 namespace raft {
 
-Peer::Peer(std::shared_ptr<grpc::Channel> channel,
-           Peer::RaftRef raft, uint64_t id) noexcept
+Peer::Peer(std::shared_ptr<grpc::Channel> channel, Peer::RaftRef raft,
+           uint64_t id) noexcept
     : id_(id),
       raft_(raft),
       stub_(RaftService::NewStub(channel)),

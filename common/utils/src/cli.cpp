@@ -34,7 +34,9 @@ void CLI::Help() const noexcept {
   }
 }
 
-void CLI::Exit() noexcept { exit_ = true; }
+void CLI::Exit() noexcept {
+  exit_ = true;
+}
 
 }  // namespace cli
 }  // namespace abeille

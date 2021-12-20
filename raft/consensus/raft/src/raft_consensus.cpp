@@ -23,7 +23,9 @@ RaftConsensus::RaftConsensus(RaftConsensus::CoreRef core) noexcept
       raft_pool_(new RaftPool(*this)),
       num_peers_threads_(0) {}
 
-RaftConsensus::~RaftConsensus() { Shutdown(); }
+RaftConsensus::~RaftConsensus() {
+  Shutdown();
+}
 
 void RaftConsensus::Run() noexcept {
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);

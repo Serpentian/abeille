@@ -1,7 +1,7 @@
 #include "raft/cmd/include/abeille_raft.hpp"
 using namespace abeille;
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   // Verify that the version of the library that we linked against is
   // compatible with the version of the headers we compiled against
   GOOGLE_PROTOBUF_VERIFY_VERSION;

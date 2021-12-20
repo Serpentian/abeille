@@ -24,21 +24,27 @@ class RaftConsensus;
 class Peer {
  public:
   typedef std::chrono::steady_clock::time_point TimePoint;
-  typedef RaftConsensus& RaftRef;
+  typedef RaftConsensus &RaftRef;
 
   // grpc stub is initialized with channel
-  explicit Peer(std::shared_ptr<grpc::Channel> channel,
-                RaftRef raft, uint64_t id) noexcept;
+  explicit Peer(std::shared_ptr<grpc::Channel> channel, RaftRef raft,
+                uint64_t id) noexcept;
   ~Peer() = default;
 
   // Run peer_thread_main from Raft_consensus
   void Run(std::shared_ptr<Peer> self) noexcept;
-  void Shutdown() noexcept { exiting_ = true; }
+  void Shutdown() noexcept {
+    exiting_ = true;
+  }
 
   void BeginRequestVote() noexcept;
   void UpdatePeer() noexcept;
-  bool HaveVote() const noexcept { return have_vote_; }
-  Index const& GetMatchIndex() const noexcept { return match_index_; }
+  bool HaveVote() const noexcept {
+    return have_vote_;
+  }
+  Index const &GetMatchIndex() const noexcept {
+    return match_index_;
+  }
 
  private:
   uint64_t id_;

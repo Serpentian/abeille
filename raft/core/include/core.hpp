@@ -7,8 +7,8 @@
 #include <condition_variable>
 #include <memory>
 
-#include "common/rpc/include/server.hpp"
 #include "common/errors/include/errors.hpp"
+#include "common/rpc/include/server.hpp"
 #include "raft/config/include/config.hpp"
 #include "raft/consensus/raft/include/raft_consensus.hpp"
 #include "raft/consensus/raft_pool/include/raft_pool.hpp"
@@ -33,8 +33,8 @@ class WorkerServiceImpl;
 // The purpose of main() is to create, init and run a Core object
 class Core {
  public:
-  typedef RaftConsensus& RaftRef;
-  typedef TaskManager& TaskMgrRef;
+  typedef RaftConsensus &RaftRef;
+  typedef TaskManager &TaskMgrRef;
   typedef std::unique_ptr<RaftConsensus> RaftPtr;
   typedef std::unique_ptr<TaskManager> TaskMgrPtr;
   typedef std::unique_ptr<grpc::Service> ServicePtr;
@@ -49,9 +49,15 @@ class Core {
   void Run() noexcept;
   void Shutdown() noexcept;
 
-  ServerId GetId() const noexcept { return server_id_; }
-  TaskMgrRef GetTaskManager() noexcept { return *task_mgr_.get(); }
-  RaftRef GetRaft() noexcept { return *raft_.get(); }
+  ServerId GetId() const noexcept {
+    return server_id_;
+  }
+  TaskMgrRef GetTaskManager() noexcept {
+    return *task_mgr_.get();
+  }
+  RaftRef GetRaft() noexcept {
+    return *raft_.get();
+  }
 
   // Non-copyable object
   Core(const Core &) = delete;

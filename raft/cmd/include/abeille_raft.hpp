@@ -22,9 +22,11 @@ namespace abeille {
 
 static bool shutdown = false;
 static std::unique_ptr<Core> core_ptr = nullptr;
-static Config& config = Config::GetInstance();
+static Config &config = Config::GetInstance();
 
-void signal_handler(int signal) { shutdown = true; }
+void signal_handler(int signal) {
+  shutdown = true;
+}
 
 void listen_shutdown() {
   while (true) {
@@ -51,7 +53,7 @@ void help() {
   printf("  -h, --help            display this help and exit\n\n");
 }
 
-error parse_command_line_arguments(int argc, char** argv) {
+error parse_command_line_arguments(int argc, char **argv) {
   error failure = error(error::Code::FAILURE);
   std::string config_name, snapshot_to;
   Index after = 20;

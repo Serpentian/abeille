@@ -17,9 +17,9 @@ namespace raft {
 // Indexing starts with 1 !!!
 class Log {
  public:
-  typedef const Entry& EntryConstReference;
-  typedef Entry& EntryReference;
-  typedef Entry* EntryPointer;
+  typedef const Entry &EntryConstReference;
+  typedef Entry &EntryReference;
+  typedef Entry *EntryPointer;
   typedef error Status;
 
   Log() noexcept = default;
@@ -29,7 +29,7 @@ class Log {
   Index LastIndex() const noexcept;
   Index StartIndex() const noexcept;
   // May throw exception if index == 0 || index > LastIndex()
-  EntryConstReference operator[](Index pos) const ;
+  EntryConstReference operator[](Index pos) const;
   bool HasEntryWith(Index idx, Term term) const noexcept;
 
   // lock_guard

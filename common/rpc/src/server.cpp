@@ -22,7 +22,8 @@ Server &Server::operator=(Server &&other) noexcept {
 error Server::Run() {
   init();
   LOG_INFO("launching the server...");
-  thread_ = std::make_unique<std::thread>(std::thread(&Server::launch_and_wait, this));
+  thread_ = std::make_unique<std::thread>(
+      std::thread(&Server::launch_and_wait, this));
 
   std::unique_lock<std::mutex> lk(mutex_);
   cv_.wait(lk, [&] { return ready_; });
@@ -47,7 +48,8 @@ void Server::Shutdown() {
 void Server::init() {
   LOG_INFO("registering services...");
   for (const auto &service : services_) {
-    builder_.AddListeningPort(service.address, grpc::InsecureServerCredentials());
+    builder_.AddListeningPort(service.address,
+                              grpc::InsecureServerCredentials());
     builder_.RegisterService(service.address, service.service);
   }
 }

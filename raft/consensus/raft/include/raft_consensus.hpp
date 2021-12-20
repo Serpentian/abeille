@@ -44,9 +44,15 @@ class RaftConsensus {
   void Shutdown() noexcept;
 
   // Pretty self-explanatory
-  bool IsLeader() const noexcept { return id_ == leader_id_; }
-  ServerId GetLeaderID() const noexcept { return leader_id_; }
-  Term GetTerm() const noexcept { return current_term_; }
+  bool IsLeader() const noexcept {
+    return id_ == leader_id_;
+  }
+  ServerId GetLeaderID() const noexcept {
+    return leader_id_;
+  }
+  Term GetTerm() const noexcept {
+    return current_term_;
+  }
 
   // Interface for appending Entry to cluster
   void AppendEntry(const Entry &entry) noexcept;
@@ -58,7 +64,7 @@ class RaftConsensus {
                          RequestVoteResponse *resp);
 
   void HandleInstallSnapshot(const InstallSnapshotRequest *msg,
-                               InstallSnapshotResponse *resp);
+                             InstallSnapshotResponse *resp);
 
  private:
   // Main logic for every node depending on current state of server

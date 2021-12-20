@@ -43,7 +43,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
       if (is_leader) {
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
-          LOG_ERROR("%s", err.what().c_str());
+          LOG_ERROR(err);
           return failure;
         }
       }
@@ -72,7 +72,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
       if (is_leader) {
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
-          LOG_ERROR("%s", err.what().c_str());
+          LOG_ERROR(err);
           return failure;
         }
       }
@@ -81,7 +81,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
       if (is_leader) {
         error err = mgr_.SendTaskResult(entry.task_wrapper());
         if (!err.ok()) {
-          LOG_ERROR("%s", err.what().c_str());
+          LOG_ERROR(err);
           return failure;
         }
       }
@@ -130,7 +130,7 @@ void StateMachine::Shutdown() noexcept {
   }
 }
 
-void StateMachine::Reset(const Snapshot& snapshot) noexcept {
+void StateMachine::Reset(const Snapshot &snapshot) noexcept {
   assert(snapshot.assigned_ids_size() == snapshot.assigned_tasks_size());
   assert(snapshot.completed_ids_size() == snapshot.completed_tasks_size());
 
@@ -190,9 +190,10 @@ void StateMachine::snapshot() noexcept {
   LOG_INFO("Snapshotting...");
   auto failure = error(error::Code::FAILURE);
   snapshotting = true;
-//  fork_snapshot_thread_ =
-      std::thread(&StateMachine::forkedSnapshot, this, assigned_, completed_,
-                  commit_index_, commit_term_).detach();
+  //  fork_snapshot_thread_ =
+  std::thread(&StateMachine::forkedSnapshot, this, assigned_, completed_,
+              commit_index_, commit_term_)
+      .detach();
 }
 
 // Imitation of fork
@@ -246,7 +247,7 @@ void StateMachine::forkedSnapshot(HashTable assigned, HashTable completed,
 
 // already locked
 void StateMachine::updateLog(Index snapshot_idx, Term term) noexcept {
-  std::lock_guard<std::mutex> lck (mutex_);
+  std::lock_guard<std::mutex> lck(mutex_);
   if (snapshot_idx == 0) {
     LOG_DEBUG("Snapshot failed");
     snapshotting = false;
@@ -284,7 +285,7 @@ StateMachine::SnapshotPtr StateMachine::GetSnapshot() const noexcept {
 }
 
 StateMachine::Status StateMachine::SaveSnapshot(
-    const Snapshot& snapshot) noexcept {
+    const Snapshot &snapshot) noexcept {
   auto failure = Status(Status::Code::FAILURE);
   std::string file_name = config_.GetSnapshotTo();
   std::ofstream output(file_name,

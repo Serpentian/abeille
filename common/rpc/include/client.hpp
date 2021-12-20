@@ -24,7 +24,9 @@ class Client {
   using ConnStream = grpc::ClientReaderWriter<ConnReq, ConnResp>;
 
   Client() = default;
-  ~Client() noexcept { Shutdown(); }
+  ~Client() noexcept {
+    Shutdown();
+  }
 
   error SetClusterAddresses(
       const std::vector<std::string> &cluster_addresses) noexcept {
@@ -39,7 +41,9 @@ class Client {
   virtual void CommandHandler(const ConnResp &resp) = 0;
   virtual void StatusHandler(ConnReq &req) = 0;
 
-  void Run() { connect_thread_ = std::thread(&Client::connect, this); }
+  void Run() {
+    connect_thread_ = std::thread(&Client::connect, this);
+  }
 
   void Shutdown() noexcept {
     if (!shutdown_) {

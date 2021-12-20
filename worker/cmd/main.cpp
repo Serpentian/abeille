@@ -21,7 +21,9 @@ struct WorkerClientWrapper {
   Client worker_client;
 };
 
-void signalHandler(int signal) { shutdown = true; }
+void signalHandler(int signal) {
+  shutdown = true;
+}
 
 void listenShutdown(WorkerClientWrapper &wrapper) {
   while (!shutdown) {
@@ -39,7 +41,7 @@ int main(int argc, char *argv[]) {
   abeille::worker::LibsRegistry::Instance().SetLibsDirPath(LIBS_DIR_PATH);
   error err = abeille::worker::IPC::Instance().Run();
   if (!err.ok()) {
-    LOG_ERROR("%s", err.what().c_str());
+    LOG_ERROR(err);
     return -1;
   }
 
@@ -51,7 +53,8 @@ int main(int argc, char *argv[]) {
   }
 
   WorkerClientWrapper wrapper;
-  err = wrapper.worker_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  err = wrapper.worker_client.SetClusterAddresses(
+      ClientConfig::Instance().cluster_addresses);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;

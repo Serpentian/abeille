@@ -34,7 +34,7 @@ Core::Core() noexcept
 // Config has to be checked before core initializing
 Core::Status Core::Init() noexcept {
   LOG_INFO("Core initializing...");
-  Config& config = Config::GetInstance();
+  Config &config = Config::GetInstance();
   std::string config_name = config.GetConfigName();
   std::ifstream input(config_name, std::ios::in | std::ios::binary);
   if (!input.is_open()) {
@@ -96,7 +96,9 @@ void Core::Shutdown() noexcept {
   }
 }
 
-Core::~Core() { Shutdown(); }
+Core::~Core() {
+  Shutdown();
+}
 
 }  // namespace raft
 }  // namespace abeille

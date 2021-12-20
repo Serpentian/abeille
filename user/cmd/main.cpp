@@ -16,7 +16,9 @@ using abeille::user::Client;
 bool shutdown = false;
 abeille::user::commands::Wrapper wrapper;
 
-void onShutdown() { wrapper.user_client.Shutdown(); }
+void onShutdown() {
+  wrapper.user_client.Shutdown();
+}
 
 void RunCLI() {
   CLI cli(wrapper.handlers, wrapper.helper);
@@ -35,7 +37,9 @@ void RunCLI() {
   }
 }
 
-void signalHandler(int signal) { shutdown = true; }
+void signalHandler(int signal) {
+  shutdown = true;
+}
 
 void listenShutdown() {
   while (!shutdown) {
@@ -57,7 +61,8 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  err = wrapper.user_client.SetClusterAddresses(ClientConfig::Instance().cluster_addresses);
+  err = wrapper.user_client.SetClusterAddresses(
+      ClientConfig::Instance().cluster_addresses);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;

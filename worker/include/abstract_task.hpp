@@ -7,7 +7,8 @@
 namespace abeille {
 namespace worker {
 
-static constexpr const char ProcessAbstractTaskDataFuncName[] = "ProcessAbstractTaskData";
+static constexpr const char ProcessAbstractTaskDataFuncName[] =
+    "ProcessAbstractTaskData";
 
 // Wrap the function with extern "C" to have unmangled symbol.
 extern "C" {

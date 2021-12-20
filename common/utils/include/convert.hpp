@@ -10,7 +10,8 @@ uint64_t address2uint(const std::string &address);
 
 std::string uint2address(uint64_t n);
 
-// ExtractAddress extracts address from the strings of the form "protocol:ip:port".
+// ExtractAddress extracts address from the strings of the form
+// "protocol:ip:port".
 std::string ExtractAddress(const std::string &str);
 
 // Split splits the string by the given character.

@@ -57,7 +57,8 @@ std::string UploadData(CLI::args_type args) {
   std::stringstream lib_stream;
   lib_stream << lib_file.rdbuf();
 
-  error err = Wrapper::user_client.UploadData(task_data, filepath, lib_stream.str());
+  error err =
+      Wrapper::user_client.UploadData(task_data, filepath, lib_stream.str());
   if (!err.ok()) {
     return err.what();
   }

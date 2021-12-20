@@ -51,12 +51,14 @@ error Client::handleCommandProcess(const ConnResp &resp) {
     return error("empty task data");
   }
 
-  error err = LibsRegistry::Instance().SaveLibrary(resp.task_id().client_id(), resp.lib());
+  error err = LibsRegistry::Instance().SaveLibrary(resp.task_id().client_id(),
+                                                   resp.lib());
   if (!err.ok()) {
     return err;
   }
 
-  std::thread(&Client::processTaskData, this, resp.task_id(), resp.task_data()).detach();
+  std::thread(&Client::processTaskData, this, resp.task_id(), resp.task_data())
+      .detach();
   return error();
 }
 
@@ -107,7 +109,7 @@ void Client::processTaskData(const TaskID &task_id, const Bytes &task_data) {
   LOG_INFO("process task data via IPC...");
   error err = IPC::Instance().ProcessTask(req, task_result);
   if (!err.ok()) {
-    LOG_ERROR("%s", err.what().c_str());
+    LOG_ERROR(err);
   }
 
   TaskState task_state;

@@ -22,7 +22,7 @@ class Peer;
 class RaftPool {
  public:
   typedef std::shared_ptr<Peer> PeerRef;
-  typedef RaftConsensus& RaftRef;
+  typedef RaftConsensus &RaftRef;
 
   // Init all peers with raft_consensus
   explicit RaftPool(RaftRef raft) noexcept;
@@ -34,7 +34,7 @@ class RaftPool {
 
   // Updating next idx & commit idx
   void UpdatePeers() noexcept;
-  Index PoolCommitIndex(Index& prev_commit_idx) noexcept;
+  Index PoolCommitIndex(Index &prev_commit_idx) noexcept;
   void BeginRequestVote() noexcept;
   bool MajorityVotes() const noexcept;
 

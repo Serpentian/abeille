@@ -41,7 +41,7 @@ error IPC::Run() {
 
     err = runManagerJob();
     if (!err.ok()) {
-      return err;
+      LOG_ERROR(err);
     }
 
     CloseReadChannel(stream_.req);
@@ -70,7 +70,8 @@ void IPC::Shutdown() noexcept {
 
 error IPC::ProcessTask(const Request &request, Bytes &response) {
   // send command to spawn a mayfly
-  error err = WritePODToChannel(GetWriteChannel(stream_.req), IPCCommand::GetExecutorsPipe);
+  error err = WritePODToChannel(GetWriteChannel(stream_.req),
+                                IPCCommand::GetExecutorsPipe);
   if (!err.ok()) {
     return err;
   }
@@ -144,7 +145,8 @@ error IPC::runMayflyJob() {
   return error();
 }
 
-error IPC::processTaskData(uint64_t user_id, const Bytes &task_data, Bytes &task_result) const {
+error IPC::processTaskData(uint64_t user_id, const Bytes &task_data,
+                           Bytes &task_result) const {
   std::string filepath = LibsRegistry::Instance().GetFilepath(user_id);
 
   DLFCNWrapper dw(filepath, RTLD_LAZY);

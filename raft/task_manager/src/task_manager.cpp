@@ -8,7 +8,8 @@
 namespace abeille {
 namespace raft {
 
-error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id, const Bytes &lib) {
+error TaskManager::UploadTaskData(const Bytes &task_data, const TaskID &task_id,
+                                  const Bytes &lib) {
   auto task_wrapper = new TaskWrapper();
   task_wrapper->set_lib(lib);
   task_wrapper->set_task_data(task_data);
@@ -45,7 +46,8 @@ error TaskManager::ProcessTask(const TaskWrapper &task_wrapper) {
   return err;
 }
 
-error TaskManager::UploadTaskResult(const TaskID &task_id, const Bytes &task_result) {
+error TaskManager::UploadTaskResult(const TaskID &task_id,
+                                    const Bytes &task_result) {
   LOG_DEBUG("uploading task result...");
 
   Entry entry;

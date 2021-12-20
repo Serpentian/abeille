@@ -3,13 +3,13 @@
 
 #include <grpcpp/grpcpp.h>
 
+#include <atomic>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
-#include <atomic>
 
 #include "common/errors/include/errors.hpp"
 
@@ -24,7 +24,8 @@ struct ServiceInfo {
 class Server {
  public:
   Server() = default;
-  explicit Server(std::vector<ServiceInfo> &services) noexcept : services_(services) {}
+  explicit Server(std::vector<ServiceInfo> &services) noexcept
+      : services_(services) {}
 
   Server(Server &&other) noexcept;
   Server &operator=(Server &&other) noexcept;
@@ -35,7 +36,9 @@ class Server {
  private:
   void init();
   void launch_and_wait();
-  inline bool is_ready() const noexcept { return ready_; }
+  inline bool is_ready() const noexcept {
+    return ready_;
+  }
 
  private:
   std::vector<ServiceInfo> services_;

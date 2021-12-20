@@ -26,7 +26,7 @@ SnapshotIPC::Status SnapshotIPC::SendIndex(Index idx) const noexcept {
   msg.type = 1;
   strcpy(msg.text, std::to_string(idx).c_str());
 
-  if (msgsnd(msgqid, (void*) &msg, sizeof(msg.text), IPC_NOWAIT) == -1) {
+  if (msgsnd(msgqid, (void *)&msg, sizeof(msg.text), IPC_NOWAIT) == -1) {
     LOG_ERROR("Error while sending IPC message from fork");
     return failure;
   }
@@ -42,8 +42,8 @@ Index SnapshotIPC::GetIndex() const noexcept {
   }
 
   // if not in queue the calling thread will return immediately
-   Message msg;
-  if (msgrcv(msgqid, (void*)&msg, MAX_SEND_SIZE, 1, IPC_NOWAIT) == -1) {
+  Message msg;
+  if (msgrcv(msgqid, (void *)&msg, MAX_SEND_SIZE, 1, IPC_NOWAIT) == -1) {
     return index;
   }
 

@@ -29,7 +29,8 @@ void UserServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
 
   // check if we are the leader
   if (!raft_consensus_.IsLeader()) {
-    LOG_INFO("redirecting [%s] to the leader...", uint2address(client_id).c_str());
+    LOG_INFO("redirecting [%s] to the leader...",
+             uint2address(client_id).c_str());
     resp.set_command(USER_COMMAND_REDIRECT);
     return;
   }
@@ -102,11 +103,12 @@ void UserServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {
   }
 
   if (!err.ok()) {
-    LOG_ERROR("%s", err.what().c_str());
+    LOG_ERROR(err);
   }
 }
 
-error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw, const ConnReq &req) {
+error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw,
+                                              const ConnReq &req) {
   if (req.task_data().empty()) {
     return error("empty task data");
   }
@@ -115,7 +117,8 @@ error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw, const ConnReq &
   task_state.mutable_task_id()->set_client_id(cw.client_id);
   task_state.mutable_task_id()->set_filename(req.filename());
 
-  error err = task_mgr_.UploadTaskData(req.task_data(), task_state.task_id(), req.lib());
+  error err = task_mgr_.UploadTaskData(req.task_data(), task_state.task_id(),
+                                       req.lib());
   if (!err.ok()) {
     return err;
   }
@@ -127,7 +130,8 @@ error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw, const ConnReq &
 }
 
 void UserServiceImpl::DisconnectHandler(uint64_t client_id) {
-  LOG_WARN("connection with user [%s] was lost", uint2address(client_id).c_str());
+  LOG_WARN("connection with user [%s] was lost",
+           uint2address(client_id).c_str());
   auto it = client_wrappers_.find(client_id);
   if (it == client_wrappers_.end()) {
     LOG_ERROR("unregistered client was disconnected");

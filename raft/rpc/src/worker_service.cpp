@@ -19,7 +19,8 @@ void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
 
   // check if we are the leader
   if (!core_.raft_->IsLeader()) {
-    LOG_INFO("redirecting [%s] to the leader...", uint2address(client_id).c_str());
+    LOG_INFO("redirecting [%s] to the leader...",
+             uint2address(client_id).c_str());
     resp.set_command(WORKER_COMMAND_REDIRECT);
     return;
   }
@@ -51,12 +52,14 @@ void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
   }
 }
 
-error WorkerServiceImpl::handleCommandAssign(ClientWrapper &cw, ConnResp &resp) {
+error WorkerServiceImpl::handleCommandAssign(ClientWrapper &cw,
+                                             ConnResp &resp) {
   resp.set_allocated_task_id(new TaskID(cw.task_wrapper.task_id()));
   return error();
 }
 
-error WorkerServiceImpl::handleCommandProcess(ClientWrapper &cw, ConnResp &resp) {
+error WorkerServiceImpl::handleCommandProcess(ClientWrapper &cw,
+                                              ConnResp &resp) {
   if (cw.task_wrapper.task_data().empty()) {
     return error("empty task data");
   } else if (cw.task_wrapper.lib().empty()) {
@@ -92,20 +95,24 @@ void WorkerServiceImpl::StatusHandler(uint64_t client_id, const ConnReq &req) {
   }
 }
 
-error WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw, const ConnReq &req) {
+error WorkerServiceImpl::handleStatusCompleted(ClientWrapper &cw,
+                                               const ConnReq &req) {
   if (!req.task_state().has_task_id()) {
     return error("empty task id");
   } else if (req.task_state().task_result().empty()) {
     return error("empty task result");
   }
 
-  LOG_INFO("worker has finished task#[%s]", req.task_state().task_id().filename().c_str());
-  core_.task_mgr_->UploadTaskResult(req.task_state().task_id(), req.task_state().task_result());
+  LOG_INFO("worker has finished task#[%s]",
+           req.task_state().task_id().filename().c_str());
+  core_.task_mgr_->UploadTaskResult(req.task_state().task_id(),
+                                    req.task_state().task_result());
 
   return error();
 }
 
-error WorkerServiceImpl::AssignTask(const TaskID &task_id, uint64_t &worker_id) {
+error WorkerServiceImpl::AssignTask(const TaskID &task_id,
+                                    uint64_t &worker_id) {
   worker_id = getActiveWorker();
   auto &cw = client_wrappers_[worker_id];
   cw.task_wrapper.set_allocated_task_id(new TaskID(task_id));
@@ -123,7 +130,8 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
   it->second.commands.push(WORKER_COMMAND_PROCESS);
   it->second.task_wrapper = task_wrapper;
 
-  LOG_DEBUG("successfully sent [%s] task to [%s]", task_wrapper.task_id().filename().c_str(),
+  LOG_DEBUG("successfully sent [%s] task to [%s]",
+            task_wrapper.task_id().filename().c_str(),
             uint2address(worker_id).c_str());
 
   return error();
@@ -131,7 +139,8 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
 
 void WorkerServiceImpl::DisconnectHandler(uint64_t client_id) {
   client_wrappers_[client_id].status = WORKER_STATUS_DOWN;
-  LOG_WARN("connection with worker [%s] was lost", uint2address(client_id).c_str());
+  LOG_WARN("connection with worker [%s] was lost",
+           uint2address(client_id).c_str());
 }
 
 uint64_t WorkerServiceImpl::getActiveWorker() noexcept {
