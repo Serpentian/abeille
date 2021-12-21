@@ -39,7 +39,7 @@ error Client::UploadData(const Task::Data &task_data,
   status_ = USER_STATUS_UPLOAD_DATA;
   Registry::Instance().task_descriptions.push({lib, filename, task_data});
   std::unique_lock<std::mutex> lk(mutex_);
-  cv_.wait(lk, [&] { return status_ == USER_STATUS_IDLE; });
+  cv_.wait(lk, [this] { return status_ == USER_STATUS_IDLE; });
   return error();
 }
 

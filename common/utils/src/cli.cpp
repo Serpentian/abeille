@@ -11,6 +11,11 @@ CLI::CLI(const handlers_map &handlers, const handlers_helper &helper) noexcept
 
 bool CLI::Process(std::string &line) {
   args_type args = Split(line, ' ');
+  if (args.empty()) {
+    std::cout << "cli: empty args" << std::endl;
+    return exit_;
+  }
+
   std::string command = args[0];
   if (command == HELP_COMMAND) {
     Help();
@@ -24,6 +29,7 @@ bool CLI::Process(std::string &line) {
       std::cout << "cli: command not found: " << command << std::endl;
     }
   }
+
   return exit_;
 }
 
