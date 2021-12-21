@@ -9,8 +9,6 @@
     "127.0.0.1:50053",
     "127.0.0.1:50054"
   ],
-
   "snapshot_after": 10,
   "snapshot_to": "./build/snapshots/snapshot_4.sp"
 }
-

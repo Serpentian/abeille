@@ -103,7 +103,6 @@ error IPC::runManagerJob() {
       }
     }
   }
-
   return error();
 }
 

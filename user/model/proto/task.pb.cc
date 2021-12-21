@@ -30,9 +30,23 @@ struct DataDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT DataDefaultTypeInternal _Data_default_instance_;
+constexpr PrimeFactors::PrimeFactors(
+  ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
+  : prime_factors_()
+  , _prime_factors_cached_byte_size_(0)
+  , number_(int64_t{0}){}
+struct PrimeFactorsDefaultTypeInternal {
+  constexpr PrimeFactorsDefaultTypeInternal()
+    : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
+  ~PrimeFactorsDefaultTypeInternal() {}
+  union {
+    PrimeFactors _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT PrimeFactorsDefaultTypeInternal _PrimeFactors_default_instance_;
 constexpr Result::Result(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
-  : result_(0){}
+  : result_(){}
 struct ResultDefaultTypeInternal {
   constexpr ResultDefaultTypeInternal()
     : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
@@ -43,7 +57,7 @@ struct ResultDefaultTypeInternal {
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT ResultDefaultTypeInternal _Result_default_instance_;
 }  // namespace Task
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_task_2eproto[2];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_task_2eproto[3];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_task_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_task_2eproto = nullptr;
 
@@ -55,6 +69,13 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_task_2eproto::offsets[] PROTOB
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::Task::Data, data_),
   ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::Task::PrimeFactors, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::Task::PrimeFactors, number_),
+  PROTOBUF_FIELD_OFFSET(::Task::PrimeFactors, prime_factors_),
+  ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::Task::Result, _internal_metadata_),
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
@@ -63,22 +84,26 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_task_2eproto::offsets[] PROTOB
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::Task::Data)},
-  { 6, -1, sizeof(::Task::Result)},
+  { 6, -1, sizeof(::Task::PrimeFactors)},
+  { 13, -1, sizeof(::Task::Result)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::Task::_Data_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::Task::_PrimeFactors_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::Task::_Result_default_instance_),
 };
 
 const char descriptor_table_protodef_task_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
-  "\n\ntask.proto\022\004Task\"\024\n\004Data\022\014\n\004data\030\001 \003(\005"
-  "\"\030\n\006Result\022\016\n\006result\030\001 \001(\005b\006proto3"
+  "\n\ntask.proto\022\004Task\"\024\n\004Data\022\014\n\004data\030\001 \003(\003"
+  "\"5\n\014PrimeFactors\022\016\n\006number\030\001 \001(\003\022\025\n\rprim"
+  "e_factors\030\002 \003(\003\",\n\006Result\022\"\n\006result\030\002 \003("
+  "\0132\022.Task.PrimeFactorsb\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_task_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_task_2eproto = {
-  false, false, 74, descriptor_table_protodef_task_2eproto, "task.proto", 
-  &descriptor_table_task_2eproto_once, nullptr, 0, 2,
+  false, false, 149, descriptor_table_protodef_task_2eproto, "task.proto", 
+  &descriptor_table_task_2eproto_once, nullptr, 0, 3,
   schemas, file_default_instances, TableStruct_task_2eproto::offsets,
   file_level_metadata_task_2eproto, file_level_enum_descriptors_task_2eproto, file_level_service_descriptors_task_2eproto,
 };
@@ -153,10 +178,10 @@ const char* Data::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::inter
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
     ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
     switch (tag >> 3) {
-      // repeated int32 data = 1;
+      // repeated int64 data = 1;
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_data(), ptr, ctx);
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt64Parser(_internal_mutable_data(), ptr, ctx);
           CHK_(ptr);
         } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8) {
           _internal_add_data(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
@@ -192,11 +217,11 @@ failure:
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  // repeated int32 data = 1;
+  // repeated int64 data = 1;
   {
     int byte_size = _data_cached_byte_size_.load(std::memory_order_relaxed);
     if (byte_size > 0) {
-      target = stream->WriteInt32Packed(
+      target = stream->WriteInt64Packed(
           1, _internal_data(), byte_size, target);
     }
   }
@@ -217,10 +242,10 @@ size_t Data::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // repeated int32 data = 1;
+  // repeated int64 data = 1;
   {
     size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int32Size(this->data_);
+      Int64Size(this->data_);
     if (data_size > 0) {
       total_size += 1 +
         ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
@@ -289,13 +314,238 @@ void Data::InternalSwap(Data* other) {
 
 // ===================================================================
 
+class PrimeFactors::_Internal {
+ public:
+};
+
+PrimeFactors::PrimeFactors(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
+  prime_factors_(arena) {
+  SharedCtor();
+  if (!is_message_owned) {
+    RegisterArenaDtor(arena);
+  }
+  // @@protoc_insertion_point(arena_constructor:Task.PrimeFactors)
+}
+PrimeFactors::PrimeFactors(const PrimeFactors& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message(),
+      prime_factors_(from.prime_factors_) {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  number_ = from.number_;
+  // @@protoc_insertion_point(copy_constructor:Task.PrimeFactors)
+}
+
+inline void PrimeFactors::SharedCtor() {
+number_ = int64_t{0};
+}
+
+PrimeFactors::~PrimeFactors() {
+  // @@protoc_insertion_point(destructor:Task.PrimeFactors)
+  if (GetArenaForAllocation() != nullptr) return;
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+inline void PrimeFactors::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+}
+
+void PrimeFactors::ArenaDtor(void* object) {
+  PrimeFactors* _this = reinterpret_cast< PrimeFactors* >(object);
+  (void)_this;
+}
+void PrimeFactors::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void PrimeFactors::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+
+void PrimeFactors::Clear() {
+// @@protoc_insertion_point(message_clear_start:Task.PrimeFactors)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  prime_factors_.Clear();
+  number_ = int64_t{0};
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* PrimeFactors::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // int64 number = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
+          number_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // repeated int64 prime_factors = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt64Parser(_internal_mutable_prime_factors(), ptr, ctx);
+          CHK_(ptr);
+        } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16) {
+          _internal_add_prime_factors(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag == 0) || ((tag & 7) == 4)) {
+          CHK_(ptr);
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* PrimeFactors::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:Task.PrimeFactors)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // int64 number = 1;
+  if (this->_internal_number() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(1, this->_internal_number(), target);
+  }
+
+  // repeated int64 prime_factors = 2;
+  {
+    int byte_size = _prime_factors_cached_byte_size_.load(std::memory_order_relaxed);
+    if (byte_size > 0) {
+      target = stream->WriteInt64Packed(
+          2, _internal_prime_factors(), byte_size, target);
+    }
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:Task.PrimeFactors)
+  return target;
+}
+
+size_t PrimeFactors::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:Task.PrimeFactors)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // repeated int64 prime_factors = 2;
+  {
+    size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
+      Int64Size(this->prime_factors_);
+    if (data_size > 0) {
+      total_size += 1 +
+        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+            static_cast<::PROTOBUF_NAMESPACE_ID::int32>(data_size));
+    }
+    int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(data_size);
+    _prime_factors_cached_byte_size_.store(cached_size,
+                                    std::memory_order_relaxed);
+    total_size += data_size;
+  }
+
+  // int64 number = 1;
+  if (this->_internal_number() != 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
+        this->_internal_number());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData PrimeFactors::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSizeCheck,
+    PrimeFactors::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*PrimeFactors::GetClassData() const { return &_class_data_; }
+
+void PrimeFactors::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
+                      const ::PROTOBUF_NAMESPACE_ID::Message&from) {
+  static_cast<PrimeFactors *>(to)->MergeFrom(
+      static_cast<const PrimeFactors &>(from));
+}
+
+
+void PrimeFactors::MergeFrom(const PrimeFactors& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:Task.PrimeFactors)
+  GOOGLE_DCHECK_NE(&from, this);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  prime_factors_.MergeFrom(from.prime_factors_);
+  if (from._internal_number() != 0) {
+    _internal_set_number(from._internal_number());
+  }
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void PrimeFactors::CopyFrom(const PrimeFactors& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:Task.PrimeFactors)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool PrimeFactors::IsInitialized() const {
+  return true;
+}
+
+void PrimeFactors::InternalSwap(PrimeFactors* other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  prime_factors_.InternalSwap(&other->prime_factors_);
+  swap(number_, other->number_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata PrimeFactors::GetMetadata() const {
+  return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
+      &descriptor_table_task_2eproto_getter, &descriptor_table_task_2eproto_once,
+      file_level_metadata_task_2eproto[1]);
+}
+
+// ===================================================================
+
 class Result::_Internal {
  public:
 };
 
 Result::Result(::PROTOBUF_NAMESPACE_ID::Arena* arena,
                          bool is_message_owned)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
+  result_(arena) {
   SharedCtor();
   if (!is_message_owned) {
     RegisterArenaDtor(arena);
@@ -303,14 +553,13 @@ Result::Result(::PROTOBUF_NAMESPACE_ID::Arena* arena,
   // @@protoc_insertion_point(arena_constructor:Task.Result)
 }
 Result::Result(const Result& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  : ::PROTOBUF_NAMESPACE_ID::Message(),
+      result_(from.result_) {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  result_ = from.result_;
   // @@protoc_insertion_point(copy_constructor:Task.Result)
 }
 
 inline void Result::SharedCtor() {
-result_ = 0;
 }
 
 Result::~Result() {
@@ -340,7 +589,7 @@ void Result::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  result_ = 0;
+  result_.Clear();
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -350,11 +599,16 @@ const char* Result::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::int
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
     ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
     switch (tag >> 3) {
-      // int32 result = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
-          result_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
+      // repeated .Task.PrimeFactors result = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          ptr -= 1;
+          do {
+            ptr += 1;
+            ptr = ctx->ParseMessage(_internal_add_result(), ptr);
+            CHK_(ptr);
+            if (!ctx->DataAvailable(ptr)) break;
+          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<18>(ptr));
         } else goto handle_unusual;
         continue;
       default: {
@@ -386,10 +640,12 @@ failure:
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  // int32 result = 1;
-  if (this->_internal_result() != 0) {
+  // repeated .Task.PrimeFactors result = 2;
+  for (unsigned int i = 0,
+      n = static_cast<unsigned int>(this->_internal_result_size()); i < n; i++) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(1, this->_internal_result(), target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
+      InternalWriteMessage(2, this->_internal_result(i), target, stream);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -408,11 +664,11 @@ size_t Result::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // int32 result = 1;
-  if (this->_internal_result() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
-        this->_internal_result());
+  // repeated .Task.PrimeFactors result = 2;
+  total_size += 1UL * this->_internal_result_size();
+  for (const auto& msg : this->result_) {
+    total_size +=
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -443,9 +699,7 @@ void Result::MergeFrom(const Result& from) {
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from._internal_result() != 0) {
-    _internal_set_result(from._internal_result());
-  }
+  result_.MergeFrom(from.result_);
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
@@ -463,13 +717,13 @@ bool Result::IsInitialized() const {
 void Result::InternalSwap(Result* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  swap(result_, other->result_);
+  result_.InternalSwap(&other->result_);
 }
 
 ::PROTOBUF_NAMESPACE_ID::Metadata Result::GetMetadata() const {
   return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
       &descriptor_table_task_2eproto_getter, &descriptor_table_task_2eproto_once,
-      file_level_metadata_task_2eproto[1]);
+      file_level_metadata_task_2eproto[2]);
 }
 
 // @@protoc_insertion_point(namespace_scope)
@@ -477,6 +731,9 @@ void Result::InternalSwap(Result* other) {
 PROTOBUF_NAMESPACE_OPEN
 template<> PROTOBUF_NOINLINE ::Task::Data* Arena::CreateMaybeMessage< ::Task::Data >(Arena* arena) {
   return Arena::CreateMessageInternal< ::Task::Data >(arena);
+}
+template<> PROTOBUF_NOINLINE ::Task::PrimeFactors* Arena::CreateMaybeMessage< ::Task::PrimeFactors >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::Task::PrimeFactors >(arena);
 }
 template<> PROTOBUF_NOINLINE ::Task::Result* Arena::CreateMaybeMessage< ::Task::Result >(Arena* arena) {
   return Arena::CreateMessageInternal< ::Task::Result >(arena);

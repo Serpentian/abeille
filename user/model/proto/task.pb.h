@@ -46,7 +46,7 @@ struct TableStruct_task_2eproto {
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::AuxiliaryParseTableField aux[]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
-  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[2]
+  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[3]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::FieldMetadata field_metadata[];
   static const ::PROTOBUF_NAMESPACE_ID::internal::SerializationTable serialization_table[];
@@ -57,12 +57,16 @@ namespace Task {
 class Data;
 struct DataDefaultTypeInternal;
 extern DataDefaultTypeInternal _Data_default_instance_;
+class PrimeFactors;
+struct PrimeFactorsDefaultTypeInternal;
+extern PrimeFactorsDefaultTypeInternal _PrimeFactors_default_instance_;
 class Result;
 struct ResultDefaultTypeInternal;
 extern ResultDefaultTypeInternal _Result_default_instance_;
 }  // namespace Task
 PROTOBUF_NAMESPACE_OPEN
 template<> ::Task::Data* Arena::CreateMaybeMessage<::Task::Data>(Arena*);
+template<> ::Task::PrimeFactors* Arena::CreateMaybeMessage<::Task::PrimeFactors>(Arena*);
 template<> ::Task::Result* Arena::CreateMaybeMessage<::Task::Result>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
 namespace Task {
@@ -186,26 +190,26 @@ class Data final :
   enum : int {
     kDataFieldNumber = 1,
   };
-  // repeated int32 data = 1;
+  // repeated int64 data = 1;
   int data_size() const;
   private:
   int _internal_data_size() const;
   public:
   void clear_data();
   private:
-  ::PROTOBUF_NAMESPACE_ID::int32 _internal_data(int index) const;
-  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >&
+  ::PROTOBUF_NAMESPACE_ID::int64 _internal_data(int index) const;
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
       _internal_data() const;
-  void _internal_add_data(::PROTOBUF_NAMESPACE_ID::int32 value);
-  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >*
+  void _internal_add_data(::PROTOBUF_NAMESPACE_ID::int64 value);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
       _internal_mutable_data();
   public:
-  ::PROTOBUF_NAMESPACE_ID::int32 data(int index) const;
-  void set_data(int index, ::PROTOBUF_NAMESPACE_ID::int32 value);
-  void add_data(::PROTOBUF_NAMESPACE_ID::int32 value);
-  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >&
+  ::PROTOBUF_NAMESPACE_ID::int64 data(int index) const;
+  void set_data(int index, ::PROTOBUF_NAMESPACE_ID::int64 value);
+  void add_data(::PROTOBUF_NAMESPACE_ID::int64 value);
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
       data() const;
-  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >*
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
       mutable_data();
 
   // @@protoc_insertion_point(class_scope:Task.Data)
@@ -215,8 +219,172 @@ class Data final :
   template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
-  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 > data_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 > data_;
   mutable std::atomic<int> _data_cached_byte_size_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_task_2eproto;
+};
+// -------------------------------------------------------------------
+
+class PrimeFactors final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:Task.PrimeFactors) */ {
+ public:
+  inline PrimeFactors() : PrimeFactors(nullptr) {}
+  ~PrimeFactors() override;
+  explicit constexpr PrimeFactors(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  PrimeFactors(const PrimeFactors& from);
+  PrimeFactors(PrimeFactors&& from) noexcept
+    : PrimeFactors() {
+    *this = ::std::move(from);
+  }
+
+  inline PrimeFactors& operator=(const PrimeFactors& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline PrimeFactors& operator=(PrimeFactors&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const PrimeFactors& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const PrimeFactors* internal_default_instance() {
+    return reinterpret_cast<const PrimeFactors*>(
+               &_PrimeFactors_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    1;
+
+  friend void swap(PrimeFactors& a, PrimeFactors& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(PrimeFactors* other) {
+    if (other == this) return;
+    if (GetOwningArena() == other->GetOwningArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(PrimeFactors* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline PrimeFactors* New() const final {
+    return new PrimeFactors();
+  }
+
+  PrimeFactors* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<PrimeFactors>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const PrimeFactors& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom(const PrimeFactors& from);
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to, const ::PROTOBUF_NAMESPACE_ID::Message&from);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  void SharedCtor();
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(PrimeFactors* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "Task.PrimeFactors";
+  }
+  protected:
+  explicit PrimeFactors(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kPrimeFactorsFieldNumber = 2,
+    kNumberFieldNumber = 1,
+  };
+  // repeated int64 prime_factors = 2;
+  int prime_factors_size() const;
+  private:
+  int _internal_prime_factors_size() const;
+  public:
+  void clear_prime_factors();
+  private:
+  ::PROTOBUF_NAMESPACE_ID::int64 _internal_prime_factors(int index) const;
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
+      _internal_prime_factors() const;
+  void _internal_add_prime_factors(::PROTOBUF_NAMESPACE_ID::int64 value);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
+      _internal_mutable_prime_factors();
+  public:
+  ::PROTOBUF_NAMESPACE_ID::int64 prime_factors(int index) const;
+  void set_prime_factors(int index, ::PROTOBUF_NAMESPACE_ID::int64 value);
+  void add_prime_factors(::PROTOBUF_NAMESPACE_ID::int64 value);
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
+      prime_factors() const;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
+      mutable_prime_factors();
+
+  // int64 number = 1;
+  void clear_number();
+  ::PROTOBUF_NAMESPACE_ID::int64 number() const;
+  void set_number(::PROTOBUF_NAMESPACE_ID::int64 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::int64 _internal_number() const;
+  void _internal_set_number(::PROTOBUF_NAMESPACE_ID::int64 value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:Task.PrimeFactors)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 > prime_factors_;
+  mutable std::atomic<int> _prime_factors_cached_byte_size_;
+  ::PROTOBUF_NAMESPACE_ID::int64 number_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_task_2eproto;
 };
@@ -266,7 +434,7 @@ class Result final :
                &_Result_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    1;
+    2;
 
   friend void swap(Result& a, Result& b) {
     a.Swap(&b);
@@ -337,16 +505,25 @@ class Result final :
   // accessors -------------------------------------------------------
 
   enum : int {
-    kResultFieldNumber = 1,
+    kResultFieldNumber = 2,
   };
-  // int32 result = 1;
-  void clear_result();
-  ::PROTOBUF_NAMESPACE_ID::int32 result() const;
-  void set_result(::PROTOBUF_NAMESPACE_ID::int32 value);
+  // repeated .Task.PrimeFactors result = 2;
+  int result_size() const;
   private:
-  ::PROTOBUF_NAMESPACE_ID::int32 _internal_result() const;
-  void _internal_set_result(::PROTOBUF_NAMESPACE_ID::int32 value);
+  int _internal_result_size() const;
   public:
+  void clear_result();
+  ::Task::PrimeFactors* mutable_result(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Task::PrimeFactors >*
+      mutable_result();
+  private:
+  const ::Task::PrimeFactors& _internal_result(int index) const;
+  ::Task::PrimeFactors* _internal_add_result();
+  public:
+  const ::Task::PrimeFactors& result(int index) const;
+  ::Task::PrimeFactors* add_result();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Task::PrimeFactors >&
+      result() const;
 
   // @@protoc_insertion_point(class_scope:Task.Result)
  private:
@@ -355,7 +532,7 @@ class Result final :
   template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
-  ::PROTOBUF_NAMESPACE_ID::int32 result_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Task::PrimeFactors > result_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_task_2eproto;
 };
@@ -370,7 +547,7 @@ class Result final :
 #endif  // __GNUC__
 // Data
 
-// repeated int32 data = 1;
+// repeated int64 data = 1;
 inline int Data::_internal_data_size() const {
   return data_.size();
 }
@@ -380,38 +557,38 @@ inline int Data::data_size() const {
 inline void Data::clear_data() {
   data_.Clear();
 }
-inline ::PROTOBUF_NAMESPACE_ID::int32 Data::_internal_data(int index) const {
+inline ::PROTOBUF_NAMESPACE_ID::int64 Data::_internal_data(int index) const {
   return data_.Get(index);
 }
-inline ::PROTOBUF_NAMESPACE_ID::int32 Data::data(int index) const {
+inline ::PROTOBUF_NAMESPACE_ID::int64 Data::data(int index) const {
   // @@protoc_insertion_point(field_get:Task.Data.data)
   return _internal_data(index);
 }
-inline void Data::set_data(int index, ::PROTOBUF_NAMESPACE_ID::int32 value) {
+inline void Data::set_data(int index, ::PROTOBUF_NAMESPACE_ID::int64 value) {
   data_.Set(index, value);
   // @@protoc_insertion_point(field_set:Task.Data.data)
 }
-inline void Data::_internal_add_data(::PROTOBUF_NAMESPACE_ID::int32 value) {
+inline void Data::_internal_add_data(::PROTOBUF_NAMESPACE_ID::int64 value) {
   data_.Add(value);
 }
-inline void Data::add_data(::PROTOBUF_NAMESPACE_ID::int32 value) {
+inline void Data::add_data(::PROTOBUF_NAMESPACE_ID::int64 value) {
   _internal_add_data(value);
   // @@protoc_insertion_point(field_add:Task.Data.data)
 }
-inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >&
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
 Data::_internal_data() const {
   return data_;
 }
-inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >&
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
 Data::data() const {
   // @@protoc_insertion_point(field_list:Task.Data.data)
   return _internal_data();
 }
-inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >*
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
 Data::_internal_mutable_data() {
   return &data_;
 }
-inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int32 >*
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
 Data::mutable_data() {
   // @@protoc_insertion_point(field_mutable_list:Task.Data.data)
   return _internal_mutable_data();
@@ -419,31 +596,124 @@ Data::mutable_data() {
 
 // -------------------------------------------------------------------
 
+// PrimeFactors
+
+// int64 number = 1;
+inline void PrimeFactors::clear_number() {
+  number_ = int64_t{0};
+}
+inline ::PROTOBUF_NAMESPACE_ID::int64 PrimeFactors::_internal_number() const {
+  return number_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::int64 PrimeFactors::number() const {
+  // @@protoc_insertion_point(field_get:Task.PrimeFactors.number)
+  return _internal_number();
+}
+inline void PrimeFactors::_internal_set_number(::PROTOBUF_NAMESPACE_ID::int64 value) {
+  
+  number_ = value;
+}
+inline void PrimeFactors::set_number(::PROTOBUF_NAMESPACE_ID::int64 value) {
+  _internal_set_number(value);
+  // @@protoc_insertion_point(field_set:Task.PrimeFactors.number)
+}
+
+// repeated int64 prime_factors = 2;
+inline int PrimeFactors::_internal_prime_factors_size() const {
+  return prime_factors_.size();
+}
+inline int PrimeFactors::prime_factors_size() const {
+  return _internal_prime_factors_size();
+}
+inline void PrimeFactors::clear_prime_factors() {
+  prime_factors_.Clear();
+}
+inline ::PROTOBUF_NAMESPACE_ID::int64 PrimeFactors::_internal_prime_factors(int index) const {
+  return prime_factors_.Get(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::int64 PrimeFactors::prime_factors(int index) const {
+  // @@protoc_insertion_point(field_get:Task.PrimeFactors.prime_factors)
+  return _internal_prime_factors(index);
+}
+inline void PrimeFactors::set_prime_factors(int index, ::PROTOBUF_NAMESPACE_ID::int64 value) {
+  prime_factors_.Set(index, value);
+  // @@protoc_insertion_point(field_set:Task.PrimeFactors.prime_factors)
+}
+inline void PrimeFactors::_internal_add_prime_factors(::PROTOBUF_NAMESPACE_ID::int64 value) {
+  prime_factors_.Add(value);
+}
+inline void PrimeFactors::add_prime_factors(::PROTOBUF_NAMESPACE_ID::int64 value) {
+  _internal_add_prime_factors(value);
+  // @@protoc_insertion_point(field_add:Task.PrimeFactors.prime_factors)
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
+PrimeFactors::_internal_prime_factors() const {
+  return prime_factors_;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >&
+PrimeFactors::prime_factors() const {
+  // @@protoc_insertion_point(field_list:Task.PrimeFactors.prime_factors)
+  return _internal_prime_factors();
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
+PrimeFactors::_internal_mutable_prime_factors() {
+  return &prime_factors_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< ::PROTOBUF_NAMESPACE_ID::int64 >*
+PrimeFactors::mutable_prime_factors() {
+  // @@protoc_insertion_point(field_mutable_list:Task.PrimeFactors.prime_factors)
+  return _internal_mutable_prime_factors();
+}
+
+// -------------------------------------------------------------------
+
 // Result
 
-// int32 result = 1;
+// repeated .Task.PrimeFactors result = 2;
+inline int Result::_internal_result_size() const {
+  return result_.size();
+}
+inline int Result::result_size() const {
+  return _internal_result_size();
+}
 inline void Result::clear_result() {
-  result_ = 0;
+  result_.Clear();
 }
-inline ::PROTOBUF_NAMESPACE_ID::int32 Result::_internal_result() const {
-  return result_;
+inline ::Task::PrimeFactors* Result::mutable_result(int index) {
+  // @@protoc_insertion_point(field_mutable:Task.Result.result)
+  return result_.Mutable(index);
 }
-inline ::PROTOBUF_NAMESPACE_ID::int32 Result::result() const {
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Task::PrimeFactors >*
+Result::mutable_result() {
+  // @@protoc_insertion_point(field_mutable_list:Task.Result.result)
+  return &result_;
+}
+inline const ::Task::PrimeFactors& Result::_internal_result(int index) const {
+  return result_.Get(index);
+}
+inline const ::Task::PrimeFactors& Result::result(int index) const {
   // @@protoc_insertion_point(field_get:Task.Result.result)
-  return _internal_result();
+  return _internal_result(index);
 }
-inline void Result::_internal_set_result(::PROTOBUF_NAMESPACE_ID::int32 value) {
-  
-  result_ = value;
+inline ::Task::PrimeFactors* Result::_internal_add_result() {
+  return result_.Add();
 }
-inline void Result::set_result(::PROTOBUF_NAMESPACE_ID::int32 value) {
-  _internal_set_result(value);
-  // @@protoc_insertion_point(field_set:Task.Result.result)
+inline ::Task::PrimeFactors* Result::add_result() {
+  ::Task::PrimeFactors* _add = _internal_add_result();
+  // @@protoc_insertion_point(field_add:Task.Result.result)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::Task::PrimeFactors >&
+Result::result() const {
+  // @@protoc_insertion_point(field_list:Task.Result.result)
+  return result_;
 }
 
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 
