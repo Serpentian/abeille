@@ -41,6 +41,10 @@ void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
 }
 
 void RaftConsensus::stepDown(uint64_t new_term) {
+  if (state_ == State::CANDIDATE) {
+    LOG_DEBUG("Stepping down from CANDIDATE to FOLLOWER");
+  }
+
   if (current_term_ < new_term) {
     LOG_INFO("Stepping down to %lu", new_term);
     current_term_ = new_term;
@@ -79,17 +83,23 @@ void RaftConsensus::timerThreadMain() {
 
 void RaftConsensus::Shutdown() noexcept {
   if (!shutdown_) {
+    LOG_INFO("Shutting down raft");
+
     shutdown_ = true;
+    raft_state_changed_.notify_all();
 
     if (timer_thread_.joinable()) {
       timer_thread_.join();
     }
 
+    LOG_DEBUG("timer thread was shutted down");
+
     raft_pool_->Shutdown();
+    LOG_DEBUG("Raft pool was shutted down");
     state_machine_->Shutdown();
+    LOG_DEBUG("State machine was shutted down");
 
     LOG_INFO("Waiting for threads to finish...");
-    raft_state_changed_.notify_all();
     std::unique_lock<std::mutex> lock_guard(mutex_);
     while (num_peers_threads_ > 0) {
       raft_state_changed_.wait(lock_guard);

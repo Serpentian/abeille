@@ -33,9 +33,9 @@ Core::Core() noexcept
 // This method must be called before any other one
 // Config has to be checked before core initializing
 Core::Status Core::Init() noexcept {
-  LOG_INFO("Core initializing...");
   Config &config = Config::GetInstance();
   std::string config_name = config.GetConfigName();
+  LOG_INFO("Core initializing for %lu", config.GetId());
   std::ifstream input(config_name, std::ios::in | std::ios::binary);
   if (!input.is_open()) {
     LOG_ERROR("Unable to open FILE '%s'", config_name.c_str());
