@@ -75,7 +75,7 @@ class Client {
         address_ = cluster_addresses_[index];
         index = (index + 1) % cluster_addresses_.size();
 
-        std::this_thread::sleep_for(std::chrono::seconds(3));
+        std::this_thread::sleep_for(std::chrono::seconds(1));
       }
 
       // if were shutdown, return to perform shutdown

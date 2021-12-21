@@ -41,8 +41,8 @@ void Server::Shutdown() {
     LOG_INFO("Shutting down the server...");
 
     if (server_) {
-      server_->Shutdown(std::chrono::steady_clock::now() +
-                        std::chrono::seconds(1));
+      server_->Shutdown(std::chrono::system_clock::now() +
+                        std::chrono::system_clock::duration(1));
     }
 
     if (thread_.joinable()) {
