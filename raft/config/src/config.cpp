@@ -2,6 +2,8 @@
 
 #include <google/protobuf/util/json_util.h>
 
+#include <algorithm>
+
 #include "common/utils/include/convert.hpp"
 
 using namespace google::protobuf;
@@ -37,20 +39,21 @@ bool Config::IsOk() const noexcept {
 
 void Config::protoInit(const RaftConfig &proto) noexcept {
   proto_config_ = proto;
-  auto peers = proto.peers();
-  peers_ = std::vector<std::string>(peers.begin(), peers.end());
-  for (auto x : peers) std::cout << x << ' ';
 
   user_address_ = proto.user_address();
   raft_address_ = proto.raft_address();
   worker_address_ = proto.worker_address();
   id_ = address2uint(raft_address_);
 
+  auto peers = proto.peers();
+  peers_ = std::vector<std::string>(peers.begin(), peers.end());
+  peers_.erase(std::remove(peers_.begin(), peers_.end(), raft_address_),
+               peers_.end());
+
   // if snapshot name, assuming snapshot was set with cma
   if (!snapshot_to.empty()) {
     proto_config_.set_snapshot_to(snapshot_to);
     proto_config_.set_snapshot_after(snapshot_after_);
-
   } else {
     snapshot_after_ = proto.snapshot_after();
     snapshot_to = proto.snapshot_to();
@@ -77,6 +80,10 @@ void Config::Init(std::ifstream &file) {
   protoInit(proto_config);
 }
 
+const uint64_t &Config::GetId() const noexcept {
+  return id_;
+}
+
 const std::string &Config::GetWorkerAddress() const noexcept {
   return worker_address_;
 }
@@ -84,8 +91,37 @@ const std::string &Config::GetWorkerAddress() const noexcept {
 const std::string &Config::GetConfigName() const noexcept {
   return config_file_name_;
 }
+
 const std::string &Config::GetSnapshotTo() const noexcept {
   return snapshot_to;
+}
+
+const std::string &Config::GetUserAddress() const noexcept {
+  return user_address_;
+}
+
+const std::string &Config::GetRaftAddress() const noexcept {
+  return raft_address_;
+}
+
+const Config::AddressContainer &Config::GetPeers() const noexcept {
+  return peers_;
+}
+
+const Index &Config::GetSnapshotAfter() const noexcept {
+  return snapshot_after_;
+}
+
+void Config::SetConfigName(std::string &str) noexcept {
+  config_file_name_ = str;
+}
+
+void Config::SetSnapshotAfter(uint64_t after) noexcept {
+  snapshot_after_ = after;
+}
+
+void Config::SetSnapshotTo(std::string &str) noexcept {
+  snapshot_to = str;
 }
 
 std::once_flag Config::flag_;

@@ -25,7 +25,7 @@ class Config {
   Config &operator=(const Config &) = delete;
 
  public:
-  typedef std::vector<std::string> AddressContainer;
+  using AddressContainer = std::vector<std::string>;
 
   static Config &GetInstance() {
     std::call_once(flag_, []() { Config::instance_.reset(new Config()); });
@@ -35,38 +35,23 @@ class Config {
   bool IsOk() const noexcept;
   void Init(std::ifstream &file);
 
-  const uint64_t &GetId() const noexcept {
-    return id_;
-  }
+  const uint64_t &GetId() const noexcept;
   const std::string &GetWorkerAddress() const noexcept;
-  const std::string &GetUserAddress() const noexcept {
-    return user_address_;
-  }
-  const std::string &GetRaftAddress() const noexcept {
-    return raft_address_;
-  }
-  const AddressContainer &GetPeers() const noexcept {
-    return peers_;
-  }
-  const Index &GetSnapshotAfter() const noexcept {
-    return snapshot_after_;
-  }
+  const std::string &GetUserAddress() const noexcept;
+  const std::string &GetRaftAddress() const noexcept;
+  const AddressContainer &GetPeers() const noexcept;
+  const Index &GetSnapshotAfter() const noexcept;
   const std::string &GetConfigName() const noexcept;
   const std::string &GetSnapshotTo() const noexcept;
+
   // for future cli feature: getting config file of the node remotely
   RaftConfig *GetProtoConfig() noexcept {
     return &proto_config_;
   }
 
-  void SetConfigName(std::string &str) noexcept {
-    config_file_name_ = str;
-  }
-  void SetSnapshotAfter(uint64_t after) noexcept {
-    snapshot_after_ = after;
-  }
-  void SetSnapshotTo(std::string &str) noexcept {
-    snapshot_to = str;
-  }
+  void SetConfigName(std::string &str) noexcept;
+  void SetSnapshotAfter(uint64_t after) noexcept;
+  void SetSnapshotTo(std::string &str) noexcept;
 
   ~Config() = default;
 

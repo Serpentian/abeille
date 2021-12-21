@@ -28,11 +28,10 @@ RaftConsensus::~RaftConsensus() {
 }
 
 void RaftConsensus::Run() noexcept {
-  timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
   raft_pool_->Run();
   state_machine_->Run();
-
-  LOG_INFO("RaftConsensus for server %lu was started", id_);
+  timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
+  LOG_INFO("RaftConsensus has started at [%s]", uint2address(id_).c_str());
 }
 
 void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
@@ -88,18 +87,19 @@ void RaftConsensus::Shutdown() noexcept {
     LOG_INFO("Shutting down raft");
 
     shutdown_ = true;
-    raft_state_changed_.notify_all();
 
+    raft_pool_->Shutdown();
+    LOG_DEBUG("Raft pool was shutted down");
+
+    state_machine_->Shutdown();
+    LOG_DEBUG("State machine was shutted down");
+
+    raft_state_changed_.notify_all();
     if (timer_thread_.joinable()) {
       timer_thread_.join();
     }
 
     LOG_DEBUG("timer thread was shutted down");
-
-    raft_pool_->Shutdown();
-    LOG_DEBUG("Raft pool was shutted down");
-    state_machine_->Shutdown();
-    LOG_DEBUG("State machine was shutted down");
 
     LOG_INFO("Waiting for threads to finish...");
     std::unique_lock<std::mutex> lock_guard(mutex_);
@@ -352,7 +352,7 @@ void RaftConsensus::installSnapshot(Peer &peer) {
 }
 
 void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
-  LOG_INFO("Peer thread for server %lu was started", peer->id_);
+  LOG_INFO("Peer thread for [%s] was started", uint2address(peer->id_).c_str());
   ++num_peers_threads_;
 
   std::unique_lock<std::mutex> lock_guard(mutex_);
@@ -367,23 +367,24 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
         break;
 
       case State::CANDIDATE:
-        if (!peer->vote_request_done_)
+        if (!peer->vote_request_done_) {
           requestVote(*peer);
-        else
+        } else {
           wait_until = TimePoint::max();
+        }
         break;
 
       case State::LEADER:
         if (log_->LastIndex() > peer->match_index_ ||
             peer->next_heartbeat_time_ <= now) {
           appendEntry(*peer);
-        } else
+        } else {
           wait_until = peer->next_heartbeat_time_;
+        }
         break;
     }
 
-    raft_state_changed_.wait_until(lock_guard, wait_until,
-                                   [this] { return shutdown_; });
+    raft_state_changed_.wait_until(lock_guard, wait_until);
   }
 
   --num_peers_threads_;
@@ -425,7 +426,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   // Record LeaderId
   if (leader_id_ == 0) {
     leader_id_ = msg->leader_id();
-    LOG_INFO("All heil new leader %lu", leader_id_);
+    LOG_INFO("New leader is [%s]", uint2address(leader_id_).c_str());
   }
 
   if (msg->prev_log_index() > log_->LastIndex()) {

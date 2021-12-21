@@ -33,8 +33,10 @@ class Client {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
+
     cluster_addresses_ = cluster_addresses;
     address_ = cluster_addresses_.front();
+
     return error();
   }
 
@@ -69,8 +71,7 @@ class Client {
     while (!shutdown_) {
       size_t index = 0;
       while (!handshake() && !shutdown_) {
-        LOG_ERROR("failed to connect to [%s], trying another node...",
-                  address_.c_str());
+        LOG_ERROR("failed to connect to [%s]", address_.c_str());
 
         address_ = cluster_addresses_[index];
         index = (index + 1) % cluster_addresses_.size();

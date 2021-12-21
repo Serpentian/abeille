@@ -15,18 +15,18 @@ Peer::Peer(std::shared_ptr<grpc::Channel> channel, Peer::RaftRef raft,
       next_index_(raft_.log_->LastIndex() + 1) {}
 
 void Peer::Run(std::shared_ptr<Peer> self) noexcept {
-  LOG_INFO("Starting peer thread for server %lu", id_);
+  LOG_INFO("Starting peer thread for [%s]", uint2address(id_).c_str());
   std::thread(&RaftConsensus::peerThreadMain, &raft_, self).detach();
 }
 
 void Peer::BeginRequestVote() noexcept {
-  vote_request_done_ = false;
   have_vote_ = false;
+  vote_request_done_ = false;
 }
 
 void Peer::UpdatePeer() noexcept {
-  next_index_ = raft_.log_->LastIndex() + 1;
   match_index_ = 0;
+  next_index_ = raft_.log_->LastIndex() + 1;
 }
 
 }  // namespace raft

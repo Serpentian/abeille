@@ -110,6 +110,7 @@ error parse_command_line_arguments(int argc, char **argv) {
   config.SetConfigName(config_name);
   config.SetSnapshotAfter(after);
   config.SetSnapshotTo(snapshot_to);
+
   return error();
 }
 
