@@ -32,14 +32,15 @@ void StateMachine::Commit(Index index, bool is_leader) noexcept {
 // no internal lock!
 error StateMachine::applyCommand(Log::EntryConstReference entry,
                                  bool is_leader) noexcept {
+
   auto tw = TaskIDWrapper(entry.task_wrapper().task_id());
-  auto task_pair = std::make_pair(tw, entry.task_wrapper());
+  // auto task_pair = std::make_pair(tw, entry.task_wrapper());
   auto failure = error(error::Code::FAILURE);
 
   if (entry.command() == RaftCommand::RAFT_COMMAND_ADD) {
     auto add_task_status = entry.add_request().to();
     if (add_task_status == TaskStatus::TASK_STATUS_ASSIGNED) {
-      assigned_.insert(task_pair);
+      assigned_.insert_or_assign(tw, entry.task_wrapper());
       if (is_leader) {
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
@@ -48,11 +49,12 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
         }
       }
     } else if (add_task_status == TaskStatus::TASK_STATUS_COMPLETED) {
-      completed_.insert(task_pair);
+      completed_.insert_or_assign(tw, entry.task_wrapper());
     } else {
       LOG_ERROR("Unknown add_to task status");
       return failure;
     }
+
   } else if (entry.command() == RaftCommand::RAFT_COMMAND_MOVE) {
     auto move_to_task_status = entry.move_request().to();
     auto move_from_task_status = entry.move_request().from();
@@ -68,7 +70,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
     }
 
     if (move_to_task_status == TaskStatus::TASK_STATUS_ASSIGNED) {
-      assigned_.insert(task_pair);
+      assigned_.insert_or_assign(tw, entry.task_wrapper());
       if (is_leader) {
         error err = mgr_.ProcessTask(entry.task_wrapper());
         if (!err.ok()) {
@@ -77,7 +79,7 @@ error StateMachine::applyCommand(Log::EntryConstReference entry,
         }
       }
     } else if (move_to_task_status == TaskStatus::TASK_STATUS_COMPLETED) {
-      completed_.insert(task_pair);
+      completed_.insert_or_assign(tw, entry.task_wrapper());
       if (is_leader) {
         error err = mgr_.SendTaskResult(entry.task_wrapper());
         if (!err.ok()) {
@@ -190,7 +192,6 @@ void StateMachine::snapshot() noexcept {
   LOG_INFO("Snapshotting...");
   auto failure = error(error::Code::FAILURE);
   snapshotting = true;
-  //  fork_snapshot_thread_ =
   std::thread(&StateMachine::forkedSnapshot, this, assigned_, completed_,
               commit_index_, commit_term_)
       .detach();
@@ -200,8 +201,6 @@ void StateMachine::snapshot() noexcept {
 void StateMachine::forkedSnapshot(HashTable assigned, HashTable completed,
                                   Index commit_index,
                                   Term commit_term) noexcept {
-  LOG_TRACE();
-
   Index idx = 0;
   std::string file_name = config_.GetSnapshotTo();
   std::ofstream output(file_name,

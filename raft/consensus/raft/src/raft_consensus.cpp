@@ -230,6 +230,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   lck.unlock();
   grpc::Status status = peer.stub_->AppendEntry(&context, request, &response);
   lck.lock();
+
   request.release_entry();
 
   /*
@@ -476,7 +477,6 @@ Term RaftConsensus::getLastLogTerm() noexcept {
 
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
-  // LOG_TRACE();
   std::lock_guard<std::mutex> lockGuard(mutex_);
   LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
   Term last_term = getLastLogTerm();
@@ -484,7 +484,6 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
   bool is_ok = (msg->last_log_term() > last_term ||
                 (msg->last_log_term() == last_term &&
                  msg->last_log_entry() >= log_->LastIndex()));
-  LOG_TRACE();
 
   if (hold_election_for > Clock::now()) {
     LOG_INFO("Rejecting RequestVote... Heard from a leader recently\n");

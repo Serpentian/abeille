@@ -37,6 +37,8 @@ class Peer {
     exiting_ = true;
   }
 
+  // void Interrupt() noexcept;
+
   void BeginRequestVote() noexcept;
   void UpdatePeer() noexcept;
   bool HaveVote() const noexcept {
