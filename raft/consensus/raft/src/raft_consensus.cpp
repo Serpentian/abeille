@@ -31,7 +31,7 @@ void RaftConsensus::Run() noexcept {
   raft_pool_->Run();
   state_machine_->Run();
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
-  LOG_INFO("RaftConsensus has started at [%s]", uint2address(id_).c_str());
+  LOG_INFO("RaftConsensus for server %lu was started", id_);
 }
 
 void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
@@ -78,28 +78,26 @@ void RaftConsensus::timerThreadMain() {
     }
 
     raft_state_changed_.wait_until(lock_guard, start_new_election_at_,
-                                   [this] { return shutdown_; });
+                                   [this] () { return shutdown_; });
   }
 }
 
 void RaftConsensus::Shutdown() noexcept {
   if (!shutdown_) {
-    LOG_INFO("Shutting down raft");
-
+    LOG_INFO("Shutting down raft...");
     shutdown_ = true;
 
     raft_pool_->Shutdown();
-    LOG_DEBUG("Raft pool was shutted down");
+    LOG_INFO("Raft pool was shutted down");
 
     state_machine_->Shutdown();
-    LOG_DEBUG("State machine was shutted down");
+    LOG_INFO("State machine was shutted down");
 
     raft_state_changed_.notify_all();
     if (timer_thread_.joinable()) {
       timer_thread_.join();
     }
-
-    LOG_DEBUG("timer thread was shutted down");
+    LOG_INFO("Timer thread was shutted down");
 
     LOG_INFO("Waiting for threads to finish...");
     std::unique_lock<std::mutex> lock_guard(mutex_);
@@ -272,8 +270,8 @@ void RaftConsensus::requestVote(Peer &peer) {
   grpc::ClientContext context;
   // context.set_deadline(std::chrono::system_clock::time_point::max());
 
-  grpc::Status status = grpc::Status::CANCELLED;
-  status = peer.stub_->RequestVote(&context, request, &response);
+  // grpc::Status status = grpc::Status::CANCELLED;
+  auto status = peer.stub_->RequestVote(&context, request, &response);
 
   if (!status.ok()) {
     // LOG_ERROR("%s", status.error_message().c_str());

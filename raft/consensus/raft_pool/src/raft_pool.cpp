@@ -16,10 +16,13 @@ RaftPool::RaftPool(RaftPool::RaftRef raft) noexcept : raft_(raft) {
   Config &config = Config::GetInstance();
   auto peers_adresses = config.GetPeers();
   for (const auto &addr : peers_adresses) {
-    ServerId temp_id = address2uint(addr);
-    peers_.push_back(std::make_shared<Peer>(
-        grpc::CreateChannel(addr, grpc::InsecureChannelCredentials()), raft_,
-        temp_id));
+    if (!addr.empty()) {
+      LOG_TRACE();
+      ServerId temp_id = address2uint(addr);
+      peers_.push_back(std::make_shared<Peer>(
+          grpc::CreateChannel(addr, grpc::InsecureChannelCredentials()), raft_,
+          temp_id));
+    }
   }
 }
 

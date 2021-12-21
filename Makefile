@@ -11,11 +11,13 @@ USER_PROTO_SRC_DIR:=user/model/proto
 WORKER_PROTO_SRC_DIR:=worker/model/proto
 
 EXAMPLES_DIR:=examples
+SNAPSHOTS_DIR:=${BUILD_DIR}/snapshots
 
 debug:
 	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 	cp -r ${EXAMPLES_DIR} ${BUILD_DIR}
+	[ ! -d ${SNAPSHOTS_DIR} ] && mkdir -p ${SNAPSHOTS_DIR}
 
 build: clean proto user-proto
 	cmake -B ${BUILD_DIR}

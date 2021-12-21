@@ -35,7 +35,6 @@ Core::Core() noexcept
 Core::Status Core::Init() noexcept {
   Config &config = Config::GetInstance();
   std::string config_name = config.GetConfigName();
-  LOG_INFO("Core initializing for %lu", config.GetId());
   std::ifstream input(config_name, std::ios::in | std::ios::binary);
   if (!input.is_open()) {
     LOG_ERROR("Unable to open FILE '%s'", config_name.c_str());
@@ -49,6 +48,8 @@ Core::Status Core::Init() noexcept {
     LOG_ERROR("Config wasn't initialized");
     return Status(Status::Code::FAILURE);
   }
+
+  LOG_INFO("Core initializing for %lu", config.GetId());
 
   // Node initializing
   server_id_ = config.GetId();
@@ -67,6 +68,7 @@ Core::Status Core::Init() noexcept {
       {config.GetWorkerAddress(), worker_service_.get()}};
 
   raft_server_ = std::make_unique<abeille::rpc::Server>(services);
+  LOG_TRACE();
   return Status();
 }
 

@@ -56,8 +56,13 @@ void Server::Shutdown() {
 void Server::init() {
   LOG_INFO("registering services...");
   for (const auto &service : services_) {
+    try {
     builder_.AddListeningPort(service.address,
                               grpc::InsecureServerCredentials());
+    } catch (...) {
+      LOG_ERROR("Wrong format of address %s", service.address.c_str());
+    }
+
     builder_.RegisterService(service.address, service.service);
   }
 }

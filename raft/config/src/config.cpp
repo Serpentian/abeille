@@ -40,15 +40,26 @@ bool Config::IsOk() const noexcept {
 void Config::protoInit(const RaftConfig &proto) noexcept {
   proto_config_ = proto;
 
-  user_address_ = proto.user_address();
   raft_address_ = proto.raft_address();
+  user_address_ = proto.user_address();
   worker_address_ = proto.worker_address();
   id_ = address2uint(raft_address_);
 
+  /*
+  LOG_DEBUG("%s\n%s\n%s", raft_address_.c_str(),
+            user_address_.c_str(), worker_address_.c_str());
+            */
+
   auto peers = proto.peers();
   peers_ = std::vector<std::string>(peers.begin(), peers.end());
-  peers_.erase(std::remove(peers_.begin(), peers_.end(), raft_address_),
-               peers_.end());
+  std::remove_if(peers_.begin(), peers_.end(),
+                 [this](std::string &str) { return str == raft_address_; });
+
+  std::cout << "Launching node with peers: ";
+  for (auto x : peers_) {
+    std::cout << x << ' ';
+  }
+  std::cout << std::endl;
 
   // if snapshot name, assuming snapshot was set with cma
   if (!snapshot_to.empty()) {
