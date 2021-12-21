@@ -78,7 +78,7 @@ void RaftConsensus::timerThreadMain() {
     }
 
     raft_state_changed_.wait_until(lock_guard, start_new_election_at_,
-                                   [this] () { return shutdown_; });
+                                   [this]() { return shutdown_; });
   }
 }
 
@@ -180,7 +180,7 @@ void RaftConsensus::advanceCommitIndex() {
   raft_state_changed_.notify_all();
 }
 
-void RaftConsensus::appendEntry(Peer &peer) {
+void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   assert(state_ == State::LEADER);
   // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
 
@@ -189,7 +189,7 @@ void RaftConsensus::appendEntry(Peer &peer) {
     LOG_DEBUG("Peer: %zu, LogLast: %lu, LogStart: %lu, PeerNext: %zu", peer.id_,
               log_->LastIndex(), log_->StartIndex(), peer.next_index_);
               */
-    installSnapshot(peer);
+    installSnapshot(lck, peer);
     return;
   }
 
@@ -202,7 +202,7 @@ void RaftConsensus::appendEntry(Peer &peer) {
   } else if (prev_log_idx == state_machine_->GetSnapshotIndex()) {
     prev_log_term = state_machine_->GetSnapshotTerm();
   } else {
-    installSnapshot(peer);
+    installSnapshot(lck, peer);
     return;
   }
 
@@ -226,7 +226,10 @@ void RaftConsensus::appendEntry(Peer &peer) {
   AppendEntryResponse response;
   grpc::ClientContext context;
   TimePoint start = Clock::now();
+
+  lck.unlock();
   grpc::Status status = peer.stub_->AppendEntry(&context, request, &response);
+  lck.lock();
   request.release_entry();
 
   /*
@@ -259,7 +262,7 @@ void RaftConsensus::appendEntry(Peer &peer) {
   }
 }
 
-void RaftConsensus::requestVote(Peer &peer) {
+void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
   RequestVoteRequest request;
   request.set_term(current_term_);
   request.set_candidate_id(id_);
@@ -271,7 +274,9 @@ void RaftConsensus::requestVote(Peer &peer) {
   // context.set_deadline(std::chrono::system_clock::time_point::max());
 
   // grpc::Status status = grpc::Status::CANCELLED;
+  lck.unlock();
   auto status = peer.stub_->RequestVote(&context, request, &response);
+  lck.lock();
 
   if (!status.ok()) {
     // LOG_ERROR("%s", status.error_message().c_str());
@@ -297,7 +302,8 @@ void RaftConsensus::requestVote(Peer &peer) {
   }
 }
 
-void RaftConsensus::installSnapshot(Peer &peer) {
+void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
+                                    Peer &peer) {
   Index snapshot_idx = state_machine_->GetSnapshotIndex();
   Term snapshot_term = state_machine_->GetSnapshotTerm();
   auto snapshot(state_machine_->GetSnapshot());
@@ -319,8 +325,10 @@ void RaftConsensus::installSnapshot(Peer &peer) {
   InstallSnapshotResponse response;
   TimePoint start = Clock::now();
   // LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
+  lck.unlock();
   grpc::Status status =
       peer.stub_->InstallSnapshot(&context, request, &response);
+  lck.lock();
   request.release_snapshot();
 
   /*
@@ -366,7 +374,7 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
 
       case State::CANDIDATE:
         if (!peer->vote_request_done_) {
-          requestVote(*peer);
+          requestVote(lock_guard, *peer);
         } else {
           wait_until = TimePoint::max();
         }
@@ -375,7 +383,7 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
       case State::LEADER:
         if (log_->LastIndex() > peer->match_index_ ||
             peer->next_heartbeat_time_ <= now) {
-          appendEntry(*peer);
+          appendEntry(lock_guard, *peer);
         } else {
           wait_until = peer->next_heartbeat_time_;
         }
@@ -468,13 +476,15 @@ Term RaftConsensus::getLastLogTerm() noexcept {
 
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
-  LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
+  // LOG_TRACE();
   std::lock_guard<std::mutex> lockGuard(mutex_);
+  LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
   Term last_term = getLastLogTerm();
 
   bool is_ok = (msg->last_log_term() > last_term ||
                 (msg->last_log_term() == last_term &&
                  msg->last_log_entry() >= log_->LastIndex()));
+  LOG_TRACE();
 
   if (hold_election_for > Clock::now()) {
     LOG_INFO("Rejecting RequestVote... Heard from a leader recently\n");

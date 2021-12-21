@@ -84,9 +84,9 @@ class RaftConsensus {
   void commitEntry(Index index);
 
   // RPC request
-  void appendEntry(Peer &peer);
-  void requestVote(Peer &peer);
-  void installSnapshot(Peer &peer);
+  void appendEntry(std::unique_lock<std::mutex>& lck, Peer &peer);
+  void requestVote(std::unique_lock<std::mutex>& lck, Peer &peer);
+  void installSnapshot(std::unique_lock<std::mutex>& lck, Peer &peer);
 
   Term getLastLogTerm() noexcept;
 
