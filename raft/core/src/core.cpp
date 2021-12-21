@@ -49,7 +49,7 @@ Core::Status Core::Init() noexcept {
     return Status(Status::Code::FAILURE);
   }
 
-  LOG_INFO("Core initializing for %lu", config.GetId());
+  LOG_INFO("Core initializing for %s", uint2address(config.GetId()).c_str());
 
   // Node initializing
   server_id_ = config.GetId();
@@ -68,7 +68,6 @@ Core::Status Core::Init() noexcept {
       {config.GetWorkerAddress(), worker_service_.get()}};
 
   raft_server_ = std::make_unique<abeille::rpc::Server>(services);
-  LOG_TRACE();
   return Status();
 }
 
