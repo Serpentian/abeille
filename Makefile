@@ -17,7 +17,7 @@ debug:
 	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 	cp -r ${EXAMPLES_DIR} ${BUILD_DIR}
-	[ ! -d ${SNAPSHOTS_DIR} ] && mkdir -p ${SNAPSHOTS_DIR}
+	[ ! -d ${SNAPSHOTS_DIR} ] && mkdir -p ${SNAPSHOTS_DIR} || :
 
 build: clean proto user-proto
 	cmake -B ${BUILD_DIR}
