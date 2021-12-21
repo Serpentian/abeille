@@ -43,8 +43,8 @@ class Server {
  private:
   std::vector<ServiceInfo> services_;
 
+  std::thread thread_;
   grpc::ServerBuilder builder_;
-  std::unique_ptr<std::thread> thread_ = nullptr;
   std::unique_ptr<grpc::Server> server_ = nullptr;
 
   std::mutex mutex_;

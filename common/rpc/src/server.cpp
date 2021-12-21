@@ -22,8 +22,7 @@ Server &Server::operator=(Server &&other) noexcept {
 error Server::Run() {
   init();
   LOG_INFO("launching the server...");
-  thread_ = std::make_unique<std::thread>(
-      std::thread(&Server::launch_and_wait, this));
+  thread_ = std::thread(std::thread(&Server::launch_and_wait, this));
 
   std::unique_lock<std::mutex> lk(mutex_);
   cv_.wait(lk, [&] { return ready_; });
@@ -40,8 +39,17 @@ void Server::Shutdown() {
   if (!shutdown_) {
     shutdown_ = true;
     LOG_INFO("Shutting down the server...");
-    server_->Shutdown(std::chrono::system_clock::now());
-    thread_->join();
+
+    if (server_) {
+      server_->Shutdown(std::chrono::steady_clock::now() +
+                        std::chrono::seconds(1));
+    }
+
+    if (thread_.joinable()) {
+      thread_.join();
+    }
+
+    LOG_INFO("Server shutdown successfully...");
   }
 }
 
