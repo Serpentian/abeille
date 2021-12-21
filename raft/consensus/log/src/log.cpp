@@ -67,12 +67,10 @@ void Log::Discard() noexcept {
 }
 
 size_t Log::DropBefore(Index idx) noexcept {
-  LOG_TRACE();
   std::lock_guard<std::mutex> lck(mutex_);
 
   if (log_.empty()) {
     start_index_ = idx;
-    LOG_DEBUG("empty");
     return 0;
   }
 
