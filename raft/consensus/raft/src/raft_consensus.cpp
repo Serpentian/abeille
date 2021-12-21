@@ -77,7 +77,9 @@ void RaftConsensus::timerThreadMain() {
     if (Clock::now() >= start_new_election_at_) {
       startNewElection();
     }
-    raft_state_changed_.wait_until(lock_guard, start_new_election_at_);
+
+    raft_state_changed_.wait_until(lock_guard, start_new_election_at_,
+                                   [this] { return shutdown_; });
   }
 }
 
@@ -379,7 +381,9 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
           wait_until = peer->next_heartbeat_time_;
         break;
     }
-    raft_state_changed_.wait_until(lock_guard, wait_until);
+
+    raft_state_changed_.wait_until(lock_guard, wait_until,
+                                   [this] { return shutdown_; });
   }
 
   --num_peers_threads_;
