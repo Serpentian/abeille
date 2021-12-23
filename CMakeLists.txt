@@ -68,8 +68,9 @@ elseif(NOT ENABLE_COVERAGE)
 endif()
 
 add_subdirectory(common)
+
+add_subdirectory(user)
 add_subdirectory(raft)
 add_subdirectory(worker)
-add_subdirectory(user)
 add_subdirectory(cpp-linenoise)
 

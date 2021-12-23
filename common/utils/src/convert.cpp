@@ -1,5 +1,8 @@
 #include "common/utils/include/convert.hpp"
 
+#include <fstream>
+#include <sstream>
+
 static const uint64_t shift_mask[] = {40, 32, 24, 16};
 
 uint64_t address2uint(const std::string &address) {
@@ -46,4 +49,17 @@ std::vector<std::string> Split(const std::string &str, char ch) {
   }
 
   return splitted;
+}
+
+error GetFileData(const std::string &filepath, std::string &data) noexcept {
+  std::ifstream file(filepath);
+  if (!file.good()) {
+    return error("failed to open the file");
+  }
+
+  std::stringstream stream;
+  stream << file.rdbuf();
+  data = std::move(stream.str());
+
+  return error();
 }

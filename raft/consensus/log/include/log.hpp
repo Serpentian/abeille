@@ -8,7 +8,7 @@
 #include "common/errors/include/errors.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/types.hpp"
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 
 namespace abeille {
 namespace raft {

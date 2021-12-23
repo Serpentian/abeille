@@ -1,6 +1,7 @@
 #ifndef ABEILLE_RPC_CLIENT_HPP_
 #define ABEILLE_RPC_CLIENT_HPP_
 
+#include <google/protobuf/util/json_util.h>
 #include <grpcpp/grpcpp.h>
 
 #include <atomic>
@@ -9,8 +10,12 @@
 #include <thread>
 #include <vector>
 
+#include "common/config/proto/config.pb.h"
 #include "common/errors/include/errors.hpp"
+#include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
+
+using google::protobuf::util::JsonStringToMessage;
 
 using grpc::ClientContext;
 
@@ -26,6 +31,28 @@ class Client {
   Client() = default;
   ~Client() noexcept {
     Shutdown();
+  }
+
+  virtual error Init(const std::string &filepath) noexcept {
+    std::string data;
+    error err = GetFileData(filepath, data);
+    if (!err.ok()) {
+      return err;
+    }
+
+    ClientConfig client_config;
+    auto status = JsonStringToMessage(data, &client_config);
+    if (!status.ok()) {
+      return error(status.message().as_string());
+    }
+
+    auto cluster_addresses = Repeated2Vec(client_config.cluster_addresses());
+    err = SetClusterAddresses(cluster_addresses);
+    if (!err.ok()) {
+      return err;
+    }
+
+    return error();
   }
 
   error SetClusterAddresses(
@@ -51,9 +78,6 @@ class Client {
     if (!shutdown_) {
       LOG_INFO("shutting down...");
       shutdown_ = true;
-      if (connect_stream_) {
-        connect_stream_->WritesDone();
-      }
       if (connect_thread_.joinable()) {
         connect_thread_.join();
       }

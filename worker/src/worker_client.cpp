@@ -5,7 +5,7 @@
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
 #include "worker/include/libs_registry.hpp"
-#include "worker/model/proto/ipc.pb.h"
+#include "worker/proto/ipc.pb.h"
 
 using grpc::ClientContext;
 using grpc::Status;

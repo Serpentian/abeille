@@ -13,7 +13,7 @@
 #include "common/rpc/proto/abeille.pb.h"
 #include "common/utils/include/logger.hpp"
 #include "common/utils/include/types.hpp"
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 #include "raft/core/include/core.hpp"
 
 using namespace abeille::raft;

@@ -9,7 +9,8 @@
 #include "common/errors/include/errors.hpp"
 #include "common/rpc/include/client.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
-#include "user/model/proto/task.pb.h"
+#include "common/utils/include/types.hpp"
+#include "user/proto/task.pb.h"
 
 using grpc::Channel;
 using grpc::ClientContext;
@@ -28,8 +29,7 @@ class Client : public UserClient {
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;
 
-  error UploadData(const Task::Data &task_data, const std::string &filename,
-                   const std::string &lib);
+  error UploadData(const std::string &filename, const Bytes &task_data);
 
  private:
   error handleCommandRedirect(const ConnResp &resp);

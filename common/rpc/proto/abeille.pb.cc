@@ -252,35 +252,6 @@ struct WorkerConnectResponseDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT WorkerConnectResponseDefaultTypeInternal _WorkerConnectResponse_default_instance_;
-constexpr ClientRPCConfig::ClientRPCConfig(
-  ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
-  : cluster_addresses_(){}
-struct ClientRPCConfigDefaultTypeInternal {
-  constexpr ClientRPCConfigDefaultTypeInternal()
-    : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
-  ~ClientRPCConfigDefaultTypeInternal() {}
-  union {
-    ClientRPCConfig _instance;
-  };
-};
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT ClientRPCConfigDefaultTypeInternal _ClientRPCConfig_default_instance_;
-constexpr RaftConfig::RaftConfig(
-  ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
-  : peers_()
-  , user_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
-  , raft_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
-  , worker_address_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
-  , snapshot_to_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
-  , snapshot_after_(uint64_t{0u}){}
-struct RaftConfigDefaultTypeInternal {
-  constexpr RaftConfigDefaultTypeInternal()
-    : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
-  ~RaftConfigDefaultTypeInternal() {}
-  union {
-    RaftConfig _instance;
-  };
-};
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT RaftConfigDefaultTypeInternal _RaftConfig_default_instance_;
 constexpr Snapshot::Snapshot(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : assigned_ids_()
@@ -298,7 +269,7 @@ struct SnapshotDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT SnapshotDefaultTypeInternal _Snapshot_default_instance_;
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_abeille_2eproto[19];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_abeille_2eproto[17];
 static const ::PROTOBUF_NAMESPACE_ID::EnumDescriptor* file_level_enum_descriptors_abeille_2eproto[6];
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_abeille_2eproto = nullptr;
 
@@ -436,23 +407,6 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_abeille_2eproto::offsets[] PRO
   PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, task_data_),
   PROTOBUF_FIELD_OFFSET(::WorkerConnectResponse, lib_),
   ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::ClientRPCConfig, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::ClientRPCConfig, cluster_addresses_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, user_address_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, raft_address_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, worker_address_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, peers_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, snapshot_after_),
-  PROTOBUF_FIELD_OFFSET(::RaftConfig, snapshot_to_),
-  ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::Snapshot, _internal_metadata_),
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
@@ -481,9 +435,7 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 107, -1, sizeof(::UserConnectResponse)},
   { 115, -1, sizeof(::WorkerConnectRequest)},
   { 122, -1, sizeof(::WorkerConnectResponse)},
-  { 132, -1, sizeof(::ClientRPCConfig)},
-  { 138, -1, sizeof(::RaftConfig)},
-  { 149, -1, sizeof(::Snapshot)},
+  { 132, -1, sizeof(::Snapshot)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -503,8 +455,6 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_UserConnectResponse_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_WorkerConnectRequest_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_WorkerConnectResponse_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_ClientRPCConfig_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_RaftConfig_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_Snapshot_default_instance_),
 };
 
@@ -546,45 +496,40 @@ const char descriptor_table_protodef_abeille_2eproto[] PROTOBUF_SECTION_VARIABLE
   "nnectResponse\022\037\n\007command\030\001 \001(\0162\016.WorkerC"
   "ommand\022\021\n\tleader_id\030\002 \001(\004\022\030\n\007task_id\030\003 \001"
   "(\0132\007.TaskID\022\021\n\ttask_data\030\004 \001(\014\022\013\n\003lib\030\005 "
-  "\001(\014\",\n\017ClientRPCConfig\022\031\n\021cluster_addres"
-  "ses\030\001 \003(\t\"\214\001\n\nRaftConfig\022\024\n\014user_address"
-  "\030\001 \001(\t\022\024\n\014raft_address\030\002 \001(\t\022\026\n\016worker_a"
-  "ddress\030\003 \001(\t\022\r\n\005peers\030\004 \003(\t\022\026\n\016snapshot_"
-  "after\030\005 \001(\004\022\023\n\013snapshot_to\030\006 \001(\t\"\275\001\n\010Sna"
-  "pshot\022\022\n\nlast_index\030\001 \001(\004\022\021\n\tlast_term\030\002"
-  " \001(\004\022\035\n\014assigned_ids\030\003 \003(\0132\007.TaskID\022$\n\016a"
-  "ssigned_tasks\030\004 \003(\0132\014.TaskWrapper\022\036\n\rcom"
-  "pleted_ids\030\005 \003(\0132\007.TaskID\022%\n\017completed_t"
-  "asks\030\006 \003(\0132\014.TaskWrapper*A\n\nTaskStatus\022\030"
-  "\n\024TASK_STATUS_ASSIGNED\020\000\022\031\n\025TASK_STATUS_"
-  "COMPLETED\020\001*:\n\013RaftCommand\022\024\n\020RAFT_COMMA"
-  "ND_ADD\020\000\022\025\n\021RAFT_COMMAND_MOVE\020\001*U\n\nUserS"
-  "tatus\022\024\n\020USER_STATUS_DOWN\020\000\022\024\n\020USER_STAT"
-  "US_IDLE\020\001\022\033\n\027USER_STATUS_UPLOAD_DATA\020\002*q"
-  "\n\013UserCommand\022\025\n\021USER_COMMAND_NONE\020\000\022\031\n\025"
-  "USER_COMMAND_REDIRECT\020\001\022\027\n\023USER_COMMAND_"
-  "ASSIGN\020\002\022\027\n\023USER_COMMAND_RESULT\020\003*s\n\014Wor"
-  "kerStatus\022\026\n\022WORKER_STATUS_DOWN\020\000\022\026\n\022WOR"
-  "KER_STATUS_IDLE\020\001\022\026\n\022WORKER_STATUS_BUSY\020"
-  "\002\022\033\n\027WORKER_STATUS_COMPLETED\020\003*|\n\rWorker"
-  "Command\022\027\n\023WORKER_COMMAND_NONE\020\000\022\031\n\025WORK"
-  "ER_COMMAND_ASSIGN\020\001\022\032\n\026WORKER_COMMAND_PR"
-  "OCESS\020\002\022\033\n\027WORKER_COMMAND_REDIRECT\020\0032\315\001\n"
-  "\013RaftService\022:\n\013AppendEntry\022\023.AppendEntr"
-  "yRequest\032\024.AppendEntryResponse\"\000\022:\n\013Requ"
-  "estVote\022\023.RequestVoteRequest\032\024.RequestVo"
-  "teResponse\"\000\022F\n\017InstallSnapshot\022\027.Instal"
-  "lSnapshotRequest\032\030.InstallSnapshotRespon"
-  "se\"\0002I\n\013UserService\022:\n\007Connect\022\023.UserCon"
-  "nectRequest\032\024.UserConnectResponse\"\000(\0010\0012"
-  "O\n\rWorkerService\022>\n\007Connect\022\025.WorkerConn"
-  "ectRequest\032\026.WorkerConnectResponse\"\000(\0010\001"
-  "b\006proto3"
+  "\001(\014\"\275\001\n\010Snapshot\022\022\n\nlast_index\030\001 \001(\004\022\021\n\t"
+  "last_term\030\002 \001(\004\022\035\n\014assigned_ids\030\003 \003(\0132\007."
+  "TaskID\022$\n\016assigned_tasks\030\004 \003(\0132\014.TaskWra"
+  "pper\022\036\n\rcompleted_ids\030\005 \003(\0132\007.TaskID\022%\n\017"
+  "completed_tasks\030\006 \003(\0132\014.TaskWrapper*A\n\nT"
+  "askStatus\022\030\n\024TASK_STATUS_ASSIGNED\020\000\022\031\n\025T"
+  "ASK_STATUS_COMPLETED\020\001*:\n\013RaftCommand\022\024\n"
+  "\020RAFT_COMMAND_ADD\020\000\022\025\n\021RAFT_COMMAND_MOVE"
+  "\020\001*U\n\nUserStatus\022\024\n\020USER_STATUS_DOWN\020\000\022\024"
+  "\n\020USER_STATUS_IDLE\020\001\022\033\n\027USER_STATUS_UPLO"
+  "AD_DATA\020\002*q\n\013UserCommand\022\025\n\021USER_COMMAND"
+  "_NONE\020\000\022\031\n\025USER_COMMAND_REDIRECT\020\001\022\027\n\023US"
+  "ER_COMMAND_ASSIGN\020\002\022\027\n\023USER_COMMAND_RESU"
+  "LT\020\003*s\n\014WorkerStatus\022\026\n\022WORKER_STATUS_DO"
+  "WN\020\000\022\026\n\022WORKER_STATUS_IDLE\020\001\022\026\n\022WORKER_S"
+  "TATUS_BUSY\020\002\022\033\n\027WORKER_STATUS_COMPLETED\020"
+  "\003*|\n\rWorkerCommand\022\027\n\023WORKER_COMMAND_NON"
+  "E\020\000\022\031\n\025WORKER_COMMAND_ASSIGN\020\001\022\032\n\026WORKER"
+  "_COMMAND_PROCESS\020\002\022\033\n\027WORKER_COMMAND_RED"
+  "IRECT\020\0032\315\001\n\013RaftService\022:\n\013AppendEntry\022\023"
+  ".AppendEntryRequest\032\024.AppendEntryRespons"
+  "e\"\000\022:\n\013RequestVote\022\023.RequestVoteRequest\032"
+  "\024.RequestVoteResponse\"\000\022F\n\017InstallSnapsh"
+  "ot\022\027.InstallSnapshotRequest\032\030.InstallSna"
+  "pshotResponse\"\0002I\n\013UserService\022:\n\007Connec"
+  "t\022\023.UserConnectRequest\032\024.UserConnectResp"
+  "onse\"\000(\0010\0012O\n\rWorkerService\022>\n\007Connect\022\025"
+  ".WorkerConnectRequest\032\026.WorkerConnectRes"
+  "ponse\"\000(\0010\001b\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_abeille_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_abeille_2eproto = {
-  false, false, 2808, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
-  &descriptor_table_abeille_2eproto_once, nullptr, 0, 19,
+  false, false, 2619, descriptor_table_protodef_abeille_2eproto, "abeille.proto", 
+  &descriptor_table_abeille_2eproto_once, nullptr, 0, 17,
   schemas, file_default_instances, TableStruct_abeille_2eproto::offsets,
   file_level_metadata_abeille_2eproto, file_level_enum_descriptors_abeille_2eproto, file_level_service_descriptors_abeille_2eproto,
 };
@@ -4932,591 +4877,6 @@ void WorkerConnectResponse::InternalSwap(WorkerConnectResponse* other) {
 
 // ===================================================================
 
-class ClientRPCConfig::_Internal {
- public:
-};
-
-ClientRPCConfig::ClientRPCConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
-                         bool is_message_owned)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
-  cluster_addresses_(arena) {
-  SharedCtor();
-  if (!is_message_owned) {
-    RegisterArenaDtor(arena);
-  }
-  // @@protoc_insertion_point(arena_constructor:ClientRPCConfig)
-}
-ClientRPCConfig::ClientRPCConfig(const ClientRPCConfig& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      cluster_addresses_(from.cluster_addresses_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  // @@protoc_insertion_point(copy_constructor:ClientRPCConfig)
-}
-
-inline void ClientRPCConfig::SharedCtor() {
-}
-
-ClientRPCConfig::~ClientRPCConfig() {
-  // @@protoc_insertion_point(destructor:ClientRPCConfig)
-  if (GetArenaForAllocation() != nullptr) return;
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-inline void ClientRPCConfig::SharedDtor() {
-  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
-}
-
-void ClientRPCConfig::ArenaDtor(void* object) {
-  ClientRPCConfig* _this = reinterpret_cast< ClientRPCConfig* >(object);
-  (void)_this;
-}
-void ClientRPCConfig::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void ClientRPCConfig::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-
-void ClientRPCConfig::Clear() {
-// @@protoc_insertion_point(message_clear_start:ClientRPCConfig)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  cluster_addresses_.Clear();
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* ClientRPCConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    switch (tag >> 3) {
-      // repeated string cluster_addresses = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            auto str = _internal_add_cluster_addresses();
-            ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-            CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "ClientRPCConfig.cluster_addresses"));
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<10>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag == 0) || ((tag & 7) == 4)) {
-          CHK_(ptr);
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* ClientRPCConfig::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:ClientRPCConfig)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // repeated string cluster_addresses = 1;
-  for (int i = 0, n = this->_internal_cluster_addresses_size(); i < n; i++) {
-    const auto& s = this->_internal_cluster_addresses(i);
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      s.data(), static_cast<int>(s.length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "ClientRPCConfig.cluster_addresses");
-    target = stream->WriteString(1, s, target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:ClientRPCConfig)
-  return target;
-}
-
-size_t ClientRPCConfig::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:ClientRPCConfig)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // repeated string cluster_addresses = 1;
-  total_size += 1 *
-      ::PROTOBUF_NAMESPACE_ID::internal::FromIntSize(cluster_addresses_.size());
-  for (int i = 0, n = cluster_addresses_.size(); i < n; i++) {
-    total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-      cluster_addresses_.Get(i));
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData ClientRPCConfig::_class_data_ = {
-    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSizeCheck,
-    ClientRPCConfig::MergeImpl
-};
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*ClientRPCConfig::GetClassData() const { return &_class_data_; }
-
-void ClientRPCConfig::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
-                      const ::PROTOBUF_NAMESPACE_ID::Message&from) {
-  static_cast<ClientRPCConfig *>(to)->MergeFrom(
-      static_cast<const ClientRPCConfig &>(from));
-}
-
-
-void ClientRPCConfig::MergeFrom(const ClientRPCConfig& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:ClientRPCConfig)
-  GOOGLE_DCHECK_NE(&from, this);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  cluster_addresses_.MergeFrom(from.cluster_addresses_);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-}
-
-void ClientRPCConfig::CopyFrom(const ClientRPCConfig& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:ClientRPCConfig)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool ClientRPCConfig::IsInitialized() const {
-  return true;
-}
-
-void ClientRPCConfig::InternalSwap(ClientRPCConfig* other) {
-  using std::swap;
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  cluster_addresses_.InternalSwap(&other->cluster_addresses_);
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata ClientRPCConfig::GetMetadata() const {
-  return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
-      &descriptor_table_abeille_2eproto_getter, &descriptor_table_abeille_2eproto_once,
-      file_level_metadata_abeille_2eproto[16]);
-}
-
-// ===================================================================
-
-class RaftConfig::_Internal {
- public:
-};
-
-RaftConfig::RaftConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
-                         bool is_message_owned)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned),
-  peers_(arena) {
-  SharedCtor();
-  if (!is_message_owned) {
-    RegisterArenaDtor(arena);
-  }
-  // @@protoc_insertion_point(arena_constructor:RaftConfig)
-}
-RaftConfig::RaftConfig(const RaftConfig& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      peers_(from.peers_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  user_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_user_address().empty()) {
-    user_address_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_user_address(), 
-      GetArenaForAllocation());
-  }
-  raft_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_raft_address().empty()) {
-    raft_address_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_raft_address(), 
-      GetArenaForAllocation());
-  }
-  worker_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_worker_address().empty()) {
-    worker_address_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_worker_address(), 
-      GetArenaForAllocation());
-  }
-  snapshot_to_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_snapshot_to().empty()) {
-    snapshot_to_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_snapshot_to(), 
-      GetArenaForAllocation());
-  }
-  snapshot_after_ = from.snapshot_after_;
-  // @@protoc_insertion_point(copy_constructor:RaftConfig)
-}
-
-inline void RaftConfig::SharedCtor() {
-user_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-raft_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-worker_address_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-snapshot_to_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-snapshot_after_ = uint64_t{0u};
-}
-
-RaftConfig::~RaftConfig() {
-  // @@protoc_insertion_point(destructor:RaftConfig)
-  if (GetArenaForAllocation() != nullptr) return;
-  SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-inline void RaftConfig::SharedDtor() {
-  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
-  user_address_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  raft_address_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  worker_address_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  snapshot_to_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void RaftConfig::ArenaDtor(void* object) {
-  RaftConfig* _this = reinterpret_cast< RaftConfig* >(object);
-  (void)_this;
-}
-void RaftConfig::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void RaftConfig::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-
-void RaftConfig::Clear() {
-// @@protoc_insertion_point(message_clear_start:RaftConfig)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  peers_.Clear();
-  user_address_.ClearToEmpty();
-  raft_address_.ClearToEmpty();
-  worker_address_.ClearToEmpty();
-  snapshot_to_.ClearToEmpty();
-  snapshot_after_ = uint64_t{0u};
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
-}
-
-const char* RaftConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    switch (tag >> 3) {
-      // string user_address = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_user_address();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.user_address"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string raft_address = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_raft_address();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.raft_address"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string worker_address = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
-          auto str = _internal_mutable_worker_address();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.worker_address"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated string peers = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            auto str = _internal_add_peers();
-            ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-            CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.peers"));
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<34>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // uint64 snapshot_after = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 40)) {
-          snapshot_after_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string snapshot_to = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          auto str = _internal_mutable_snapshot_to();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "RaftConfig.snapshot_to"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag == 0) || ((tag & 7) == 4)) {
-          CHK_(ptr);
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
-  return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
-}
-
-::PROTOBUF_NAMESPACE_ID::uint8* RaftConfig::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:RaftConfig)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  // string user_address = 1;
-  if (!this->_internal_user_address().empty()) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_user_address().data(), static_cast<int>(this->_internal_user_address().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.user_address");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_user_address(), target);
-  }
-
-  // string raft_address = 2;
-  if (!this->_internal_raft_address().empty()) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_raft_address().data(), static_cast<int>(this->_internal_raft_address().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.raft_address");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_raft_address(), target);
-  }
-
-  // string worker_address = 3;
-  if (!this->_internal_worker_address().empty()) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_worker_address().data(), static_cast<int>(this->_internal_worker_address().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.worker_address");
-    target = stream->WriteStringMaybeAliased(
-        3, this->_internal_worker_address(), target);
-  }
-
-  // repeated string peers = 4;
-  for (int i = 0, n = this->_internal_peers_size(); i < n; i++) {
-    const auto& s = this->_internal_peers(i);
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      s.data(), static_cast<int>(s.length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.peers");
-    target = stream->WriteString(4, s, target);
-  }
-
-  // uint64 snapshot_after = 5;
-  if (this->_internal_snapshot_after() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt64ToArray(5, this->_internal_snapshot_after(), target);
-  }
-
-  // string snapshot_to = 6;
-  if (!this->_internal_snapshot_to().empty()) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_snapshot_to().data(), static_cast<int>(this->_internal_snapshot_to().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "RaftConfig.snapshot_to");
-    target = stream->WriteStringMaybeAliased(
-        6, this->_internal_snapshot_to(), target);
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
-  }
-  // @@protoc_insertion_point(serialize_to_array_end:RaftConfig)
-  return target;
-}
-
-size_t RaftConfig::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:RaftConfig)
-  size_t total_size = 0;
-
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  // Prevent compiler warnings about cached_has_bits being unused
-  (void) cached_has_bits;
-
-  // repeated string peers = 4;
-  total_size += 1 *
-      ::PROTOBUF_NAMESPACE_ID::internal::FromIntSize(peers_.size());
-  for (int i = 0, n = peers_.size(); i < n; i++) {
-    total_size += ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-      peers_.Get(i));
-  }
-
-  // string user_address = 1;
-  if (!this->_internal_user_address().empty()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_user_address());
-  }
-
-  // string raft_address = 2;
-  if (!this->_internal_raft_address().empty()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_raft_address());
-  }
-
-  // string worker_address = 3;
-  if (!this->_internal_worker_address().empty()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_worker_address());
-  }
-
-  // string snapshot_to = 6;
-  if (!this->_internal_snapshot_to().empty()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_snapshot_to());
-  }
-
-  // uint64 snapshot_after = 5;
-  if (this->_internal_snapshot_after() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt64Size(
-        this->_internal_snapshot_after());
-  }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
-}
-
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData RaftConfig::_class_data_ = {
-    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSizeCheck,
-    RaftConfig::MergeImpl
-};
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*RaftConfig::GetClassData() const { return &_class_data_; }
-
-void RaftConfig::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
-                      const ::PROTOBUF_NAMESPACE_ID::Message&from) {
-  static_cast<RaftConfig *>(to)->MergeFrom(
-      static_cast<const RaftConfig &>(from));
-}
-
-
-void RaftConfig::MergeFrom(const RaftConfig& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:RaftConfig)
-  GOOGLE_DCHECK_NE(&from, this);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
-
-  peers_.MergeFrom(from.peers_);
-  if (!from._internal_user_address().empty()) {
-    _internal_set_user_address(from._internal_user_address());
-  }
-  if (!from._internal_raft_address().empty()) {
-    _internal_set_raft_address(from._internal_raft_address());
-  }
-  if (!from._internal_worker_address().empty()) {
-    _internal_set_worker_address(from._internal_worker_address());
-  }
-  if (!from._internal_snapshot_to().empty()) {
-    _internal_set_snapshot_to(from._internal_snapshot_to());
-  }
-  if (from._internal_snapshot_after() != 0) {
-    _internal_set_snapshot_after(from._internal_snapshot_after());
-  }
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-}
-
-void RaftConfig::CopyFrom(const RaftConfig& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:RaftConfig)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
-}
-
-bool RaftConfig::IsInitialized() const {
-  return true;
-}
-
-void RaftConfig::InternalSwap(RaftConfig* other) {
-  using std::swap;
-  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
-  peers_.InternalSwap(&other->peers_);
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
-      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
-      &user_address_, GetArenaForAllocation(),
-      &other->user_address_, other->GetArenaForAllocation()
-  );
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
-      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
-      &raft_address_, GetArenaForAllocation(),
-      &other->raft_address_, other->GetArenaForAllocation()
-  );
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
-      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
-      &worker_address_, GetArenaForAllocation(),
-      &other->worker_address_, other->GetArenaForAllocation()
-  );
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
-      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
-      &snapshot_to_, GetArenaForAllocation(),
-      &other->snapshot_to_, other->GetArenaForAllocation()
-  );
-  swap(snapshot_after_, other->snapshot_after_);
-}
-
-::PROTOBUF_NAMESPACE_ID::Metadata RaftConfig::GetMetadata() const {
-  return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
-      &descriptor_table_abeille_2eproto_getter, &descriptor_table_abeille_2eproto_once,
-      file_level_metadata_abeille_2eproto[17]);
-}
-
-// ===================================================================
-
 class Snapshot::_Internal {
  public:
 };
@@ -5860,7 +5220,7 @@ void Snapshot::InternalSwap(Snapshot* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata Snapshot::GetMetadata() const {
   return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
       &descriptor_table_abeille_2eproto_getter, &descriptor_table_abeille_2eproto_once,
-      file_level_metadata_abeille_2eproto[18]);
+      file_level_metadata_abeille_2eproto[16]);
 }
 
 // @@protoc_insertion_point(namespace_scope)
@@ -5912,12 +5272,6 @@ template<> PROTOBUF_NOINLINE ::WorkerConnectRequest* Arena::CreateMaybeMessage< 
 }
 template<> PROTOBUF_NOINLINE ::WorkerConnectResponse* Arena::CreateMaybeMessage< ::WorkerConnectResponse >(Arena* arena) {
   return Arena::CreateMessageInternal< ::WorkerConnectResponse >(arena);
-}
-template<> PROTOBUF_NOINLINE ::ClientRPCConfig* Arena::CreateMaybeMessage< ::ClientRPCConfig >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::ClientRPCConfig >(arena);
-}
-template<> PROTOBUF_NOINLINE ::RaftConfig* Arena::CreateMaybeMessage< ::RaftConfig >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::RaftConfig >(arena);
 }
 template<> PROTOBUF_NOINLINE ::Snapshot* Arena::CreateMaybeMessage< ::Snapshot >(Arena* arena) {
   return Arena::CreateMessageInternal< ::Snapshot >(arena);

@@ -4,14 +4,12 @@
 #include <thread>
 #include <vector>
 
-#include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
 #include "worker/include/ipc.hpp"
 #include "worker/include/libs_registry.hpp"
 #include "worker/include/worker_client.hpp"
 
-using abeille::common::ClientConfig;
 using abeille::worker::Client;
 
 bool shutdown = false;
@@ -34,27 +32,21 @@ void listenShutdown(WorkerClientWrapper &wrapper) {
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
-    std::cout << "expected [config path]" << std::endl;
+    std::cout << "expected [client config path]" << std::endl;
     return -1;
   }
 
   abeille::worker::LibsRegistry::Instance().SetLibsDirPath(LIBS_DIR_PATH);
   error err = abeille::worker::IPC::Instance().Run();
   if (!err.ok()) {
-    LOG_ERROR(err);
-    return -1;
-  }
-
-  std::string config_path = argv[1];
-  err = ClientConfig::Instance().Init(config_path);
-  if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
   WorkerClientWrapper wrapper;
-  err = wrapper.worker_client.SetClusterAddresses(
-      ClientConfig::Instance().cluster_addresses);
+
+  std::string client_config_path = argv[1];
+  err = wrapper.worker_client.Init(client_config_path);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;

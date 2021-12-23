@@ -1,4 +1,4 @@
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 
 #include <google/protobuf/util/json_util.h>
 

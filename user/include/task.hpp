@@ -2,7 +2,7 @@
 #define ABEILLE_USER_TASK_HPP_
 
 #include "common/errors/include/errors.hpp"
-#include "user/model/proto/task.pb.h"
+#include "user/proto/task.pb.h"
 
 namespace abeille {
 namespace user {

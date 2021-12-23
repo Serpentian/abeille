@@ -8,7 +8,7 @@ add_executable(worker_client
   src/libs_registry.cpp
   src/fd.cpp
   src/ipc.cpp
-  model/proto/ipc.pb.cc
+  proto/ipc.pb.cc
 )
 target_include_directories(worker_client PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(worker_client PUBLIC rpc utils common abstract_task)
+target_link_libraries(worker_client PUBLIC rpc utils abstract_task)

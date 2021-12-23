@@ -34,7 +34,7 @@ constexpr PrimeFactors::PrimeFactors(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : prime_factors_()
   , _prime_factors_cached_byte_size_(0)
-  , number_(int64_t{0}){}
+  , number_(0){}
 struct PrimeFactorsDefaultTypeInternal {
   constexpr PrimeFactorsDefaultTypeInternal()
     : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
@@ -95,9 +95,9 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
 };
 
 const char descriptor_table_protodef_task_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
-  "\n\ntask.proto\022\004Task\"\024\n\004Data\022\014\n\004data\030\001 \003(\003"
-  "\"5\n\014PrimeFactors\022\016\n\006number\030\001 \001(\003\022\025\n\rprim"
-  "e_factors\030\002 \003(\003\",\n\006Result\022\"\n\006result\030\002 \003("
+  "\n\ntask.proto\022\004Task\"\024\n\004Data\022\014\n\004data\030\001 \003(\005"
+  "\"5\n\014PrimeFactors\022\016\n\006number\030\001 \001(\005\022\025\n\rprim"
+  "e_factors\030\002 \003(\005\",\n\006Result\022\"\n\006result\030\002 \003("
   "\0132\022.Task.PrimeFactorsb\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_task_2eproto_once;
@@ -178,10 +178,10 @@ const char* Data::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::inter
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
     ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
     switch (tag >> 3) {
-      // repeated int64 data = 1;
+      // repeated int32 data = 1;
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt64Parser(_internal_mutable_data(), ptr, ctx);
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_data(), ptr, ctx);
           CHK_(ptr);
         } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8) {
           _internal_add_data(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
@@ -217,11 +217,11 @@ failure:
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  // repeated int64 data = 1;
+  // repeated int32 data = 1;
   {
     int byte_size = _data_cached_byte_size_.load(std::memory_order_relaxed);
     if (byte_size > 0) {
-      target = stream->WriteInt64Packed(
+      target = stream->WriteInt32Packed(
           1, _internal_data(), byte_size, target);
     }
   }
@@ -242,10 +242,10 @@ size_t Data::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // repeated int64 data = 1;
+  // repeated int32 data = 1;
   {
     size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int64Size(this->data_);
+      Int32Size(this->data_);
     if (data_size > 0) {
       total_size += 1 +
         ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
@@ -337,7 +337,7 @@ PrimeFactors::PrimeFactors(const PrimeFactors& from)
 }
 
 inline void PrimeFactors::SharedCtor() {
-number_ = int64_t{0};
+number_ = 0;
 }
 
 PrimeFactors::~PrimeFactors() {
@@ -368,7 +368,7 @@ void PrimeFactors::Clear() {
   (void) cached_has_bits;
 
   prime_factors_.Clear();
-  number_ = int64_t{0};
+  number_ = 0;
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -378,17 +378,17 @@ const char* PrimeFactors::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_I
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
     ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
     switch (tag >> 3) {
-      // int64 number = 1;
+      // int32 number = 1;
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
           number_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // repeated int64 prime_factors = 2;
+      // repeated int32 prime_factors = 2;
       case 2:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt64Parser(_internal_mutable_prime_factors(), ptr, ctx);
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::PackedInt32Parser(_internal_mutable_prime_factors(), ptr, ctx);
           CHK_(ptr);
         } else if (static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16) {
           _internal_add_prime_factors(::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr));
@@ -424,17 +424,17 @@ failure:
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  // int64 number = 1;
+  // int32 number = 1;
   if (this->_internal_number() != 0) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(1, this->_internal_number(), target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(1, this->_internal_number(), target);
   }
 
-  // repeated int64 prime_factors = 2;
+  // repeated int32 prime_factors = 2;
   {
     int byte_size = _prime_factors_cached_byte_size_.load(std::memory_order_relaxed);
     if (byte_size > 0) {
-      target = stream->WriteInt64Packed(
+      target = stream->WriteInt32Packed(
           2, _internal_prime_factors(), byte_size, target);
     }
   }
@@ -455,10 +455,10 @@ size_t PrimeFactors::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // repeated int64 prime_factors = 2;
+  // repeated int32 prime_factors = 2;
   {
     size_t data_size = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      Int64Size(this->prime_factors_);
+      Int32Size(this->prime_factors_);
     if (data_size > 0) {
       total_size += 1 +
         ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
@@ -470,10 +470,10 @@ size_t PrimeFactors::ByteSizeLong() const {
     total_size += data_size;
   }
 
-  // int64 number = 1;
+  // int32 number = 1;
   if (this->_internal_number() != 0) {
     total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
         this->_internal_number());
   }
 

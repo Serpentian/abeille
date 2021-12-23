@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "common/utils/include/logger.hpp"
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 #include "raft/rpc/include/raft_service.hpp"
 #include "raft/rpc/include/user_service.hpp"
 #include "raft/rpc/include/worker_service.hpp"

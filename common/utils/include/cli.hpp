@@ -19,10 +19,15 @@ static constexpr const char EXIT_COMMAND[] = "exit";
 
 class CLI {
  public:
+  struct Helper {
+    std::string command;
+    std::string description;
+  };
+
   using args_type = const std::vector<std::string> &;
   using handler = std::function<std::string(args_type)>;
   using handlers_map = std::unordered_map<std::string, handler>;
-  using handlers_helper = std::vector<std::pair<std::string, std::string>>;
+  using handlers_helper = std::vector<Helper>;
 
   CLI(const handlers_map &handlers, const handlers_helper &helper) noexcept;
 
@@ -34,7 +39,8 @@ class CLI {
  private:
   bool exit_ = false;
   handlers_map handlers_;
-  handlers_helper helper_;
+  handlers_helper helpers_;
+  size_t max_command_size_ = 0;
 };
 
 }  // namespace cli

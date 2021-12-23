@@ -4,7 +4,7 @@
 #include "common/errors/include/errors.hpp"
 #include "common/utils/include/types.hpp"
 #include "worker/include/fd.hpp"
-#include "worker/model/proto/ipc.pb.h"
+#include "worker/proto/ipc.pb.h"
 
 using IPC::Request;
 using namespace abeille::worker::fd;

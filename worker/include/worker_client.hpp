@@ -1,5 +1,5 @@
-#ifndef ABEILLE_WORKER_CLIENT_H_
-#define ABEILLE_WORKER_CLIENT_H_
+#ifndef ABEILLE_WORKER_CLIENT_HPP_
+#define ABEILLE_WORKER_CLIENT_HPP_
 
 #include <grpcpp/grpcpp.h>
 
@@ -47,4 +47,4 @@ class Client : public WorkerClient {
 }  // namespace worker
 }  // namespace abeille
 
-#endif  // ABEILLE_WORKER_CLIENT_H_
+#endif  // ABEILLE_WORKER_CLIENT_HPP_

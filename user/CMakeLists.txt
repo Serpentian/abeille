@@ -1,9 +1,9 @@
 find_package(Protobuf REQUIRED)
 
-add_library(task SHARED model/proto/task.pb.cc src/abstract_task.cpp src/task.cpp)
+add_library(task SHARED proto/task.pb.cc src/abstract_task.cpp src/task.cpp)
 target_include_directories(task PUBLIC ${PROJECT_SOURCE_DIR} ${Protobuf_INCLUDE_DIRS})
 target_link_libraries(task PUBLIC utils errors ${Protobuf_LIBRARIES})
 
-add_executable(user_client cmd/main.cpp src/user_client.cpp src/commands.cpp)
+add_executable(user_client cmd/main.cpp src/user_client.cpp src/commands.cpp src/registry.cpp)
 target_include_directories(user_client PUBLIC ${PROJECT_SOURCE_DIR})
-target_link_libraries(user_client PUBLIC task rpc utils linenoise common)
+target_link_libraries(user_client PUBLIC task rpc utils linenoise config)
