@@ -1,30 +1,35 @@
 #include <google/protobuf/util/json_util.h>
 
 #include <csignal>
+#include <memory>
 #include <string>
 
 #include "common/utils/include/cli.hpp"
 #include "linenoise.hpp"
+#include "user/include/api.hpp"
 #include "user/include/commands.hpp"
 #include "user/include/registry.hpp"
 #include "user/include/user_client.hpp"
 
-using abeille::cli::CLI;
+using abeille::user::APIImpl;
 using abeille::user::Client;
+using abeille::user::CLIImpl;
 using abeille::user::Registry;
 
 bool shutdown = false;
+std::shared_ptr<Registry> registry = nullptr;
+std::shared_ptr<Client> client = nullptr;
+std::shared_ptr<APIImpl> api = nullptr;
+std::shared_ptr<CLIImpl> cli = nullptr;
 
 void onShutdown() {
-  Registry::Instance().user_client.Shutdown();
+  client->Shutdown();
 }
 
 void RunCLI() {
-  CLI cli(abeille::user::commands::handlers, abeille::user::commands::helpers);
-
   std::string line;
   while (!shutdown && !linenoise::Readline("abeille> ", line)) {
-    bool exit = cli.Process(line);
+    bool exit = cli->Process(line);
     if (exit) {
       break;
     }
@@ -54,21 +59,26 @@ int main(int argc, char *argv[]) {
   }
 
   std::string user_config_path = argv[1];
-  error err = Registry::Instance().Init(user_config_path);
+  registry = std::make_shared<Registry>();
+  error err = registry->Init(user_config_path);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
   std::string client_config_path = argv[2];
-  err = Registry::Instance().user_client.Init(client_config_path);
+  client = std::make_shared<Client>(registry);
+  err = client->Init(client_config_path);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
+  api = std::make_shared<APIImpl>(client);
+  cli = std::make_shared<CLIImpl>(api);
+
   std::thread([&] {
-    Registry::Instance().user_client.Run();
+    client->Run();
     if (!shutdown) {
       RunCLI();
     }

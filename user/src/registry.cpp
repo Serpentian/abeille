@@ -26,7 +26,6 @@ error Registry::Init(const std::string &filepath) noexcept {
     return error(status.message().as_string());
   }
 
-  SetTaskDataDirectory(user_config.task_data_dir());
   SetTaskResultsDirectory(user_config.task_results_dir());
   err = LoadSharedTaskLibrary(user_config.shared_lib_filepath());
   if (!err.ok()) {
@@ -34,11 +33,6 @@ error Registry::Init(const std::string &filepath) noexcept {
   }
 
   return error();
-}
-
-void Registry::SetTaskDataDirectory(const std::string &dirpath) noexcept {
-  task_data_dir = dirpath;
-  std::filesystem::create_directory(dirpath);
 }
 
 void Registry::SetTaskResultsDirectory(const std::string &dirpath) noexcept {

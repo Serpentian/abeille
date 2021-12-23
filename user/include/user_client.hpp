@@ -4,12 +4,14 @@
 #include <grpcpp/grpcpp.h>
 
 #include <condition_variable>
+#include <memory>
 #include <mutex>
 
 #include "common/errors/include/errors.hpp"
 #include "common/rpc/include/client.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/types.hpp"
+#include "user/include/registry.hpp"
 #include "user/proto/task.pb.h"
 
 using grpc::Channel;
@@ -24,7 +26,7 @@ using UserClient = abeille::rpc::Client<ConnReq, ConnResp, UserService>;
 
 class Client : public UserClient {
  public:
-  Client() = default;
+  explicit Client(std::shared_ptr<Registry> registry) noexcept;
 
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;
@@ -44,6 +46,8 @@ class Client : public UserClient {
 
   uint64_t leader_id_ = 0;
   UserStatus status_ = USER_STATUS_IDLE;
+
+  std::shared_ptr<Registry> registry_;
 };
 
 }  // namespace user

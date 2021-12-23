@@ -5,9 +5,8 @@ message ClientConfig {
 }
 
 message UserConfig {
-  string task_data_dir = 1;
-  string task_results_dir = 2;
-  string shared_lib_filepath = 3;
+  string task_results_dir = 1;
+  string shared_lib_filepath = 2;
 }
 
 message RaftConfig {

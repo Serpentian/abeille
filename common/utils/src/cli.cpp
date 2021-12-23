@@ -3,13 +3,12 @@
 #include <algorithm>
 
 namespace abeille {
-namespace cli {
+namespace common {
 
-CLI::CLI(const handlers_map &handlers, const handlers_helper &helpers) noexcept
-    : handlers_(handlers), helpers_(helpers) {
+void CLI::SetHelpers(handlers_helpers &&helpers) noexcept {
+  helpers_ = helpers;
   helpers_.push_back({HELP_COMMAND, "lists available functions"});
   helpers_.push_back({EXIT_COMMAND, "terminates the programm"});
-
   for (const auto &helper : helpers_) {
     if (helper.command.size() > max_command_size_) {
       max_command_size_ = helper.command.size();
@@ -30,12 +29,7 @@ bool CLI::Process(std::string &line) {
   } else if (command == EXIT_COMMAND) {
     Exit();
   } else {
-    auto it = handlers_.find(command);
-    if (it != handlers_.end()) {
-      std::cout << it->second(args) << std::endl;
-    } else {
-      std::cout << "cli: command not found: " << command << std::endl;
-    }
+    std::cout << CommandHandler(args) << std::endl;
   }
 
   return exit_;
@@ -52,5 +46,5 @@ void CLI::Exit() noexcept {
   exit_ = true;
 }
 
-}  // namespace cli
+}  // namespace common
 }  // namespace abeille

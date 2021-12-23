@@ -13,6 +13,8 @@ using grpc::Status;
 namespace abeille {
 namespace user {
 
+Client::Client(std::shared_ptr<Registry> registry) noexcept : registry_(registry) {}
+
 void Client::CommandHandler(const ConnResp &resp) {
   error err;
   switch (resp.command()) {
@@ -36,7 +38,7 @@ void Client::CommandHandler(const ConnResp &resp) {
 
 error Client::UploadData(const std::string &filename, const Bytes &task_data) {
   status_ = USER_STATUS_UPLOAD_DATA;
-  Registry::Instance().task_descriptions.push({filename, task_data});
+  registry_->task_descriptions.push({filename, task_data});
 
   std::unique_lock<std::mutex> lk(mutex_);
   cv_.wait(lk, [this] { return status_ == USER_STATUS_IDLE; });
@@ -51,8 +53,8 @@ error Client::handleCommandRedirect(const ConnResp &resp) {
 }
 
 error Client::handleCommandAssign(const ConnResp &resp) {
-  Registry::Instance().task_statuses.insert_or_assign(
-      resp.task_state().task_id().filename(), Registry::TaskStatus::PENDING);
+  registry_->task_statuses.insert_or_assign(resp.task_state().task_id().filename(),
+                                            Registry::TaskStatus::PENDING);
   return error();
 }
 
@@ -64,14 +66,13 @@ error Client::handleCommandResult(const ConnResp &resp) {
   std::string filename = resp.task_state().task_id().filename();
   LOG_INFO("recieved result for [%s]", filename.c_str());
 
-  error err = Registry::Instance().SaveTaskResult(
-      filename, resp.task_state().task_result());
+  error err = registry_->SaveTaskResult(filename, resp.task_state().task_result());
   if (!err.ok()) {
     return err;
   }
 
-  Registry::Instance().task_statuses.insert_or_assign(
-      resp.task_state().task_id().filename(), Registry::TaskStatus::COMPLETED);
+  registry_->task_statuses.insert_or_assign(resp.task_state().task_id().filename(),
+                                            Registry::TaskStatus::COMPLETED);
 
   return error();
 }
@@ -102,15 +103,15 @@ void Client::StatusHandler(ConnReq &req) {
 }
 
 error Client::handleStatusUploadData(ConnReq &req) {
-  if (Registry::Instance().task_descriptions.empty()) {
+  if (registry_->task_descriptions.empty()) {
     return error("empty task descriptions queue");
   }
 
-  auto &task_description = Registry::Instance().task_descriptions.front();
-  req.set_lib(Registry::Instance().shared_task_library);
+  auto &task_description = registry_->task_descriptions.front();
+  req.set_lib(registry_->shared_task_library);
   req.set_filename(task_description.filename);
   req.set_task_data(task_description.task_data);
-  Registry::Instance().task_descriptions.pop();
+  registry_->task_descriptions.pop();
 
   return error();
 }

@@ -2,32 +2,34 @@
 #define ABEILLE_USER_COMMANDS_HPP_
 
 #include "common/utils/include/cli.hpp"
+#include "user/include/api.hpp"
 #include "user/include/user_client.hpp"
 
-using abeille::cli::CLI;
+using abeille::common::CLI;
 using abeille::user::Client;
+
+#include <memory>
 
 namespace abeille {
 namespace user {
-namespace commands {
 
-std::string UploadData(CLI::args_type args);
-std::string UploadDataDirectory(CLI::args_type args);
-std::string Status(CLI::args_type args);
-std::string SaveResults(CLI::args_type args);
+class CLIImpl : public CLI {
+ public:
+  explicit CLIImpl(std::shared_ptr<APIImpl> api_) noexcept;
 
-error uploadData(const std::string &filepath) noexcept;
+  std::string CommandHandler(args_type args) noexcept override;
 
-static const CLI::handlers_map handlers({{"ud", UploadData},
-                                         {"udd", UploadDataDirectory},
-                                         {"status", Status}});
+  std::string UploadTaskData(CLI::args_type args) noexcept;
+  std::string UploadTaskDataDir(CLI::args_type args) noexcept;
+  // std::string Status(CLI::args_type args) noexcept;
 
-static const CLI::handlers_helper helpers(
-    {{"ud <filename>", "uploads data from <filename> to the raft cluster"},
-     {"udd <dirpath>", "uploads data from <dirpath> to the raft cluster"},
-     {"status", "prints current status of all tasks"}});
+ private:
+  error uploadTaskData(const std::string &filepath) noexcept;
 
-}  // namespace commands
+ private:
+  std::shared_ptr<APIImpl> api_;
+};
+
 }  // namespace user
 }  // namespace abeille
 

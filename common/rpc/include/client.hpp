@@ -55,8 +55,7 @@ class Client {
     return error();
   }
 
-  error SetClusterAddresses(
-      const std::vector<std::string> &cluster_addresses) noexcept {
+  error SetClusterAddresses(const std::vector<std::string> &cluster_addresses) noexcept {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
@@ -78,6 +77,9 @@ class Client {
     if (!shutdown_) {
       LOG_INFO("shutting down...");
       shutdown_ = true;
+      if (connect_stream_) {
+        connect_stream_->WritesDone();
+      }
       if (connect_thread_.joinable()) {
         connect_thread_.join();
       }
@@ -88,7 +90,6 @@ class Client {
   void reconnect(const std::string &address) {
     LOG_INFO("reconnecting to [%s]", address.c_str());
     address_ = address;
-    connect_stream_->WritesDone();
   }
 
   void connect() {
@@ -115,8 +116,7 @@ class Client {
   }
 
   bool handshake() {
-    auto channel =
-        grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
+    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
     svc_stub_ = Svc::NewStub(channel);
 
     ctx_ = std::make_unique<ClientContext>();
