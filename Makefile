@@ -55,3 +55,15 @@ common-rpc-proto:
 common-config-proto:
 	protoc -I ${COMMON_CONFIG_PROTO_SRC_DIR} --cpp_out=${COMMON_CONFIG_PROTO_SRC_DIR}  ${COMMON_CONFIG_PROTO_SRC_DIR}/*.proto
 
+# ---------------------------------- RUNNERS ---------------------------------- #
+
+run-raft-node:
+	./build/bin/abeille-raft examples/raft_config/raft_config_${n}.json
+
+run-user-client:
+	./build/bin/user_client examples/user_config/config.json examples/client_config/client_config.json
+
+run-worker-client:
+	./build/bin/worker_client examples/client_config/client_config.json
+
+

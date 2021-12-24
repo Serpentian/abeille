@@ -19,9 +19,8 @@ class CLIImpl : public CLI {
 
   std::string CommandHandler(args_type args) noexcept override;
 
-  std::string UploadTaskData(CLI::args_type args) noexcept;
-  std::string UploadTaskDataDir(CLI::args_type args) noexcept;
-  // std::string Status(CLI::args_type args) noexcept;
+  std::string UploadTaskData(args_type args) noexcept;
+  std::string UploadTaskDataDir(args_type args) noexcept;
 
  private:
   error uploadTaskData(const std::string &filepath) noexcept;

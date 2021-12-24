@@ -30,7 +30,7 @@ std::vector<int> primeFactors(int n) {
 
 error ProcessTaskData(const Task::Data &task_data, Task::Result &task_result) {
   for (int elem : task_data.data()) {
-    auto result = primeFactors(elem);
+    auto result = std::move(primeFactors(elem));
 
     Task::PrimeFactors prime_factors;
     prime_factors.set_number(elem);

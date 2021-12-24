@@ -26,21 +26,6 @@ void onShutdown() {
   client->Shutdown();
 }
 
-void RunCLI() {
-  std::string line;
-  while (!shutdown && !linenoise::Readline("abeille> ", line)) {
-    bool exit = cli->Process(line);
-    if (exit) {
-      break;
-    }
-    linenoise::AddHistory(line.c_str());
-  }
-
-  if (!shutdown) {
-    shutdown = true;
-  }
-}
-
 void signalHandler(int signal) {
   shutdown = true;
 }
@@ -52,37 +37,61 @@ void listenShutdown() {
   onShutdown();
 }
 
-int main(int argc, char *argv[]) {
-  if (argc != 3) {
-    std::cout << "usage: [user config path], [client config path]" << std::endl;
-    return -1;
+void runCLI() {
+  std::string line;
+  while (!shutdown && !linenoise::Readline("abeille> ", line)) {
+    bool exit = cli->Process(line);
+    if (exit) {
+      break;
+    }
+    linenoise::AddHistory(line.c_str());
   }
+  shutdown = true;
+}
 
+error setup(char *argv[]) noexcept {
   std::string user_config_path = argv[1];
   registry = std::make_shared<Registry>();
   error err = registry->Init(user_config_path);
   if (!err.ok()) {
-    std::cout << err.what() << std::endl;
-    return -1;
+    return err;
   }
 
   std::string client_config_path = argv[2];
   client = std::make_shared<Client>(registry);
   err = client->Init(client_config_path);
   if (!err.ok()) {
-    std::cout << err.what() << std::endl;
-    return -1;
+    return err;
   }
 
   api = std::make_shared<APIImpl>(client);
   cli = std::make_shared<CLIImpl>(api);
 
+  return error();
+}
+
+void run() noexcept {
   std::thread([&] {
     client->Run();
     if (!shutdown) {
-      RunCLI();
+      runCLI();
     }
   }).detach();
+}
+
+int main(int argc, char *argv[]) {
+  if (argc != 3) {
+    std::cout << "usage: [user config path], [client config path]" << std::endl;
+    return -1;
+  }
+
+  error err = setup(argv);
+  if (!err.ok()) {
+    std::cout << err.what() << std::endl;
+    return -1;
+  }
+
+  run();
 
   std::signal(SIGINT, signalHandler);
   std::thread(listenShutdown).join();

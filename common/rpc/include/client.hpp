@@ -90,6 +90,7 @@ class Client {
   void reconnect(const std::string &address) {
     LOG_INFO("reconnecting to [%s]", address.c_str());
     address_ = address;
+    connect_stream_->WritesDone();
   }
 
   void connect() {

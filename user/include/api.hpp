@@ -11,16 +11,14 @@ namespace user {
 
 class API {
  public:
-  // virtual error GetStatus() const noexcept = 0;
-  virtual error UploadTaskData(const std::string filename, const std::string &json) noexcept = 0;
-  // virtual error GetTaskResult(Bytes &task_result) noexcept = 0;
+  virtual error UploadTaskData(const std::string &filename, const std::string &json) noexcept = 0;
 };
 
 class APIImpl : public API {
  public:
   explicit APIImpl(std::shared_ptr<Client> client) noexcept;
 
-  error UploadTaskData(const std::string filename, const std::string &task_data) noexcept override;
+  error UploadTaskData(const std::string &filename, const std::string &json) noexcept override;
 
  private:
   std::shared_ptr<Client> client_;

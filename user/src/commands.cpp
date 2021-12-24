@@ -47,7 +47,7 @@ std::string CLIImpl::UploadTaskData(args_type args) noexcept {
   return "successfully uploaded task data";
 }
 
-std::string CLIImpl::UploadTaskDataDir(CLI::args_type args) noexcept {
+std::string CLIImpl::UploadTaskDataDir(args_type args) noexcept {
   if (args.size() != 2) {
     return "invalid usage";
   }
@@ -87,24 +87,6 @@ error CLIImpl::uploadTaskData(const std::string &filepath) noexcept {
 
   return error();
 }
-
-// std::string Status(CLI::args_type args) {
-//   if (Registry::Instance().task_statuses.empty()) {
-//     return "no tasks were uploaded yet";
-//   }
-
-//   auto it = Registry::Instance().task_statuses.begin();
-//   auto end = Registry::Instance().task_statuses.end();
-
-//   std::stringstream sstream;
-//   while (it != end) {
-//     sstream << it->first << ": " << Registry::TaskStatusName[it->second];
-//     sstream << std::endl;
-//     ++it;
-//   }
-
-//   return sstream.str();
-// }
 
 }  // namespace user
 }  // namespace abeille

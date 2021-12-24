@@ -11,7 +11,7 @@ namespace user {
 
 APIImpl::APIImpl(std::shared_ptr<Client> client) noexcept : client_(client) {}
 
-error APIImpl::UploadTaskData(const std::string filename, const std::string &json) noexcept {
+error APIImpl::UploadTaskData(const std::string &filename, const std::string &json) noexcept {
   Task::Data task_data;
   auto status = JsonStringToMessage(json, &task_data);
   if (!status.ok()) {
