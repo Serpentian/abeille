@@ -47,8 +47,8 @@ class Client : public WorkerClient {
   std::queue<TaskState> task_states_;
   WorkerStatus status_ = WORKER_STATUS_IDLE;
 
-  std::shared_ptr<Registry> registry_;
-  std::shared_ptr<IPC> ipc_;
+  std::shared_ptr<Registry> registry_ = nullptr;
+  std::shared_ptr<IPC> ipc_ = nullptr;
 };
 
 }  // namespace worker

@@ -47,7 +47,7 @@ class Client : public UserClient {
   uint64_t leader_id_ = 0;
   UserStatus status_ = USER_STATUS_IDLE;
 
-  std::shared_ptr<Registry> registry_;
+  std::shared_ptr<Registry> registry_ = nullptr;
 };
 
 }  // namespace user

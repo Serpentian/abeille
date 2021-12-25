@@ -11,12 +11,10 @@
 
 using namespace abeille::worker::fd;
 
-enum class IPCCommand { GetExecutorsPipe };
-
 namespace abeille {
 namespace worker {
 
-enum class IPCCommand { GetExecutorsPipe };
+enum class IPCCommand { CreateMayfly };
 
 class IPC {
  public:

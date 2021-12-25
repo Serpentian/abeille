@@ -71,8 +71,8 @@ void IPC::Shutdown() noexcept {
 
 error IPC::ProcessTask(const IPCRequest &request, Bytes &response) {
   // send command to spawn a mayfly
-  error err = WritePODToChannel(GetWriteChannel(stream_.req),
-                                IPCCommand::GetExecutorsPipe);
+  error err =
+      WritePODToChannel(GetWriteChannel(stream_.req), IPCCommand::CreateMayfly);
   if (!err.ok()) {
     return err;
   }
@@ -97,7 +97,7 @@ error IPC::runManagerJob() {
   IPCCommand command;
   int read_channel = GetReadChannel(stream_.req);
   while (!shutdown_ && ReadPODFromChannel(read_channel, command).ok()) {
-    if (command == IPCCommand::GetExecutorsPipe) {
+    if (command == IPCCommand::CreateMayfly) {
       error err = createMayfly();
       if (!err.ok()) {
         return err;
