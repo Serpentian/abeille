@@ -12,6 +12,7 @@ COMMON_RPC_PROTO_SRC_DIR:=common/rpc/proto
 COMMON_CONFIG_PROTO_SRC_DIR:=common/config/proto
 
 EXAMPLES_DIR:=examples
+CONFIG_DIR:=examples/config
 SNAPSHOTS_DIR:=${BUILD_DIR}/snapshots
 
 debug:
@@ -57,13 +58,12 @@ common-config-proto:
 
 # ---------------------------------- RUNNERS ---------------------------------- #
 
-run-raft-node:
-	./build/bin/abeille-raft examples/raft_config/raft_config_${n}.json
+run-raft-node%:
+	./build/bin/abeille-raft ${CONFIG_DIR}/raft_config_$*.json
 
 run-user-client:
-	./build/bin/user_client examples/user_config/config.json examples/client_config/client_config.json
+	./build/bin/user_client ${CONFIG_DIR}/user_config.json ${CONFIG_DIR}/client_config.json
 
 run-worker-client:
-	./build/bin/worker_client examples/client_config/client_config.json
-
+	./build/bin/worker_client ${CONFIG_DIR}/worker_config.json ${CONFIG_DIR}/client_config.json
 

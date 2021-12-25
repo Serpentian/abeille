@@ -53,36 +53,33 @@ struct TableStruct_ipc_2eproto {
   static const ::PROTOBUF_NAMESPACE_ID::uint32 offsets[];
 };
 extern const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_ipc_2eproto;
-namespace IPC {
-class Request;
-struct RequestDefaultTypeInternal;
-extern RequestDefaultTypeInternal _Request_default_instance_;
-}  // namespace IPC
+class IPCRequest;
+struct IPCRequestDefaultTypeInternal;
+extern IPCRequestDefaultTypeInternal _IPCRequest_default_instance_;
 PROTOBUF_NAMESPACE_OPEN
-template<> ::IPC::Request* Arena::CreateMaybeMessage<::IPC::Request>(Arena*);
+template<> ::IPCRequest* Arena::CreateMaybeMessage<::IPCRequest>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
-namespace IPC {
 
 // ===================================================================
 
-class Request final :
-    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:IPC.Request) */ {
+class IPCRequest final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:IPCRequest) */ {
  public:
-  inline Request() : Request(nullptr) {}
-  ~Request() override;
-  explicit constexpr Request(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+  inline IPCRequest() : IPCRequest(nullptr) {}
+  ~IPCRequest() override;
+  explicit constexpr IPCRequest(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
 
-  Request(const Request& from);
-  Request(Request&& from) noexcept
-    : Request() {
+  IPCRequest(const IPCRequest& from);
+  IPCRequest(IPCRequest&& from) noexcept
+    : IPCRequest() {
     *this = ::std::move(from);
   }
 
-  inline Request& operator=(const Request& from) {
+  inline IPCRequest& operator=(const IPCRequest& from) {
     CopyFrom(from);
     return *this;
   }
-  inline Request& operator=(Request&& from) noexcept {
+  inline IPCRequest& operator=(IPCRequest&& from) noexcept {
     if (this == &from) return *this;
     if (GetOwningArena() == from.GetOwningArena()) {
       InternalSwap(&from);
@@ -101,20 +98,20 @@ class Request final :
   static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
     return default_instance().GetMetadata().reflection;
   }
-  static const Request& default_instance() {
+  static const IPCRequest& default_instance() {
     return *internal_default_instance();
   }
-  static inline const Request* internal_default_instance() {
-    return reinterpret_cast<const Request*>(
-               &_Request_default_instance_);
+  static inline const IPCRequest* internal_default_instance() {
+    return reinterpret_cast<const IPCRequest*>(
+               &_IPCRequest_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
     0;
 
-  friend void swap(Request& a, Request& b) {
+  friend void swap(IPCRequest& a, IPCRequest& b) {
     a.Swap(&b);
   }
-  inline void Swap(Request* other) {
+  inline void Swap(IPCRequest* other) {
     if (other == this) return;
     if (GetOwningArena() == other->GetOwningArena()) {
       InternalSwap(other);
@@ -122,7 +119,7 @@ class Request final :
       ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
     }
   }
-  void UnsafeArenaSwap(Request* other) {
+  void UnsafeArenaSwap(IPCRequest* other) {
     if (other == this) return;
     GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
     InternalSwap(other);
@@ -130,17 +127,17 @@ class Request final :
 
   // implements Message ----------------------------------------------
 
-  inline Request* New() const final {
-    return new Request();
+  inline IPCRequest* New() const final {
+    return new IPCRequest();
   }
 
-  Request* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
-    return CreateMaybeMessage<Request>(arena);
+  IPCRequest* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<IPCRequest>(arena);
   }
   using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
-  void CopyFrom(const Request& from);
+  void CopyFrom(const IPCRequest& from);
   using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
-  void MergeFrom(const Request& from);
+  void MergeFrom(const IPCRequest& from);
   private:
   static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to, const ::PROTOBUF_NAMESPACE_ID::Message&from);
   public:
@@ -157,13 +154,13 @@ class Request final :
   void SharedCtor();
   void SharedDtor();
   void SetCachedSize(int size) const final;
-  void InternalSwap(Request* other);
+  void InternalSwap(IPCRequest* other);
   friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
   static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
-    return "IPC.Request";
+    return "IPCRequest";
   }
   protected:
-  explicit Request(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+  explicit IPCRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
                        bool is_message_owned = false);
   private:
   static void ArenaDtor(void* object);
@@ -206,7 +203,7 @@ class Request final :
   void _internal_set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value);
   public:
 
-  // @@protoc_insertion_point(class_scope:IPC.Request)
+  // @@protoc_insertion_point(class_scope:IPCRequest)
  private:
   class _Internal;
 
@@ -227,44 +224,44 @@ class Request final :
   #pragma GCC diagnostic push
   #pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif  // __GNUC__
-// Request
+// IPCRequest
 
 // bytes data = 1;
-inline void Request::clear_data() {
+inline void IPCRequest::clear_data() {
   data_.ClearToEmpty();
 }
-inline const std::string& Request::data() const {
-  // @@protoc_insertion_point(field_get:IPC.Request.data)
+inline const std::string& IPCRequest::data() const {
+  // @@protoc_insertion_point(field_get:IPCRequest.data)
   return _internal_data();
 }
 template <typename ArgT0, typename... ArgT>
 inline PROTOBUF_ALWAYS_INLINE
-void Request::set_data(ArgT0&& arg0, ArgT... args) {
+void IPCRequest::set_data(ArgT0&& arg0, ArgT... args) {
  
  data_.SetBytes(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
-  // @@protoc_insertion_point(field_set:IPC.Request.data)
+  // @@protoc_insertion_point(field_set:IPCRequest.data)
 }
-inline std::string* Request::mutable_data() {
+inline std::string* IPCRequest::mutable_data() {
   std::string* _s = _internal_mutable_data();
-  // @@protoc_insertion_point(field_mutable:IPC.Request.data)
+  // @@protoc_insertion_point(field_mutable:IPCRequest.data)
   return _s;
 }
-inline const std::string& Request::_internal_data() const {
+inline const std::string& IPCRequest::_internal_data() const {
   return data_.Get();
 }
-inline void Request::_internal_set_data(const std::string& value) {
+inline void IPCRequest::_internal_set_data(const std::string& value) {
   
   data_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
 }
-inline std::string* Request::_internal_mutable_data() {
+inline std::string* IPCRequest::_internal_mutable_data() {
   
   return data_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
 }
-inline std::string* Request::release_data() {
-  // @@protoc_insertion_point(field_release:IPC.Request.data)
+inline std::string* IPCRequest::release_data() {
+  // @@protoc_insertion_point(field_release:IPCRequest.data)
   return data_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
 }
-inline void Request::set_allocated_data(std::string* data) {
+inline void IPCRequest::set_allocated_data(std::string* data) {
   if (data != nullptr) {
     
   } else {
@@ -272,27 +269,27 @@ inline void Request::set_allocated_data(std::string* data) {
   }
   data_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), data,
       GetArenaForAllocation());
-  // @@protoc_insertion_point(field_set_allocated:IPC.Request.data)
+  // @@protoc_insertion_point(field_set_allocated:IPCRequest.data)
 }
 
 // uint64 user_id = 2;
-inline void Request::clear_user_id() {
+inline void IPCRequest::clear_user_id() {
   user_id_ = uint64_t{0u};
 }
-inline ::PROTOBUF_NAMESPACE_ID::uint64 Request::_internal_user_id() const {
+inline ::PROTOBUF_NAMESPACE_ID::uint64 IPCRequest::_internal_user_id() const {
   return user_id_;
 }
-inline ::PROTOBUF_NAMESPACE_ID::uint64 Request::user_id() const {
-  // @@protoc_insertion_point(field_get:IPC.Request.user_id)
+inline ::PROTOBUF_NAMESPACE_ID::uint64 IPCRequest::user_id() const {
+  // @@protoc_insertion_point(field_get:IPCRequest.user_id)
   return _internal_user_id();
 }
-inline void Request::_internal_set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+inline void IPCRequest::_internal_set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
   
   user_id_ = value;
 }
-inline void Request::set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
+inline void IPCRequest::set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
   _internal_set_user_id(value);
-  // @@protoc_insertion_point(field_set:IPC.Request.user_id)
+  // @@protoc_insertion_point(field_set:IPCRequest.user_id)
 }
 
 #ifdef __GNUC__
@@ -301,7 +298,6 @@ inline void Request::set_user_id(::PROTOBUF_NAMESPACE_ID::uint64 value) {
 
 // @@protoc_insertion_point(namespace_scope)
 
-}  // namespace IPC
 
 // @@protoc_insertion_point(global_scope)
 

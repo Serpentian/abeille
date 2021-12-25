@@ -7,10 +7,11 @@
 #include "common/utils/include/logger.hpp"
 #include "worker/include/abstract_task.hpp"
 #include "worker/include/dlfcn_wrapper.hpp"
-#include "worker/include/libs_registry.hpp"
 
 namespace abeille {
 namespace worker {
+
+IPC::IPC(std::shared_ptr<Registry> registry) noexcept : registry_(registry) {}
 
 IPC::~IPC() noexcept {
   if (!shutdown_) {
@@ -68,7 +69,7 @@ void IPC::Shutdown() noexcept {
   mayfly_stream_.ClosePipes();
 }
 
-error IPC::ProcessTask(const Request &request, Bytes &response) {
+error IPC::ProcessTask(const IPCRequest &request, Bytes &response) {
   // send command to spawn a mayfly
   error err = WritePODToChannel(GetWriteChannel(stream_.req),
                                 IPCCommand::GetExecutorsPipe);
@@ -127,7 +128,7 @@ error IPC::runMayflyJob() {
     return err;
   }
 
-  Request req;
+  IPCRequest req;
   req.ParseFromString(message);
 
   Bytes task_result;
@@ -146,7 +147,7 @@ error IPC::runMayflyJob() {
 
 error IPC::processTaskData(uint64_t user_id, const Bytes &task_data,
                            Bytes &task_result) const {
-  std::string filepath = LibsRegistry::Instance().GetFilepath(user_id);
+  std::string filepath = registry_->GetFilepath(user_id);
 
   DLFCNWrapper dw(filepath, RTLD_LAZY);
   if (!dw.ok()) {

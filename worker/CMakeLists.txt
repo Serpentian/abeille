@@ -5,7 +5,7 @@ add_executable(worker_client
   cmd/main.cpp
   src/dlfcn_wrapper.cpp
   src/worker_client.cpp
-  src/libs_registry.cpp
+  src/registry.cpp
   src/fd.cpp
   src/ipc.cpp
   proto/ipc.pb.cc

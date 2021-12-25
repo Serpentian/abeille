@@ -3,6 +3,7 @@
 
 #include <grpcpp/grpcpp.h>
 
+#include <memory>
 #include <queue>
 #include <thread>
 
@@ -12,6 +13,7 @@
 #include "common/utils/include/logger.hpp"
 #include "common/utils/include/types.hpp"
 #include "worker/include/ipc.hpp"
+#include "worker/include/registry.hpp"
 
 using grpc::Channel;
 using grpc::ClientContext;
@@ -26,6 +28,8 @@ using WorkerClient = abeille::rpc::Client<ConnReq, ConnResp, WorkerService>;
 
 class Client : public WorkerClient {
  public:
+  Client(std::shared_ptr<Registry> registry, std::shared_ptr<IPC> ipc) noexcept;
+
   void CommandHandler(const ConnResp &resp) override;
   void StatusHandler(ConnReq &req) override;
 
@@ -42,6 +46,9 @@ class Client : public WorkerClient {
   uint64_t leader_id_ = 0;
   std::queue<TaskState> task_states_;
   WorkerStatus status_ = WORKER_STATUS_IDLE;
+
+  std::shared_ptr<Registry> registry_;
+  std::shared_ptr<IPC> ipc_;
 };
 
 }  // namespace worker

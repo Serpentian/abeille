@@ -10,14 +10,11 @@
 namespace abeille {
 namespace worker {
 
-class LibsRegistry {
+class Registry {
  public:
-  static LibsRegistry &Instance() {
-    static LibsRegistry instance;
-    return instance;
-  }
+  error Init(const std::string &filepath) noexcept;
 
-  void SetLibsDirPath(const std::string &libs_dir_path) noexcept;
+  void SetLibsDirectory(const std::string &dirpath) noexcept;
 
   error SaveLibrary(uint64_t user_id, const Bytes &lib);
 

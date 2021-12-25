@@ -46,7 +46,7 @@ struct TableStruct_config_2eproto {
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::AuxiliaryParseTableField aux[]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
-  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[3]
+  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[4]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::FieldMetadata field_metadata[];
   static const ::PROTOBUF_NAMESPACE_ID::internal::SerializationTable serialization_table[];
@@ -62,10 +62,14 @@ extern RaftConfigDefaultTypeInternal _RaftConfig_default_instance_;
 class UserConfig;
 struct UserConfigDefaultTypeInternal;
 extern UserConfigDefaultTypeInternal _UserConfig_default_instance_;
+class WorkerConfig;
+struct WorkerConfigDefaultTypeInternal;
+extern WorkerConfigDefaultTypeInternal _WorkerConfig_default_instance_;
 PROTOBUF_NAMESPACE_OPEN
 template<> ::ClientConfig* Arena::CreateMaybeMessage<::ClientConfig>(Arena*);
 template<> ::RaftConfig* Arena::CreateMaybeMessage<::RaftConfig>(Arena*);
 template<> ::UserConfig* Arena::CreateMaybeMessage<::UserConfig>(Arena*);
+template<> ::WorkerConfig* Arena::CreateMaybeMessage<::WorkerConfig>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
 
 // ===================================================================
@@ -339,25 +343,10 @@ class UserConfig final :
   // accessors -------------------------------------------------------
 
   enum : int {
-    kTaskDataDirFieldNumber = 1,
-    kTaskResultsDirFieldNumber = 2,
-    kSharedLibFilepathFieldNumber = 3,
+    kTaskResultsDirFieldNumber = 1,
+    kSharedLibFilepathFieldNumber = 2,
   };
-  // string task_data_dir = 1;
-  void clear_task_data_dir();
-  const std::string& task_data_dir() const;
-  template <typename ArgT0 = const std::string&, typename... ArgT>
-  void set_task_data_dir(ArgT0&& arg0, ArgT... args);
-  std::string* mutable_task_data_dir();
-  PROTOBUF_MUST_USE_RESULT std::string* release_task_data_dir();
-  void set_allocated_task_data_dir(std::string* task_data_dir);
-  private:
-  const std::string& _internal_task_data_dir() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_task_data_dir(const std::string& value);
-  std::string* _internal_mutable_task_data_dir();
-  public:
-
-  // string task_results_dir = 2;
+  // string task_results_dir = 1;
   void clear_task_results_dir();
   const std::string& task_results_dir() const;
   template <typename ArgT0 = const std::string&, typename... ArgT>
@@ -371,7 +360,7 @@ class UserConfig final :
   std::string* _internal_mutable_task_results_dir();
   public:
 
-  // string shared_lib_filepath = 3;
+  // string shared_lib_filepath = 2;
   void clear_shared_lib_filepath();
   const std::string& shared_lib_filepath() const;
   template <typename ArgT0 = const std::string&, typename... ArgT>
@@ -392,9 +381,152 @@ class UserConfig final :
   template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
   typedef void InternalArenaConstructable_;
   typedef void DestructorSkippable_;
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_data_dir_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr task_results_dir_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr shared_lib_filepath_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_config_2eproto;
+};
+// -------------------------------------------------------------------
+
+class WorkerConfig final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:WorkerConfig) */ {
+ public:
+  inline WorkerConfig() : WorkerConfig(nullptr) {}
+  ~WorkerConfig() override;
+  explicit constexpr WorkerConfig(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  WorkerConfig(const WorkerConfig& from);
+  WorkerConfig(WorkerConfig&& from) noexcept
+    : WorkerConfig() {
+    *this = ::std::move(from);
+  }
+
+  inline WorkerConfig& operator=(const WorkerConfig& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline WorkerConfig& operator=(WorkerConfig&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const WorkerConfig& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const WorkerConfig* internal_default_instance() {
+    return reinterpret_cast<const WorkerConfig*>(
+               &_WorkerConfig_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    2;
+
+  friend void swap(WorkerConfig& a, WorkerConfig& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(WorkerConfig* other) {
+    if (other == this) return;
+    if (GetOwningArena() == other->GetOwningArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(WorkerConfig* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline WorkerConfig* New() const final {
+    return new WorkerConfig();
+  }
+
+  WorkerConfig* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<WorkerConfig>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const WorkerConfig& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom(const WorkerConfig& from);
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to, const ::PROTOBUF_NAMESPACE_ID::Message&from);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  void SharedCtor();
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(WorkerConfig* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "WorkerConfig";
+  }
+  protected:
+  explicit WorkerConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kLibsDirFieldNumber = 1,
+  };
+  // string libs_dir = 1;
+  void clear_libs_dir();
+  const std::string& libs_dir() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_libs_dir(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_libs_dir();
+  PROTOBUF_MUST_USE_RESULT std::string* release_libs_dir();
+  void set_allocated_libs_dir(std::string* libs_dir);
+  private:
+  const std::string& _internal_libs_dir() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_libs_dir(const std::string& value);
+  std::string* _internal_mutable_libs_dir();
+  public:
+
+  // @@protoc_insertion_point(class_scope:WorkerConfig)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr libs_dir_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_config_2eproto;
 };
@@ -444,7 +576,7 @@ class RaftConfig final :
                &_RaftConfig_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    2;
+    3;
 
   friend void swap(RaftConfig& a, RaftConfig& b) {
     a.Swap(&b);
@@ -717,53 +849,7 @@ ClientConfig::mutable_cluster_addresses() {
 
 // UserConfig
 
-// string task_data_dir = 1;
-inline void UserConfig::clear_task_data_dir() {
-  task_data_dir_.ClearToEmpty();
-}
-inline const std::string& UserConfig::task_data_dir() const {
-  // @@protoc_insertion_point(field_get:UserConfig.task_data_dir)
-  return _internal_task_data_dir();
-}
-template <typename ArgT0, typename... ArgT>
-inline PROTOBUF_ALWAYS_INLINE
-void UserConfig::set_task_data_dir(ArgT0&& arg0, ArgT... args) {
- 
- task_data_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
-  // @@protoc_insertion_point(field_set:UserConfig.task_data_dir)
-}
-inline std::string* UserConfig::mutable_task_data_dir() {
-  std::string* _s = _internal_mutable_task_data_dir();
-  // @@protoc_insertion_point(field_mutable:UserConfig.task_data_dir)
-  return _s;
-}
-inline const std::string& UserConfig::_internal_task_data_dir() const {
-  return task_data_dir_.Get();
-}
-inline void UserConfig::_internal_set_task_data_dir(const std::string& value) {
-  
-  task_data_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
-}
-inline std::string* UserConfig::_internal_mutable_task_data_dir() {
-  
-  return task_data_dir_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
-}
-inline std::string* UserConfig::release_task_data_dir() {
-  // @@protoc_insertion_point(field_release:UserConfig.task_data_dir)
-  return task_data_dir_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
-}
-inline void UserConfig::set_allocated_task_data_dir(std::string* task_data_dir) {
-  if (task_data_dir != nullptr) {
-    
-  } else {
-    
-  }
-  task_data_dir_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), task_data_dir,
-      GetArenaForAllocation());
-  // @@protoc_insertion_point(field_set_allocated:UserConfig.task_data_dir)
-}
-
-// string task_results_dir = 2;
+// string task_results_dir = 1;
 inline void UserConfig::clear_task_results_dir() {
   task_results_dir_.ClearToEmpty();
 }
@@ -809,7 +895,7 @@ inline void UserConfig::set_allocated_task_results_dir(std::string* task_results
   // @@protoc_insertion_point(field_set_allocated:UserConfig.task_results_dir)
 }
 
-// string shared_lib_filepath = 3;
+// string shared_lib_filepath = 2;
 inline void UserConfig::clear_shared_lib_filepath() {
   shared_lib_filepath_.ClearToEmpty();
 }
@@ -853,6 +939,56 @@ inline void UserConfig::set_allocated_shared_lib_filepath(std::string* shared_li
   shared_lib_filepath_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), shared_lib_filepath,
       GetArenaForAllocation());
   // @@protoc_insertion_point(field_set_allocated:UserConfig.shared_lib_filepath)
+}
+
+// -------------------------------------------------------------------
+
+// WorkerConfig
+
+// string libs_dir = 1;
+inline void WorkerConfig::clear_libs_dir() {
+  libs_dir_.ClearToEmpty();
+}
+inline const std::string& WorkerConfig::libs_dir() const {
+  // @@protoc_insertion_point(field_get:WorkerConfig.libs_dir)
+  return _internal_libs_dir();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void WorkerConfig::set_libs_dir(ArgT0&& arg0, ArgT... args) {
+ 
+ libs_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:WorkerConfig.libs_dir)
+}
+inline std::string* WorkerConfig::mutable_libs_dir() {
+  std::string* _s = _internal_mutable_libs_dir();
+  // @@protoc_insertion_point(field_mutable:WorkerConfig.libs_dir)
+  return _s;
+}
+inline const std::string& WorkerConfig::_internal_libs_dir() const {
+  return libs_dir_.Get();
+}
+inline void WorkerConfig::_internal_set_libs_dir(const std::string& value) {
+  
+  libs_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, value, GetArenaForAllocation());
+}
+inline std::string* WorkerConfig::_internal_mutable_libs_dir() {
+  
+  return libs_dir_.Mutable(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, GetArenaForAllocation());
+}
+inline std::string* WorkerConfig::release_libs_dir() {
+  // @@protoc_insertion_point(field_release:WorkerConfig.libs_dir)
+  return libs_dir_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArenaForAllocation());
+}
+inline void WorkerConfig::set_allocated_libs_dir(std::string* libs_dir) {
+  if (libs_dir != nullptr) {
+    
+  } else {
+    
+  }
+  libs_dir_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), libs_dir,
+      GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set_allocated:WorkerConfig.libs_dir)
 }
 
 // -------------------------------------------------------------------
@@ -1141,6 +1277,8 @@ inline void RaftConfig::set_allocated_snapshot_to(std::string* snapshot_to) {
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------

@@ -16,49 +16,47 @@
 #include <google/protobuf/port_def.inc>
 
 PROTOBUF_PRAGMA_INIT_SEG
-namespace IPC {
-constexpr Request::Request(
+constexpr IPCRequest::IPCRequest(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : data_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , user_id_(uint64_t{0u}){}
-struct RequestDefaultTypeInternal {
-  constexpr RequestDefaultTypeInternal()
+struct IPCRequestDefaultTypeInternal {
+  constexpr IPCRequestDefaultTypeInternal()
     : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
-  ~RequestDefaultTypeInternal() {}
+  ~IPCRequestDefaultTypeInternal() {}
   union {
-    Request _instance;
+    IPCRequest _instance;
   };
 };
-PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT RequestDefaultTypeInternal _Request_default_instance_;
-}  // namespace IPC
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT IPCRequestDefaultTypeInternal _IPCRequest_default_instance_;
 static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_ipc_2eproto[1];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_ipc_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_ipc_2eproto = nullptr;
 
 const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_ipc_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::IPC::Request, _internal_metadata_),
+  PROTOBUF_FIELD_OFFSET(::IPCRequest, _internal_metadata_),
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::IPC::Request, data_),
-  PROTOBUF_FIELD_OFFSET(::IPC::Request, user_id_),
+  PROTOBUF_FIELD_OFFSET(::IPCRequest, data_),
+  PROTOBUF_FIELD_OFFSET(::IPCRequest, user_id_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
-  { 0, -1, sizeof(::IPC::Request)},
+  { 0, -1, sizeof(::IPCRequest)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::IPC::_Request_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_IPCRequest_default_instance_),
 };
 
 const char descriptor_table_protodef_ipc_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
-  "\n\tipc.proto\022\003IPC\"(\n\007Request\022\014\n\004data\030\001 \001("
-  "\014\022\017\n\007user_id\030\002 \001(\004b\006proto3"
+  "\n\tipc.proto\"+\n\nIPCRequest\022\014\n\004data\030\001 \001(\014\022"
+  "\017\n\007user_id\030\002 \001(\004b\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_ipc_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_ipc_2eproto = {
-  false, false, 66, descriptor_table_protodef_ipc_2eproto, "ipc.proto", 
+  false, false, 64, descriptor_table_protodef_ipc_2eproto, "ipc.proto", 
   &descriptor_table_ipc_2eproto_once, nullptr, 0, 1,
   schemas, file_default_instances, TableStruct_ipc_2eproto::offsets,
   file_level_metadata_ipc_2eproto, file_level_enum_descriptors_ipc_2eproto, file_level_service_descriptors_ipc_2eproto,
@@ -69,24 +67,23 @@ PROTOBUF_ATTRIBUTE_WEAK const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable
 
 // Force running AddDescriptors() at dynamic initialization time.
 PROTOBUF_ATTRIBUTE_INIT_PRIORITY static ::PROTOBUF_NAMESPACE_ID::internal::AddDescriptorsRunner dynamic_init_dummy_ipc_2eproto(&descriptor_table_ipc_2eproto);
-namespace IPC {
 
 // ===================================================================
 
-class Request::_Internal {
+class IPCRequest::_Internal {
  public:
 };
 
-Request::Request(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+IPCRequest::IPCRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena,
                          bool is_message_owned)
   : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
   SharedCtor();
   if (!is_message_owned) {
     RegisterArenaDtor(arena);
   }
-  // @@protoc_insertion_point(arena_constructor:IPC.Request)
+  // @@protoc_insertion_point(arena_constructor:IPCRequest)
 }
-Request::Request(const Request& from)
+IPCRequest::IPCRequest(const IPCRequest& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
   data_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
@@ -95,38 +92,38 @@ Request::Request(const Request& from)
       GetArenaForAllocation());
   }
   user_id_ = from.user_id_;
-  // @@protoc_insertion_point(copy_constructor:IPC.Request)
+  // @@protoc_insertion_point(copy_constructor:IPCRequest)
 }
 
-inline void Request::SharedCtor() {
+inline void IPCRequest::SharedCtor() {
 data_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 user_id_ = uint64_t{0u};
 }
 
-Request::~Request() {
-  // @@protoc_insertion_point(destructor:IPC.Request)
+IPCRequest::~IPCRequest() {
+  // @@protoc_insertion_point(destructor:IPCRequest)
   if (GetArenaForAllocation() != nullptr) return;
   SharedDtor();
   _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-inline void Request::SharedDtor() {
+inline void IPCRequest::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
   data_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
 
-void Request::ArenaDtor(void* object) {
-  Request* _this = reinterpret_cast< Request* >(object);
+void IPCRequest::ArenaDtor(void* object) {
+  IPCRequest* _this = reinterpret_cast< IPCRequest* >(object);
   (void)_this;
 }
-void Request::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+void IPCRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
 }
-void Request::SetCachedSize(int size) const {
+void IPCRequest::SetCachedSize(int size) const {
   _cached_size_.Set(size);
 }
 
-void Request::Clear() {
-// @@protoc_insertion_point(message_clear_start:IPC.Request)
+void IPCRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:IPCRequest)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
@@ -136,7 +133,7 @@ void Request::Clear() {
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
-const char* Request::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+const char* IPCRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
 #define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
   while (!ctx->Done(&ptr)) {
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
@@ -180,9 +177,9 @@ failure:
 #undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* Request::_InternalSerialize(
+::PROTOBUF_NAMESPACE_ID::uint8* IPCRequest::_InternalSerialize(
     ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
-  // @@protoc_insertion_point(serialize_to_array_start:IPC.Request)
+  // @@protoc_insertion_point(serialize_to_array_start:IPCRequest)
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
@@ -202,12 +199,12 @@ failure:
     target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
         _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
   }
-  // @@protoc_insertion_point(serialize_to_array_end:IPC.Request)
+  // @@protoc_insertion_point(serialize_to_array_end:IPCRequest)
   return target;
 }
 
-size_t Request::ByteSizeLong() const {
-// @@protoc_insertion_point(message_byte_size_start:IPC.Request)
+size_t IPCRequest::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:IPCRequest)
   size_t total_size = 0;
 
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
@@ -237,21 +234,21 @@ size_t Request::ByteSizeLong() const {
   return total_size;
 }
 
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData Request::_class_data_ = {
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData IPCRequest::_class_data_ = {
     ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSizeCheck,
-    Request::MergeImpl
+    IPCRequest::MergeImpl
 };
-const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*Request::GetClassData() const { return &_class_data_; }
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*IPCRequest::GetClassData() const { return &_class_data_; }
 
-void Request::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
+void IPCRequest::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
                       const ::PROTOBUF_NAMESPACE_ID::Message&from) {
-  static_cast<Request *>(to)->MergeFrom(
-      static_cast<const Request &>(from));
+  static_cast<IPCRequest *>(to)->MergeFrom(
+      static_cast<const IPCRequest &>(from));
 }
 
 
-void Request::MergeFrom(const Request& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:IPC.Request)
+void IPCRequest::MergeFrom(const IPCRequest& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:IPCRequest)
   GOOGLE_DCHECK_NE(&from, this);
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
@@ -265,18 +262,18 @@ void Request::MergeFrom(const Request& from) {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
 }
 
-void Request::CopyFrom(const Request& from) {
-// @@protoc_insertion_point(class_specific_copy_from_start:IPC.Request)
+void IPCRequest::CopyFrom(const IPCRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:IPCRequest)
   if (&from == this) return;
   Clear();
   MergeFrom(from);
 }
 
-bool Request::IsInitialized() const {
+bool IPCRequest::IsInitialized() const {
   return true;
 }
 
-void Request::InternalSwap(Request* other) {
+void IPCRequest::InternalSwap(IPCRequest* other) {
   using std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
@@ -287,17 +284,16 @@ void Request::InternalSwap(Request* other) {
   swap(user_id_, other->user_id_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata Request::GetMetadata() const {
+::PROTOBUF_NAMESPACE_ID::Metadata IPCRequest::GetMetadata() const {
   return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
       &descriptor_table_ipc_2eproto_getter, &descriptor_table_ipc_2eproto_once,
       file_level_metadata_ipc_2eproto[0]);
 }
 
 // @@protoc_insertion_point(namespace_scope)
-}  // namespace IPC
 PROTOBUF_NAMESPACE_OPEN
-template<> PROTOBUF_NOINLINE ::IPC::Request* Arena::CreateMaybeMessage< ::IPC::Request >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::IPC::Request >(arena);
+template<> PROTOBUF_NOINLINE ::IPCRequest* Arena::CreateMaybeMessage< ::IPCRequest >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::IPCRequest >(arena);
 }
 PROTOBUF_NAMESPACE_CLOSE
 

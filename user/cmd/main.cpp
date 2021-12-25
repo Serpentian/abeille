@@ -81,7 +81,7 @@ void run() noexcept {
 
 int main(int argc, char *argv[]) {
   if (argc != 3) {
-    std::cout << "usage: [user config path], [client config path]" << std::endl;
+    std::cout << "usage: [user config] and [client config]" << std::endl;
     return -1;
   }
 

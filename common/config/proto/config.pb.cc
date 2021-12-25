@@ -30,8 +30,7 @@ struct ClientConfigDefaultTypeInternal {
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT ClientConfigDefaultTypeInternal _ClientConfig_default_instance_;
 constexpr UserConfig::UserConfig(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
-  : task_data_dir_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
-  , task_results_dir_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
+  : task_results_dir_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string)
   , shared_lib_filepath_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string){}
 struct UserConfigDefaultTypeInternal {
   constexpr UserConfigDefaultTypeInternal()
@@ -42,6 +41,18 @@ struct UserConfigDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT UserConfigDefaultTypeInternal _UserConfig_default_instance_;
+constexpr WorkerConfig::WorkerConfig(
+  ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
+  : libs_dir_(&::PROTOBUF_NAMESPACE_ID::internal::fixed_address_empty_string){}
+struct WorkerConfigDefaultTypeInternal {
+  constexpr WorkerConfigDefaultTypeInternal()
+    : _instance(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized{}) {}
+  ~WorkerConfigDefaultTypeInternal() {}
+  union {
+    WorkerConfig _instance;
+  };
+};
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT WorkerConfigDefaultTypeInternal _WorkerConfig_default_instance_;
 constexpr RaftConfig::RaftConfig(
   ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized)
   : peers_()
@@ -59,7 +70,7 @@ struct RaftConfigDefaultTypeInternal {
   };
 };
 PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT RaftConfigDefaultTypeInternal _RaftConfig_default_instance_;
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_config_2eproto[3];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_config_2eproto[4];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_config_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_config_2eproto = nullptr;
 
@@ -75,9 +86,14 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_config_2eproto::offsets[] PROT
   ~0u,  // no _extensions_
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::UserConfig, task_data_dir_),
   PROTOBUF_FIELD_OFFSET(::UserConfig, task_results_dir_),
   PROTOBUF_FIELD_OFFSET(::UserConfig, shared_lib_filepath_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::WorkerConfig, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::WorkerConfig, libs_dir_),
   ~0u,  // no _has_bits_
   PROTOBUF_FIELD_OFFSET(::RaftConfig, _internal_metadata_),
   ~0u,  // no _extensions_
@@ -93,29 +109,31 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_config_2eproto::offsets[] PROT
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::ClientConfig)},
   { 6, -1, sizeof(::UserConfig)},
-  { 14, -1, sizeof(::RaftConfig)},
+  { 13, -1, sizeof(::WorkerConfig)},
+  { 19, -1, sizeof(::RaftConfig)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_ClientConfig_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_UserConfig_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_WorkerConfig_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::_RaftConfig_default_instance_),
 };
 
 const char descriptor_table_protodef_config_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
   "\n\014config.proto\")\n\014ClientConfig\022\031\n\021cluste"
-  "r_addresses\030\001 \003(\t\"Z\n\nUserConfig\022\025\n\rtask_"
-  "data_dir\030\001 \001(\t\022\030\n\020task_results_dir\030\002 \001(\t"
-  "\022\033\n\023shared_lib_filepath\030\003 \001(\t\"\214\001\n\nRaftCo"
-  "nfig\022\024\n\014user_address\030\001 \001(\t\022\024\n\014raft_addre"
-  "ss\030\002 \001(\t\022\026\n\016worker_address\030\003 \001(\t\022\r\n\005peer"
-  "s\030\004 \003(\t\022\026\n\016snapshot_after\030\005 \001(\004\022\023\n\013snaps"
-  "hot_to\030\006 \001(\tb\006proto3"
+  "r_addresses\030\001 \003(\t\"C\n\nUserConfig\022\030\n\020task_"
+  "results_dir\030\001 \001(\t\022\033\n\023shared_lib_filepath"
+  "\030\002 \001(\t\" \n\014WorkerConfig\022\020\n\010libs_dir\030\001 \001(\t"
+  "\"\214\001\n\nRaftConfig\022\024\n\014user_address\030\001 \001(\t\022\024\n"
+  "\014raft_address\030\002 \001(\t\022\026\n\016worker_address\030\003 "
+  "\001(\t\022\r\n\005peers\030\004 \003(\t\022\026\n\016snapshot_after\030\005 \001"
+  "(\004\022\023\n\013snapshot_to\030\006 \001(\tb\006proto3"
   ;
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_config_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_config_2eproto = {
-  false, false, 300, descriptor_table_protodef_config_2eproto, "config.proto", 
-  &descriptor_table_config_2eproto_once, nullptr, 0, 3,
+  false, false, 311, descriptor_table_protodef_config_2eproto, "config.proto", 
+  &descriptor_table_config_2eproto_once, nullptr, 0, 4,
   schemas, file_default_instances, TableStruct_config_2eproto::offsets,
   file_level_metadata_config_2eproto, file_level_enum_descriptors_config_2eproto, file_level_service_descriptors_config_2eproto,
 };
@@ -339,11 +357,6 @@ UserConfig::UserConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
 UserConfig::UserConfig(const UserConfig& from)
   : ::PROTOBUF_NAMESPACE_ID::Message() {
   _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  task_data_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_task_data_dir().empty()) {
-    task_data_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_task_data_dir(), 
-      GetArenaForAllocation());
-  }
   task_results_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   if (!from._internal_task_results_dir().empty()) {
     task_results_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_task_results_dir(), 
@@ -358,7 +371,6 @@ UserConfig::UserConfig(const UserConfig& from)
 }
 
 inline void UserConfig::SharedCtor() {
-task_data_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 task_results_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 shared_lib_filepath_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
@@ -372,7 +384,6 @@ UserConfig::~UserConfig() {
 
 inline void UserConfig::SharedDtor() {
   GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
-  task_data_dir_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   task_results_dir_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   shared_lib_filepath_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
 }
@@ -393,7 +404,6 @@ void UserConfig::Clear() {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  task_data_dir_.ClearToEmpty();
   task_results_dir_.ClearToEmpty();
   shared_lib_filepath_.ClearToEmpty();
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
@@ -405,27 +415,18 @@ const char* UserConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID:
     ::PROTOBUF_NAMESPACE_ID::uint32 tag;
     ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
     switch (tag >> 3) {
-      // string task_data_dir = 1;
+      // string task_results_dir = 1;
       case 1:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_task_data_dir();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "UserConfig.task_data_dir"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string task_results_dir = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
           auto str = _internal_mutable_task_results_dir();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "UserConfig.task_results_dir"));
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // string shared_lib_filepath = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
+      // string shared_lib_filepath = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
           auto str = _internal_mutable_shared_lib_filepath();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "UserConfig.shared_lib_filepath"));
@@ -461,34 +462,24 @@ failure:
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  // string task_data_dir = 1;
-  if (!this->_internal_task_data_dir().empty()) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_task_data_dir().data(), static_cast<int>(this->_internal_task_data_dir().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "UserConfig.task_data_dir");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_task_data_dir(), target);
-  }
-
-  // string task_results_dir = 2;
+  // string task_results_dir = 1;
   if (!this->_internal_task_results_dir().empty()) {
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_task_results_dir().data(), static_cast<int>(this->_internal_task_results_dir().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
       "UserConfig.task_results_dir");
     target = stream->WriteStringMaybeAliased(
-        2, this->_internal_task_results_dir(), target);
+        1, this->_internal_task_results_dir(), target);
   }
 
-  // string shared_lib_filepath = 3;
+  // string shared_lib_filepath = 2;
   if (!this->_internal_shared_lib_filepath().empty()) {
     ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
       this->_internal_shared_lib_filepath().data(), static_cast<int>(this->_internal_shared_lib_filepath().length()),
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
       "UserConfig.shared_lib_filepath");
     target = stream->WriteStringMaybeAliased(
-        3, this->_internal_shared_lib_filepath(), target);
+        2, this->_internal_shared_lib_filepath(), target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -507,21 +498,14 @@ size_t UserConfig::ByteSizeLong() const {
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  // string task_data_dir = 1;
-  if (!this->_internal_task_data_dir().empty()) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_task_data_dir());
-  }
-
-  // string task_results_dir = 2;
+  // string task_results_dir = 1;
   if (!this->_internal_task_results_dir().empty()) {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
         this->_internal_task_results_dir());
   }
 
-  // string shared_lib_filepath = 3;
+  // string shared_lib_filepath = 2;
   if (!this->_internal_shared_lib_filepath().empty()) {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
@@ -556,9 +540,6 @@ void UserConfig::MergeFrom(const UserConfig& from) {
   ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (!from._internal_task_data_dir().empty()) {
-    _internal_set_task_data_dir(from._internal_task_data_dir());
-  }
   if (!from._internal_task_results_dir().empty()) {
     _internal_set_task_results_dir(from._internal_task_results_dir());
   }
@@ -584,11 +565,6 @@ void UserConfig::InternalSwap(UserConfig* other) {
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
       &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
-      &task_data_dir_, GetArenaForAllocation(),
-      &other->task_data_dir_, other->GetArenaForAllocation()
-  );
-  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
-      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
       &task_results_dir_, GetArenaForAllocation(),
       &other->task_results_dir_, other->GetArenaForAllocation()
   );
@@ -603,6 +579,206 @@ void UserConfig::InternalSwap(UserConfig* other) {
   return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
       &descriptor_table_config_2eproto_getter, &descriptor_table_config_2eproto_once,
       file_level_metadata_config_2eproto[1]);
+}
+
+// ===================================================================
+
+class WorkerConfig::_Internal {
+ public:
+};
+
+WorkerConfig::WorkerConfig(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                         bool is_message_owned)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena, is_message_owned) {
+  SharedCtor();
+  if (!is_message_owned) {
+    RegisterArenaDtor(arena);
+  }
+  // @@protoc_insertion_point(arena_constructor:WorkerConfig)
+}
+WorkerConfig::WorkerConfig(const WorkerConfig& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  libs_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_libs_dir().empty()) {
+    libs_dir_.Set(::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::EmptyDefault{}, from._internal_libs_dir(), 
+      GetArenaForAllocation());
+  }
+  // @@protoc_insertion_point(copy_constructor:WorkerConfig)
+}
+
+inline void WorkerConfig::SharedCtor() {
+libs_dir_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+WorkerConfig::~WorkerConfig() {
+  // @@protoc_insertion_point(destructor:WorkerConfig)
+  if (GetArenaForAllocation() != nullptr) return;
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+inline void WorkerConfig::SharedDtor() {
+  GOOGLE_DCHECK(GetArenaForAllocation() == nullptr);
+  libs_dir_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void WorkerConfig::ArenaDtor(void* object) {
+  WorkerConfig* _this = reinterpret_cast< WorkerConfig* >(object);
+  (void)_this;
+}
+void WorkerConfig::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void WorkerConfig::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+
+void WorkerConfig::Clear() {
+// @@protoc_insertion_point(message_clear_start:WorkerConfig)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  libs_dir_.ClearToEmpty();
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* WorkerConfig::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    switch (tag >> 3) {
+      // string libs_dir = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_libs_dir();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "WorkerConfig.libs_dir"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag == 0) || ((tag & 7) == 4)) {
+          CHK_(ptr);
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* WorkerConfig::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:WorkerConfig)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string libs_dir = 1;
+  if (!this->_internal_libs_dir().empty()) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_libs_dir().data(), static_cast<int>(this->_internal_libs_dir().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "WorkerConfig.libs_dir");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_libs_dir(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:WorkerConfig)
+  return target;
+}
+
+size_t WorkerConfig::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:WorkerConfig)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string libs_dir = 1;
+  if (!this->_internal_libs_dir().empty()) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_libs_dir());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData WorkerConfig::_class_data_ = {
+    ::PROTOBUF_NAMESPACE_ID::Message::CopyWithSizeCheck,
+    WorkerConfig::MergeImpl
+};
+const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*WorkerConfig::GetClassData() const { return &_class_data_; }
+
+void WorkerConfig::MergeImpl(::PROTOBUF_NAMESPACE_ID::Message*to,
+                      const ::PROTOBUF_NAMESPACE_ID::Message&from) {
+  static_cast<WorkerConfig *>(to)->MergeFrom(
+      static_cast<const WorkerConfig &>(from));
+}
+
+
+void WorkerConfig::MergeFrom(const WorkerConfig& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:WorkerConfig)
+  GOOGLE_DCHECK_NE(&from, this);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (!from._internal_libs_dir().empty()) {
+    _internal_set_libs_dir(from._internal_libs_dir());
+  }
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+}
+
+void WorkerConfig::CopyFrom(const WorkerConfig& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:WorkerConfig)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool WorkerConfig::IsInitialized() const {
+  return true;
+}
+
+void WorkerConfig::InternalSwap(WorkerConfig* other) {
+  using std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr::InternalSwap(
+      &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(),
+      &libs_dir_, GetArenaForAllocation(),
+      &other->libs_dir_, other->GetArenaForAllocation()
+  );
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata WorkerConfig::GetMetadata() const {
+  return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
+      &descriptor_table_config_2eproto_getter, &descriptor_table_config_2eproto_once,
+      file_level_metadata_config_2eproto[2]);
 }
 
 // ===================================================================
@@ -992,7 +1168,7 @@ void RaftConfig::InternalSwap(RaftConfig* other) {
 ::PROTOBUF_NAMESPACE_ID::Metadata RaftConfig::GetMetadata() const {
   return ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(
       &descriptor_table_config_2eproto_getter, &descriptor_table_config_2eproto_once,
-      file_level_metadata_config_2eproto[2]);
+      file_level_metadata_config_2eproto[3]);
 }
 
 // @@protoc_insertion_point(namespace_scope)
@@ -1002,6 +1178,9 @@ template<> PROTOBUF_NOINLINE ::ClientConfig* Arena::CreateMaybeMessage< ::Client
 }
 template<> PROTOBUF_NOINLINE ::UserConfig* Arena::CreateMaybeMessage< ::UserConfig >(Arena* arena) {
   return Arena::CreateMessageInternal< ::UserConfig >(arena);
+}
+template<> PROTOBUF_NOINLINE ::WorkerConfig* Arena::CreateMaybeMessage< ::WorkerConfig >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::WorkerConfig >(arena);
 }
 template<> PROTOBUF_NOINLINE ::RaftConfig* Arena::CreateMaybeMessage< ::RaftConfig >(Arena* arena) {
   return Arena::CreateMessageInternal< ::RaftConfig >(arena);

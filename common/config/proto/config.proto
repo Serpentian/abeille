@@ -9,6 +9,10 @@ message UserConfig {
   string shared_lib_filepath = 2;
 }
 
+message WorkerConfig {
+  string libs_dir = 1;
+}
+
 message RaftConfig {
   string user_address = 1;
   string raft_address = 2;
