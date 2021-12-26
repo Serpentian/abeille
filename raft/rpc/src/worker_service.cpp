@@ -10,7 +10,7 @@ namespace abeille {
 namespace raft {
 
 void WorkerServiceImpl::ConnectHandler(uint64_t client_id) {
-  LOG_INFO("worker connection from [%s]", uint2address(client_id).c_str());
+  // LOG_INFO("worker connection from [%s]", uint2address(client_id).c_str());
   client_ids_.push_back(client_id);
 }
 
@@ -19,8 +19,8 @@ void WorkerServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
 
   // check if we are the leader
   if (!core_.raft_->IsLeader()) {
-    LOG_INFO("redirecting [%s] to the leader...",
-             uint2address(client_id).c_str());
+    // LOG_INFO("redirecting [%s] to the leader...",
+    //        uint2address(client_id).c_str());
     resp.set_command(WORKER_COMMAND_REDIRECT);
     return;
   }

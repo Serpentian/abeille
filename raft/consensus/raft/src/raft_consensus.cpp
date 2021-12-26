@@ -41,9 +41,11 @@ void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
 }
 
 void RaftConsensus::stepDown(uint64_t new_term) {
+  /*
   if (state_ == State::CANDIDATE) {
     LOG_INFO("Stepping down from CANDIDATE to FOLLOWER");
   }
+  */
 
   if (current_term_ < new_term) {
     LOG_INFO("Stepping down to %lu", new_term);
@@ -111,9 +113,9 @@ void RaftConsensus::Shutdown() noexcept {
 }
 
 void RaftConsensus::resetElectionTimer() {
-  // election timeout is 300 - 900 ms
+  // election timeout is 150 - 300 ms
   uint64_t rand_duration =
-      rand() % (2 * ELECTION_TIMEOUT_.count()) + ELECTION_TIMEOUT_.count();
+      rand() % (ELECTION_TIMEOUT_.count()) + ELECTION_TIMEOUT_.count();
   std::chrono::milliseconds duration(rand_duration);
   start_new_election_at_ = Clock::now() + duration;
   raft_state_changed_.notify_all();

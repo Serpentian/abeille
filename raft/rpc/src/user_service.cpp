@@ -20,7 +20,7 @@ namespace abeille {
 namespace raft {
 
 void UserServiceImpl::ConnectHandler(uint64_t client_id) {
-  LOG_INFO("user connection from [%s]", uint2address(client_id).c_str());
+  // LOG_INFO("user connection from [%s]", uint2address(client_id).c_str());
   client_wrappers_[client_id].client_id = client_id;
 }
 
@@ -29,8 +29,8 @@ void UserServiceImpl::CommandHandler(uint64_t client_id, ConnResp &resp) {
 
   // check if we are the leader
   if (!raft_consensus_.IsLeader()) {
-    LOG_INFO("redirecting [%s] to the leader...",
-             uint2address(client_id).c_str());
+    //LOG_INFO("redirecting [%s] to the leader...",
+    //         uint2address(client_id).c_str());
     resp.set_command(USER_COMMAND_REDIRECT);
     return;
   }

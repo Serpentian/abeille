@@ -54,11 +54,13 @@ void Config::protoInit(const RaftConfig &proto) noexcept {
   auto it = std::remove(peers_.begin(), peers_.end(), raft_address_);
   peers_.erase(it, peers_.end());
 
+  /*
   std::cout << "Launching node with peers: ";
   for (auto x : peers_) {
     std::cout << x << ' ';
   }
   std::cout << std::endl;
+  */
 
   // if snapshot name, assuming snapshot was set with cma
   if (!snapshot_to.empty()) {
