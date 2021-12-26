@@ -303,12 +303,9 @@ StateMachine::Status StateMachine::SaveSnapshot(
   std::lock_guard<std::mutex> guard(mutex_);
   Index last_index = snapshot.last_index();
   Term snapshot_term = snapshot.last_term();
-  size_t count = log_.DropBefore(last_index + 1);
   snapshotted_index_ = last_index;
   snapshotted_term_ = snapshot_term;
   snapshotting = false;
-  LOG_INFO("Snapshot was saved successfully. Dropped %zu entries from log",
-           count);
 
   return Status();
 }

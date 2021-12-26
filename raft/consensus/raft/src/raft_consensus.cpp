@@ -11,6 +11,7 @@
 #include "common/utils/include/types.hpp"
 #include "raft/core/include/core.hpp"
 using namespace google::protobuf::util;
+using namespace std::chrono_literals;
 
 namespace abeille {
 namespace raft {
@@ -185,13 +186,10 @@ void RaftConsensus::advanceCommitIndex() {
 
 void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   assert(state_ == State::LEADER);
-  // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
+  // LOG_DEBUG("Appending entry to %lu peer...",
+  // uint2address(peer.id_).c_str());
 
   if (log_->StartIndex() > peer.next_index_) {
-    /*
-    LOG_DEBUG("Peer: %zu, LogLast: %lu, LogStart: %lu, PeerNext: %zu", peer.id_,
-              log_->LastIndex(), log_->StartIndex(), peer.next_index_);
-              */
     installSnapshot(lck, peer);
     return;
   }
@@ -201,6 +199,10 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   if (prev_log_idx == 0) {
     prev_log_term = 0;
   } else if (prev_log_idx >= log_->StartIndex()) {
+    if (state_machine_->IsSnapshotting()) {
+      installSnapshot(lck, peer);
+    }
+
     prev_log_term = (*log_)[prev_log_idx].term();
   } else if (prev_log_idx == state_machine_->GetSnapshotIndex()) {
     prev_log_term = state_machine_->GetSnapshotTerm();
@@ -334,8 +336,8 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
       }
 
     } else {
-      LOG_INFO("RequestVote was declined by %s",
-               uint2address(peer.id_).c_str());
+      // LOG_INFO("RequestVote was declined by %s",
+      //         uint2address(peer.id_).c_str());
       peer.prorogue_for_ = now + ELECTION_TIMEOUT_;
     }
   }
@@ -343,6 +345,19 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
 void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
                                     Peer &peer) {
+
+  if (state_machine_->IsSnapshotting()) {
+    lck.unlock();
+
+    LOG_WARN("State machine is snapshotting."
+             "Cannot send snapshot right now. Waiting...");
+    while (state_machine_->IsSnapshotting()) {
+      std::this_thread::sleep_for(RPC_DEADLINE_);
+    }
+
+    lck.lock();
+  }
+
   Index snapshot_idx = state_machine_->GetSnapshotIndex();
   Term snapshot_term = state_machine_->GetSnapshotTerm();
   auto snapshot(state_machine_->GetSnapshot());
@@ -442,7 +457,6 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
           break;
 
         case State::LEADER:
-          // if (log_->LastIndex() > peer->match_index_ ||
           if (peer->next_heartbeat_time_ <= now) {
             appendEntry(lock_guard, *peer);
           } else {
@@ -601,15 +615,37 @@ void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
     LOG_INFO("All heil new leader %lu", leader_id_);
   }
 
-  if (log_->HasEntryWith(msg->snapshot().last_index(),
-                         msg->snapshot().last_term())) {
-    state_machine_->SaveSnapshot(msg->snapshot());
+  if (state_machine_->IsSnapshotting()) {
+    LOG_WARN("State machine is snapshotting. Cannot accept snapshot");
     return;
   }
 
-  log_->DropBefore(msg->snapshot().last_index() + 1);
-  state_machine_->SaveSnapshot(msg->snapshot());
+  auto status = state_machine_->SaveSnapshot(msg->snapshot());
+  if (!status.ok()) {
+    LOG_ERROR("Unsuccessful snapshot saving");
+    return;
+  } else {
+    LOG_INFO("Snapshot was saved successfully");
+  }
+
+  if (log_->HasEntryWith(msg->snapshot().last_index(),
+                         msg->snapshot().last_term())) {
+    size_t count = log_->DropBefore(msg->snapshot().last_index() + 1);
+    if (count) {
+      LOG_INFO("Dropped %zu entries from log", count);
+    }
+
+    return;
+  }
+
+  size_t count = log_->Discard();
+  if (count) {
+    LOG_INFO("Discarded %zu entries from log", count);
+  }
+
   state_machine_->Reset(msg->snapshot());
+  log_->SetStartIndex(msg->snapshot().last_index() + 1);
+  LOG_INFO("Last index of log now is %lu", log_->LastIndex());
   resp->set_success(true);
 }
 

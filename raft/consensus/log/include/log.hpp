@@ -25,17 +25,18 @@ class Log {
   Log() noexcept = default;
   ~Log() noexcept = default;
 
-  // If no lock, collisions occured
   Index LastIndex() const noexcept;
   Index StartIndex() const noexcept;
+  void SetStartIndex(Index idx) noexcept;
   // May throw exception if index == 0 || index > LastIndex()
   EntryConstReference operator[](Index pos) const;
   bool HasEntryWith(Index idx, Term term) const noexcept;
+  size_t Size() const noexcept;
 
   // lock_guard
   size_t DropAfter(Index index) noexcept;
   void Append(EntryConstReference entry) noexcept;
-  void Discard() noexcept;
+  size_t Discard() noexcept;
   size_t DropBefore(Index idx) noexcept;
 
  private:

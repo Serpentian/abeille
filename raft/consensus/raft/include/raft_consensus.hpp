@@ -129,6 +129,7 @@ class RaftConsensus {
 
   friend class RaftPool;
   friend class Peer;
+  // friend class StateMachine;
 };
 
 }  // namespace raft
