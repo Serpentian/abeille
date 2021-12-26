@@ -44,6 +44,7 @@ class Peer {
   bool HaveVote() const noexcept {
     return have_vote_;
   }
+
   Index const &GetMatchIndex() const noexcept {
     return match_index_;
   }
@@ -58,8 +59,11 @@ class Peer {
   bool have_vote_ = false;
 
   TimePoint next_heartbeat_time_ = TimePoint::min();
+  TimePoint prorogue_for_ = TimePoint::min();
   Index next_index_;
   Index match_index_ = 0;
+
+  Counter failed_rpc_num_ = 0;
 
   friend class RaftConsensus;
   friend class RaftPool;

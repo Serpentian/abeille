@@ -31,7 +31,8 @@ void RaftConsensus::Run() noexcept {
   raft_pool_->Run();
   state_machine_->Run();
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
-  LOG_INFO("RaftConsensus for server %lu was started", id_);
+  LOG_INFO("RaftConsensus for server %s was started",
+           uint2address(id_).c_str());
 }
 
 void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
@@ -41,7 +42,7 @@ void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
 
 void RaftConsensus::stepDown(uint64_t new_term) {
   if (state_ == State::CANDIDATE) {
-    LOG_DEBUG("Stepping down from CANDIDATE to FOLLOWER");
+    LOG_INFO("Stepping down from CANDIDATE to FOLLOWER");
   }
 
   if (current_term_ < new_term) {
@@ -132,7 +133,7 @@ void RaftConsensus::startNewElection() {
   if (leader_id_ > 0) {
     LOG_INFO(
         "Starting election in term %lu (haven't heard from leader %lu lately",
-        current_term_ + 1, leader_id_);
+        current_term_ + 1, uint2address(leader_id_).c_str());
   } else if (state_ == State::CANDIDATE) {
     LOG_INFO("Starting election in term %lu (previous term %lu timed out)",
              current_term_ + 1, current_term_);
@@ -225,7 +226,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   AppendEntryResponse response;
   grpc::ClientContext context;
-  TimePoint start = Clock::now();
+  TimePoint now = Clock::now();
 
   lck.unlock();
   grpc::Status status = peer.stub_->AppendEntry(&context, request, &response);
@@ -233,12 +234,25 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   request.release_entry();
 
-  /*
-   * // maybe not init?
+  // if cannot communicate
+  // for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("appendEntry failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
+  }
+
   if (!status.ok()) {
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE;
     return;
   }
-  */
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
+  }
 
   if (current_term_ != request.term() || peer.exiting_) {
     return;
@@ -250,7 +264,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
     stepDown(response.term());
 
   } else {
-    peer.next_heartbeat_time_ = start + HEARTBEAT_PERIOD_;
+    peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
 
     if (response.success()) {
@@ -272,16 +286,30 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   RequestVoteResponse response;
   grpc::ClientContext context;
-  // context.set_deadline(std::chrono::system_clock::time_point::max());
+  TimePoint now = Clock::now();
 
-  // grpc::Status status = grpc::Status::CANCELLED;
   lck.unlock();
   auto status = peer.stub_->RequestVote(&context, request, &response);
   lck.lock();
 
+  // if cannot communicate
+  // for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("requestVote failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
+  }
+
   if (!status.ok()) {
-    // LOG_ERROR("%s", status.error_message().c_str());
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE;
     return;
+  }
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
   }
 
   if (current_term_ != request.term() || state_ != State::CANDIDATE ||
@@ -297,9 +325,14 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
     if (response.vote_granted()) {
       peer.have_vote_ = true;
       raft_state_changed_.notify_all();
-      if (raft_pool_->MajorityVotes()) becomeLeader();
-    } else
-      LOG_INFO("RequestVote was declined");
+      if (raft_pool_->MajorityVotes()) {
+        becomeLeader();
+      }
+
+    } else {
+      LOG_INFO("RequestVote was declined by %s",
+               uint2address(peer.id_).c_str());
+    }
   }
 }
 
@@ -324,7 +357,7 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
   // execute rpc
   grpc::ClientContext context;
   InstallSnapshotResponse response;
-  TimePoint start = Clock::now();
+  TimePoint now = Clock::now();
   // LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
   lck.unlock();
   grpc::Status status =
@@ -332,12 +365,27 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
   lck.lock();
   request.release_snapshot();
 
-  /*
-  if (!status.ok()) {
-    LOG_ERROR(status.error_message().c_str());
+  // if cannot communicate
+  // for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("installSnapshot failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
   }
-  */
 
+  if (!status.ok()) {
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE;
+    return;
+  }
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
+  }
+
+  // Processing response
   if (current_term_ != request.term() || peer.exiting_) {
     return;
   }
@@ -348,7 +396,7 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
     stepDown(response.term());
 
   } else if (response.success()) {
-    peer.next_heartbeat_time_ = start + HEARTBEAT_PERIOD_;
+    peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
     peer.match_index_ = snapshot_idx;
     peer.next_index_ = snapshot_idx + 1;
@@ -368,27 +416,33 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
   // issue RPC or sleeps on the cv
   while (!peer->exiting_) {
     TimePoint now = Clock::now();
-    switch (state_) {
-      case State::FOLLOWER:
-        wait_until = TimePoint::max();
-        break;
 
-      case State::CANDIDATE:
-        if (!peer->vote_request_done_) {
-          requestVote(lock_guard, *peer);
-        } else {
+    if (peer->prorogue_for_ > now) {
+      wait_until = peer->prorogue_for_;
+
+    } else {
+      switch (state_) {
+        case State::FOLLOWER:
           wait_until = TimePoint::max();
-        }
-        break;
+          break;
 
-      case State::LEADER:
-        if (log_->LastIndex() > peer->match_index_ ||
-            peer->next_heartbeat_time_ <= now) {
-          appendEntry(lock_guard, *peer);
-        } else {
-          wait_until = peer->next_heartbeat_time_;
-        }
-        break;
+        case State::CANDIDATE:
+          if (!peer->vote_request_done_) {
+            requestVote(lock_guard, *peer);
+          } else {
+            wait_until = TimePoint::max();
+          }
+          break;
+
+        case State::LEADER:
+          if (log_->LastIndex() > peer->match_index_ ||
+              peer->next_heartbeat_time_ <= now) {
+            appendEntry(lock_guard, *peer);
+          } else {
+            wait_until = peer->next_heartbeat_time_;
+          }
+          break;
+      }
     }
 
     raft_state_changed_.wait_until(lock_guard, wait_until);
@@ -420,7 +474,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved AppendEntry with %lu term\n",
-             "Our term is %lu. Updating term...", msg->term(), current_term_);
+             "My term is %lu. Updating term...", msg->term(), current_term_);
     // Our term will be updated in stepDown
     resp->set_term(msg->term());
   }
@@ -478,7 +532,8 @@ Term RaftConsensus::getLastLogTerm() noexcept {
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
   std::lock_guard<std::mutex> lockGuard(mutex_);
-  LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
+  LOG_INFO("RequestVote from candidate %lu was recieved",
+           uint2address(msg->candidate_id()).c_str());
   Term last_term = getLastLogTerm();
 
   bool is_ok = (msg->last_log_term() > last_term ||
