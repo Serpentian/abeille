@@ -43,11 +43,6 @@ bool Log::HasEntryWith(Index idx, Term term) const noexcept {
 size_t Log::DropAfter(Index index) noexcept {
   std::lock_guard<std::mutex> lck(mutex_);
   size_t count = 0;
-  /*
-  for (Index i = StartIndex(); i < index; ++i, ++count) {
-    log_.pop_back();
-  }
-  */
   while (LastIndex() != index) {
     log_.pop_back();
     ++count;

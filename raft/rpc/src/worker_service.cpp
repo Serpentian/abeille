@@ -139,8 +139,8 @@ error WorkerServiceImpl::ProcessTask(const TaskWrapper &task_wrapper) {
 
 void WorkerServiceImpl::DisconnectHandler(uint64_t client_id) {
   client_wrappers_[client_id].status = WORKER_STATUS_DOWN;
-  LOG_WARN("connection with worker [%s] was lost",
-           uint2address(client_id).c_str());
+  // LOG_WARN("connection with worker [%s] was lost",
+  //         uint2address(client_id).c_str());
 }
 
 uint64_t WorkerServiceImpl::getActiveWorker() noexcept {

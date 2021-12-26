@@ -130,8 +130,8 @@ error UserServiceImpl::handleStatusUploadData(ClientWrapper &cw,
 }
 
 void UserServiceImpl::DisconnectHandler(uint64_t client_id) {
-  LOG_WARN("connection with user [%s] was lost",
-           uint2address(client_id).c_str());
+  // LOG_WARN("connection with user [%s] was lost",
+  //         uint2address(client_id).c_str());
   auto it = client_wrappers_.find(client_id);
   if (it == client_wrappers_.end()) {
     LOG_ERROR("unregistered client was disconnected");

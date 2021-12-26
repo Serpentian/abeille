@@ -113,8 +113,11 @@ class RaftConsensus {
   TimeDuration HEARTBEAT_PERIOD_ =
       std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 3);
   // No RPC request for the peer after failure response
-  TimeDuration FAILURE_PROROGUE =
+  TimeDuration FAILURE_PROROGUE_ =
       std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
+
+  TimeDuration RPC_DEADLINE_ =
+      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 5);
 
   // the time at which timerThreadMain() should start a new election
   TimePoint start_new_election_at_ = TimePoint::max();

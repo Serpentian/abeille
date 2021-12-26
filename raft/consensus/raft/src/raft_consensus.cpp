@@ -80,8 +80,8 @@ void RaftConsensus::timerThreadMain() {
       startNewElection();
     }
 
-    raft_state_changed_.wait_until(lock_guard, start_new_election_at_,
-                                   [this]() { return shutdown_; });
+    raft_state_changed_.wait_until(lock_guard, start_new_election_at_);
+    // [this]() { return shutdown_; });
   }
 }
 
@@ -228,6 +228,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   AppendEntryResponse response;
   grpc::ClientContext context;
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
   TimePoint now = Clock::now();
 
   lck.unlock();
@@ -245,14 +246,14 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   if (!status.ok()) {
     ++peer.failed_rpc_num_;
-    peer.prorogue_for_ = now + FAILURE_PROROGUE;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
     return;
   }
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
     LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -288,6 +289,7 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   RequestVoteResponse response;
   grpc::ClientContext context;
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
   TimePoint now = Clock::now();
 
   lck.unlock();
@@ -303,14 +305,14 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   if (!status.ok()) {
     ++peer.failed_rpc_num_;
-    peer.prorogue_for_ = now + FAILURE_PROROGUE;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
     return;
   }
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
     LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -334,6 +336,7 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
     } else {
       LOG_INFO("RequestVote was declined by %s",
                uint2address(peer.id_).c_str());
+      peer.prorogue_for_ = now + ELECTION_TIMEOUT_;
     }
   }
 }
@@ -358,6 +361,7 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
 
   // execute rpc
   grpc::ClientContext context;
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
   InstallSnapshotResponse response;
   TimePoint now = Clock::now();
   // LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
@@ -376,14 +380,14 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
 
   if (!status.ok()) {
     ++peer.failed_rpc_num_;
-    peer.prorogue_for_ = now + FAILURE_PROROGUE;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
     return;
   }
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
     LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-             uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -413,11 +417,11 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
   ++num_peers_threads_;
 
   std::unique_lock<std::mutex> lock_guard(mutex_);
-  TimePoint wait_until = TimePoint::min();
 
   // issue RPC or sleeps on the cv
   while (!peer->exiting_) {
     TimePoint now = Clock::now();
+    TimePoint wait_until = TimePoint::min();
 
     if (peer->prorogue_for_ > now) {
       wait_until = peer->prorogue_for_;
@@ -434,15 +438,17 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
           } else {
             wait_until = TimePoint::max();
           }
+
           break;
 
         case State::LEADER:
-          if (log_->LastIndex() > peer->match_index_ ||
-              peer->next_heartbeat_time_ <= now) {
+          // if (log_->LastIndex() > peer->match_index_ ||
+          if (peer->next_heartbeat_time_ <= now) {
             appendEntry(lock_guard, *peer);
           } else {
             wait_until = peer->next_heartbeat_time_;
           }
+
           break;
       }
     }
