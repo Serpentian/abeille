@@ -15,7 +15,7 @@ Index Log::LastIndex() const noexcept {
     return StartIndex() - 1;
   }
 
-  return log_.size() + StartIndex() - 1;
+  return log_.size() + start_index_ - 1;
 }
 
 Index Log::StartIndex() const noexcept {
@@ -28,13 +28,13 @@ Log::EntryConstReference Log::operator[](size_t pos) const {
   return log_[pos - start_index_];
 }
 
-bool Log::HasEntryWith(Index idx, Term term) const noexcept {
-  // std::lock_guard<std::mutex> lck(mutex_);
+bool Log::HasEntryWith(Index idx, Term term) noexcept {
+  std::lock_guard<std::mutex> lck(mutex_);
   if (idx < start_index_ || idx > LastIndex()) {
     return false;
   }
 
-  return log_[idx - 1].term() == term;
+  return (term ? (log_[--idx].term() == term) : true);
 }
 
 size_t Log::Size() const noexcept {
@@ -48,8 +48,12 @@ size_t Log::DropAfter(Index index) noexcept {
   std::lock_guard<std::mutex> lck(mutex_);
   size_t count = 0;
   while (LastIndex() != index) {
-    log_.pop_back();
-    ++count;
+    if (!log_.empty()) {
+      log_.pop_back();
+      ++count;
+    } else {
+      break;
+    }
   }
 
   return count;
@@ -86,7 +90,6 @@ size_t Log::DropBefore(Index idx) noexcept {
       log_.pop_front();
     } else {
       break;
-      ;
     }
   }
 

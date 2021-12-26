@@ -94,6 +94,14 @@ void RaftConsensus::Shutdown() noexcept {
     raft_pool_->Shutdown();
     LOG_INFO("Raft pool was shutted down");
 
+    if (state_machine_->IsSnapshotting()) {
+      LOG_WARN("State machine is snapshotting."
+               "Cannot send snapshot right now. Waiting...");
+      while (state_machine_->IsSnapshotting()) {
+        std::this_thread::sleep_for(RPC_DEADLINE_);
+      }
+    }
+
     state_machine_->Shutdown();
     LOG_INFO("State machine was shutted down");
 
@@ -199,11 +207,13 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   if (prev_log_idx == 0) {
     prev_log_term = 0;
   } else if (prev_log_idx >= log_->StartIndex()) {
-    if (state_machine_->IsSnapshotting()) {
+    if (log_->HasEntryWith(prev_log_idx)) {
+      prev_log_term = (*log_)[prev_log_idx].term();
+    } else {
       installSnapshot(lck, peer);
+      return;
     }
 
-    prev_log_term = (*log_)[prev_log_idx].term();
   } else if (prev_log_idx == state_machine_->GetSnapshotIndex()) {
     prev_log_term = state_machine_->GetSnapshotTerm();
   } else {
@@ -239,8 +249,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   request.release_entry();
 
-  // if cannot communicate
-  // for logging purposes
+  // if cannot communicate for logging purposes
   if (!status.ok() && peer.failed_rpc_num_ == 0) {
     LOG_WARN("appendEntry failed: Unable to communicate with %s",
              uint2address(peer.id_).c_str());
@@ -349,7 +358,7 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
   if (state_machine_->IsSnapshotting()) {
     lck.unlock();
 
-    LOG_WARN("State machine is snapshotting."
+    LOG_WARN("State machine is snapshotting. "
              "Cannot send snapshot right now. Waiting...");
     while (state_machine_->IsSnapshotting()) {
       std::this_thread::sleep_for(RPC_DEADLINE_);
@@ -423,7 +432,7 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
     peer.next_index_ = snapshot_idx + 1;
     advanceCommitIndex();
   } else {
-    // LOG_WARN("InstallSnapshot to %lu was unsuccessfull", peer.id_);
+    LOG_WARN("InstallSnapshot to %lu was unsuccessfull", peer.id_);
   }
 }
 
@@ -554,8 +563,8 @@ Term RaftConsensus::getLastLogTerm() noexcept {
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
   std::lock_guard<std::mutex> lockGuard(mutex_);
-  LOG_INFO("RequestVote from candidate %lu was recieved",
-           uint2address(msg->candidate_id()).c_str());
+  // LOG_INFO("RequestVote from candidate %lu was recieved",
+  //         uint2address(msg->candidate_id()).c_str());
   Term last_term = getLastLogTerm();
 
   bool is_ok = (msg->last_log_term() > last_term ||
@@ -563,7 +572,8 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                  msg->last_log_entry() >= log_->LastIndex()));
 
   if (hold_election_for > Clock::now()) {
-    LOG_INFO("Rejecting RequestVote... Heard from a leader recently\n");
+    LOG_INFO("Rejecting RequestVote from %lu ... Heard from a leader recently",
+             uint2address(msg->candidate_id()).c_str());
     resp->set_term(current_term_);
     resp->set_vote_granted(false);
     return;

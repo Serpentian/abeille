@@ -27,17 +27,19 @@ class Log {
 
   Index LastIndex() const noexcept;
   Index StartIndex() const noexcept;
-  void SetStartIndex(Index idx) noexcept;
   // May throw exception if index == 0 || index > LastIndex()
-  EntryConstReference operator[](Index pos) const;
-  bool HasEntryWith(Index idx, Term term) const noexcept;
   size_t Size() const noexcept;
+  EntryConstReference operator[](Index pos) const;
 
-  // lock_guard
+  // These one needs the guard. Segv otherwise
+  bool HasEntryWith(Index idx, Term term = 0) noexcept;
+
+  // Modifiers. Lock_guard is mandatory here
   size_t DropAfter(Index index) noexcept;
   void Append(EntryConstReference entry) noexcept;
   size_t Discard() noexcept;
   size_t DropBefore(Index idx) noexcept;
+  void SetStartIndex(Index idx) noexcept;
 
  private:
   // fast index acess & ability to pop from back and front
