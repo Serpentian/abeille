@@ -7,14 +7,14 @@
 namespace abeille {
 namespace user {
 
-std::vector<int> primeFactors(int n) {
-  std::vector<int> prime_factors;
+std::vector<uint64_t> primeFactors(uint64_t n) {
+  std::vector<uint64_t> prime_factors;
   while (n % 2 == 0) {
     n /= 2;
     prime_factors.push_back(2);
   }
 
-  for (int i = 3; i <= std::sqrt(n); i = i + 2) {
+  for (uint64_t i = 3; i <= std::sqrt(n); i = i + 2) {
     while (n % i == 0) {
       n = n / i;
       prime_factors.push_back(i);
@@ -29,14 +29,13 @@ std::vector<int> primeFactors(int n) {
 }
 
 error ProcessTaskData(const Task::Data &task_data, Task::Result &task_result) {
-  for (int elem : task_data.data()) {
-    auto result = std::move(primeFactors(elem));
+  for (uint64_t elem : task_data.data()) {
+    auto result = task_result.add_result();
+    result->set_number(elem);
 
-    Task::PrimeFactors prime_factors;
-    prime_factors.set_number(elem);
-    prime_factors.mutable_prime_factors()->Add(result.begin(), result.end());
-
-    task_result.mutable_result()->Add(std::move(prime_factors));
+    auto prime_factors = primeFactors(elem);
+    *result->mutable_prime_factors() = {prime_factors.begin(),
+                                        prime_factors.end()};
   }
 
   return error();

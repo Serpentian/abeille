@@ -2,12 +2,12 @@ syntax = "proto3";
 package Task;
 
 message Data {
-  repeated int32 data = 1;
+  repeated uint64 data = 1;
 }
 
 message PrimeFactors {
-  int32 number  = 1;
-  repeated int32 prime_factors = 2;
+  uint64 number  = 1;
+  repeated uint64 prime_factors = 2;
 }
 
 message Result {

@@ -34,11 +34,11 @@ error IPC::Run() {
   if (pid == -1) {
     return error("failed to fork");
   } else if (pid == 0) {
-    CloseWriteChannel(stream_.req);
     CloseReadChannel(stream_.resp);
+    CloseWriteChannel(stream_.req);
 
-    CloseWriteChannel(mayfly_stream_.req);
     CloseReadChannel(mayfly_stream_.resp);
+    CloseWriteChannel(mayfly_stream_.req);
 
     err = runManagerJob();
     if (!err.ok()) {
@@ -54,11 +54,11 @@ error IPC::Run() {
     exit(0);
   }
 
-  CloseWriteChannel(stream_.resp);
   CloseReadChannel(stream_.req);
+  CloseWriteChannel(stream_.resp);
 
-  CloseWriteChannel(mayfly_stream_.resp);
   CloseReadChannel(mayfly_stream_.req);
+  CloseWriteChannel(mayfly_stream_.resp);
 
   return error();
 }
@@ -112,10 +112,23 @@ error IPC::createMayfly() {
   if (pid == -1) {
     return error("failed to fork");
   } else if (pid == 0) {
+    CloseReadChannel(stream_.resp);
+    CloseWriteChannel(stream_.req);
+
+    CloseReadChannel(mayfly_stream_.resp);
+    CloseWriteChannel(mayfly_stream_.req);
+
     error err = runMayflyJob();
     if (!err.ok()) {
       LOG_ERROR(err);
     }
+
+    CloseReadChannel(stream_.req);
+    CloseWriteChannel(stream_.resp);
+
+    CloseReadChannel(mayfly_stream_.req);
+    CloseWriteChannel(mayfly_stream_.resp);
+
     exit(0);
   }
   return error();
@@ -159,7 +172,7 @@ error IPC::processTaskData(uint64_t user_id, const Bytes &task_data,
     return error("failed to find the symbol");
   }
 
-  auto func = (decltype(&ProcessAbstractTaskData))func_ptr;
+  auto func = reinterpret_cast<decltype(&ProcessAbstractTaskData)>(func_ptr);
   error err = func(task_data, task_result);
   if (!err.ok()) {
     return err;

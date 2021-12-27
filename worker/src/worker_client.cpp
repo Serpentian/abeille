@@ -58,8 +58,9 @@ error Client::handleCommandProcess(const ConnResp &resp) {
     return err;
   }
 
-  std::thread(&Client::processTaskData, this, resp.task_id(), resp.task_data())
-      .detach();
+  // TODO: make something more elegant and async
+  processTaskData(resp.task_id(), resp.task_data());
+
   return error();
 }
 
