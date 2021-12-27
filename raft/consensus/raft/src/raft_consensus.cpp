@@ -264,8 +264,8 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
-    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -411,8 +411,8 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
-    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -586,7 +586,7 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
   }
 
   if (msg->term() == current_term_ && is_ok && !voted_for_) {
-    LOG_INFO("Voting for %lu", msg->candidate_id());
+    LOG_INFO("Voting for [%s]", uint2address(msg->candidate_id()).c_str());
     stepDown(current_term_);
     resetElectionTimer();
     voted_for_ = msg->candidate_id();
@@ -598,7 +598,8 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
 
 void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
                                           InstallSnapshotResponse *resp) {
-  LOG_INFO("Install snapshot from %lu was recieved", msg->leader_id());
+  LOG_INFO("Install snapshot from [%s] was recieved",
+           uint2address(msg->leader_id()).c_str());
   std::lock_guard<std::mutex> lockGuard(mutex_);
 
   resp->set_term(current_term_);
@@ -623,7 +624,7 @@ void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
   // Record LeaderId
   if (leader_id_ == 0) {
     leader_id_ = msg->leader_id();
-    LOG_INFO("All heil new leader %lu", leader_id_);
+    LOG_INFO("All heil new leader [%s]", uint2address(leader_id_).c_str());
   }
 
   if (state_machine_->IsSnapshotting()) {

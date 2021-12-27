@@ -46,8 +46,10 @@ void LOG_(LOG_LEVEL log_level, const char *file, const char *func,
   // construct output before printing for thread safety
   std::stringstream stream;
 
-  stream << LOG_LEVEL_COLOR[log_level] << timestamp() << '['
-         << LOG_LEVEL_PREFIX[log_level] << ']';
+  stream << LOG_LEVEL_COLOR[log_level];
+  stream << '[' << LOG_LEVEL_PREFIX[log_level] << ']';
+  // stream << LOG_LEVEL_COLOR[log_level] << timestamp() << '['
+  //        << LOG_LEVEL_PREFIX[log_level] << ']';
 
   if (log_level >= LOG_LEVEL_TRACE) {
     stream << '[' << file << ':' << func << ':' << line << ']';
