@@ -95,8 +95,9 @@ void RaftConsensus::Shutdown() noexcept {
     LOG_INFO("Raft pool was shutted down");
 
     if (state_machine_->IsSnapshotting()) {
-      LOG_WARN("State machine is snapshotting."
-               "Cannot send snapshot right now. Waiting...");
+      LOG_WARN(
+          "State machine is snapshotting."
+          "Cannot send snapshot right now. Waiting...");
       while (state_machine_->IsSnapshotting()) {
         std::this_thread::sleep_for(RPC_DEADLINE_);
       }
@@ -322,8 +323,8 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   // Success rpc
   if (peer.failed_rpc_num_ != 0) {
-    LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
-              uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
     peer.failed_rpc_num_ = 0;
   }
 
@@ -354,12 +355,12 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
 void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
                                     Peer &peer) {
-
   if (state_machine_->IsSnapshotting()) {
     lck.unlock();
 
-    LOG_WARN("State machine is snapshotting. "
-             "Cannot send snapshot right now. Waiting...");
+    LOG_WARN(
+        "State machine is snapshotting. "
+        "Cannot send snapshot right now. Waiting...");
     while (state_machine_->IsSnapshotting()) {
       std::this_thread::sleep_for(RPC_DEADLINE_);
     }
