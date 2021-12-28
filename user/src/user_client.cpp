@@ -13,7 +13,8 @@ using grpc::Status;
 namespace abeille {
 namespace user {
 
-Client::Client(std::shared_ptr<Registry> registry) noexcept : registry_(registry) {}
+Client::Client(std::shared_ptr<Registry> registry) noexcept
+    : registry_(registry) {}
 
 void Client::CommandHandler(const ConnResp &resp) {
   error err;
@@ -53,8 +54,8 @@ error Client::handleCommandRedirect(const ConnResp &resp) {
 }
 
 error Client::handleCommandAssign(const ConnResp &resp) {
-  registry_->task_statuses.insert_or_assign(resp.task_state().task_id().filename(),
-                                            Registry::TaskStatus::PENDING);
+  registry_->task_statuses.insert_or_assign(
+      resp.task_state().task_id().filename(), Registry::TaskStatus::PENDING);
   return error();
 }
 
@@ -64,15 +65,16 @@ error Client::handleCommandResult(const ConnResp &resp) {
   }
 
   std::string filename = resp.task_state().task_id().filename();
-  LOG_INFO("recieved result for [%s]", filename.c_str());
+  LOG_INFO("received result for [%s]", filename.c_str());
 
-  error err = registry_->SaveTaskResult(filename, resp.task_state().task_result());
+  error err =
+      registry_->SaveTaskResult(filename, resp.task_state().task_result());
   if (!err.ok()) {
     return err;
   }
 
-  registry_->task_statuses.insert_or_assign(resp.task_state().task_id().filename(),
-                                            Registry::TaskStatus::COMPLETED);
+  registry_->task_statuses.insert_or_assign(
+      resp.task_state().task_id().filename(), Registry::TaskStatus::COMPLETED);
 
   return error();
 }
