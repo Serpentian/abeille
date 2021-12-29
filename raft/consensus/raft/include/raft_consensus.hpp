@@ -108,10 +108,17 @@ class RaftConsensus {
   std::condition_variable raft_state_changed_;
   ThreadsNum num_peers_threads_;
 
-  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(600));
+  TimeDuration ELECTION_TIMEOUT_ = (std::chrono::milliseconds(150));
   // when the next heartbeat should be sent
   TimeDuration HEARTBEAT_PERIOD_ =
       std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 3);
+  // No RPC request for the peer after failure response
+  TimeDuration FAILURE_PROROGUE_ =
+      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 2);
+
+  TimeDuration RPC_DEADLINE_ =
+      std::chrono::milliseconds(ELECTION_TIMEOUT_.count() / 5);
+
   // the time at which timerThreadMain() should start a new election
   TimePoint start_new_election_at_ = TimePoint::max();
   // don't respond to request votes until
@@ -122,6 +129,7 @@ class RaftConsensus {
 
   friend class RaftPool;
   friend class Peer;
+  // friend class StateMachine;
 };
 
 }  // namespace raft

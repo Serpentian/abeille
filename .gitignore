@@ -1,3 +1,6 @@
 data/
 build/
 .vscode/
+examples/user_data/results/
+*pb.h
+*pb.cc

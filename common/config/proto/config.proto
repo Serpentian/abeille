@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+message ClientConfig {
+  repeated string cluster_addresses = 1;
+}
+
+message UserConfig {
+  string task_results_dir = 1;
+  string shared_lib_filepath = 2;
+}
+
+message WorkerConfig {
+  string libs_dir = 1;
+}
+
+message RaftConfig {
+  string user_address = 1;
+  string raft_address = 2;
+  string worker_address = 3;
+  repeated string peers = 4;
+  uint64 snapshot_after = 5;
+  string snapshot_to = 6;
+}

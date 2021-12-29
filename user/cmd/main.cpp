@@ -1,40 +1,29 @@
 #include <google/protobuf/util/json_util.h>
 
 #include <csignal>
+#include <memory>
 #include <string>
 
-#include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/cli.hpp"
 #include "linenoise.hpp"
+#include "user/include/api.hpp"
 #include "user/include/commands.hpp"
+#include "user/include/registry.hpp"
 #include "user/include/user_client.hpp"
 
-using abeille::cli::CLI;
-using abeille::common::ClientConfig;
+using abeille::user::APIImpl;
 using abeille::user::Client;
+using abeille::user::CLIImpl;
+using abeille::user::Registry;
 
 bool shutdown = false;
-abeille::user::commands::Wrapper wrapper;
+std::shared_ptr<Registry> registry = nullptr;
+std::shared_ptr<Client> client = nullptr;
+std::shared_ptr<APIImpl> api = nullptr;
+std::shared_ptr<CLIImpl> cli = nullptr;
 
 void onShutdown() {
-  wrapper.user_client.Shutdown();
-}
-
-void RunCLI() {
-  CLI cli(wrapper.handlers, wrapper.helper);
-
-  std::string line;
-  while (!shutdown && !linenoise::Readline("abeille> ", line)) {
-    bool exit = cli.Process(line);
-    if (exit) {
-      break;
-    }
-    linenoise::AddHistory(line.c_str());
-  }
-
-  if (!shutdown) {
-    shutdown = true;
-  }
+  client->Shutdown();
 }
 
 void signalHandler(int signal) {
@@ -48,32 +37,61 @@ void listenShutdown() {
   onShutdown();
 }
 
-int main(int argc, char *argv[]) {
-  if (argc != 3) {
-    std::cout << "expected [config path] and [data dir path]" << std::endl;
-    return -1;
+void runCLI() {
+  std::string line;
+  while (!shutdown && !linenoise::Readline("abeille> ", line)) {
+    bool exit = cli->Process(line);
+    if (exit) {
+      break;
+    }
+    linenoise::AddHistory(line.c_str());
   }
+  shutdown = true;
+}
 
-  std::string config_path = argv[1];
-  error err = ClientConfig::Instance().Init(config_path);
+error setup(char *argv[]) noexcept {
+  std::string user_config_path = argv[1];
+  registry = std::make_shared<Registry>();
+  error err = registry->Init(user_config_path);
   if (!err.ok()) {
-    std::cout << err.what() << std::endl;
-    return -1;
+    return err;
   }
 
-  err = wrapper.user_client.SetClusterAddresses(
-      ClientConfig::Instance().cluster_addresses);
+  std::string client_config_path = argv[2];
+  client = std::make_shared<Client>(registry);
+  err = client->Init(client_config_path);
   if (!err.ok()) {
-    std::cout << err.what() << std::endl;
-    return -1;
+    return err;
   }
 
+  api = std::make_shared<APIImpl>(client);
+  cli = std::make_shared<CLIImpl>(api);
+
+  return error();
+}
+
+void run() noexcept {
   std::thread([&] {
-    wrapper.user_client.Run();
+    client->Run();
     if (!shutdown) {
-      RunCLI();
+      runCLI();
     }
   }).detach();
+}
+
+int main(int argc, char *argv[]) {
+  if (argc != 3) {
+    std::cout << "usage: [user config] and [client config]" << std::endl;
+    return -1;
+  }
+
+  error err = setup(argv);
+  if (!err.ok()) {
+    std::cout << err.what() << std::endl;
+    return -1;
+  }
+
+  run();
 
   std::signal(SIGINT, signalHandler);
   std::thread(listenShutdown).join();

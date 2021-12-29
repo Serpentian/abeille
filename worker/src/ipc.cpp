@@ -7,10 +7,11 @@
 #include "common/utils/include/logger.hpp"
 #include "worker/include/abstract_task.hpp"
 #include "worker/include/dlfcn_wrapper.hpp"
-#include "worker/include/libs_registry.hpp"
 
 namespace abeille {
 namespace worker {
+
+IPC::IPC(std::shared_ptr<Registry> registry) noexcept : registry_(registry) {}
 
 IPC::~IPC() noexcept {
   if (!shutdown_) {
@@ -33,11 +34,11 @@ error IPC::Run() {
   if (pid == -1) {
     return error("failed to fork");
   } else if (pid == 0) {
-    CloseWriteChannel(stream_.req);
     CloseReadChannel(stream_.resp);
+    CloseWriteChannel(stream_.req);
 
-    CloseWriteChannel(mayfly_stream_.req);
     CloseReadChannel(mayfly_stream_.resp);
+    CloseWriteChannel(mayfly_stream_.req);
 
     err = runManagerJob();
     if (!err.ok()) {
@@ -53,11 +54,11 @@ error IPC::Run() {
     exit(0);
   }
 
-  CloseWriteChannel(stream_.resp);
   CloseReadChannel(stream_.req);
+  CloseWriteChannel(stream_.resp);
 
-  CloseWriteChannel(mayfly_stream_.resp);
   CloseReadChannel(mayfly_stream_.req);
+  CloseWriteChannel(mayfly_stream_.resp);
 
   return error();
 }
@@ -68,10 +69,10 @@ void IPC::Shutdown() noexcept {
   mayfly_stream_.ClosePipes();
 }
 
-error IPC::ProcessTask(const Request &request, Bytes &response) {
+error IPC::ProcessTask(const IPCRequest &request, Bytes &response) {
   // send command to spawn a mayfly
-  error err = WritePODToChannel(GetWriteChannel(stream_.req),
-                                IPCCommand::GetExecutorsPipe);
+  error err =
+      WritePODToChannel(GetWriteChannel(stream_.req), IPCCommand::CreateMayfly);
   if (!err.ok()) {
     return err;
   }
@@ -96,7 +97,7 @@ error IPC::runManagerJob() {
   IPCCommand command;
   int read_channel = GetReadChannel(stream_.req);
   while (!shutdown_ && ReadPODFromChannel(read_channel, command).ok()) {
-    if (command == IPCCommand::GetExecutorsPipe) {
+    if (command == IPCCommand::CreateMayfly) {
       error err = createMayfly();
       if (!err.ok()) {
         return err;
@@ -111,10 +112,23 @@ error IPC::createMayfly() {
   if (pid == -1) {
     return error("failed to fork");
   } else if (pid == 0) {
+    CloseReadChannel(stream_.resp);
+    CloseWriteChannel(stream_.req);
+
+    CloseReadChannel(mayfly_stream_.resp);
+    CloseWriteChannel(mayfly_stream_.req);
+
     error err = runMayflyJob();
     if (!err.ok()) {
       LOG_ERROR(err);
     }
+
+    CloseReadChannel(stream_.req);
+    CloseWriteChannel(stream_.resp);
+
+    CloseReadChannel(mayfly_stream_.req);
+    CloseWriteChannel(mayfly_stream_.resp);
+
     exit(0);
   }
   return error();
@@ -127,7 +141,7 @@ error IPC::runMayflyJob() {
     return err;
   }
 
-  Request req;
+  IPCRequest req;
   req.ParseFromString(message);
 
   Bytes task_result;
@@ -146,7 +160,7 @@ error IPC::runMayflyJob() {
 
 error IPC::processTaskData(uint64_t user_id, const Bytes &task_data,
                            Bytes &task_result) const {
-  std::string filepath = LibsRegistry::Instance().GetFilepath(user_id);
+  std::string filepath = registry_->GetFilepath(user_id);
 
   DLFCNWrapper dw(filepath, RTLD_LAZY);
   if (!dw.ok()) {
@@ -158,7 +172,7 @@ error IPC::processTaskData(uint64_t user_id, const Bytes &task_data,
     return error("failed to find the symbol");
   }
 
-  auto func = (decltype(&ProcessAbstractTaskData))func_ptr;
+  auto func = reinterpret_cast<decltype(&ProcessAbstractTaskData)>(func_ptr);
   error err = func(task_data, task_result);
   if (!err.ok()) {
     return err;

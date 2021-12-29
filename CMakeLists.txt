@@ -64,12 +64,13 @@ if(ENABLE_SANITIZERS)
   add_link_options(-fsanitize=undefined)
   add_link_options(-fno-omit-frame-pointer -fsanitize=address)
 elseif(NOT ENABLE_COVERAGE)
-  add_compile_options("-O3")
+  add_compile_options("-O2")
 endif()
 
 add_subdirectory(common)
+
+add_subdirectory(user)
 add_subdirectory(raft)
 add_subdirectory(worker)
-add_subdirectory(user)
 add_subdirectory(cpp-linenoise)
 

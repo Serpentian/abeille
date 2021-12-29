@@ -1,12 +1,14 @@
-#ifndef ABEILLE_UTILS_CONVERT_H_
-#define ABEILLE_UTILS_CONVERT_H_
+#ifndef ABEILLE_UTILS_CONVERT_HPP_
+#define ABEILLE_UTILS_CONVERT_HPP_
 
 #include <cstdint>
+#include <iterator>
 #include <string>
 
+#include "common/errors/include/errors.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 
-uint64_t address2uint(const std::string &address);
+uint64_t address2uint(const std::string &addrZZess);
 
 std::string uint2address(uint64_t n);
 
@@ -18,4 +20,11 @@ std::string ExtractAddress(const std::string &str);
 // It ignores repeated delimiter characters.
 std::vector<std::string> Split(const std::string &str, char c);
 
-#endif  // ABEILLE_UTILS_CONVERT_H_
+template <typename RepeatedField>
+auto Repeated2Vec(RepeatedField rf) {
+  return std::vector(rf.begin(), rf.end());
+}
+
+error GetFileData(const std::string &filepath, std::string &data) noexcept;
+
+#endif  // ABEILLE_UTILS_CONVERT_HPP_

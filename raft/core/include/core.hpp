@@ -9,9 +9,9 @@
 
 #include "common/errors/include/errors.hpp"
 #include "common/rpc/include/server.hpp"
-#include "raft/config/include/config.hpp"
 #include "raft/consensus/raft/include/raft_consensus.hpp"
 #include "raft/consensus/raft_pool/include/raft_pool.hpp"
+#include "raft/core/include/config.hpp"
 #include "raft/rpc/include/raft_service.hpp"
 #include "raft/rpc/include/user_service.hpp"
 #include "raft/rpc/include/worker_service.hpp"

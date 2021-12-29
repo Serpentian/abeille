@@ -1,6 +1,7 @@
 #ifndef ABEILLE_RPC_CLIENT_HPP_
 #define ABEILLE_RPC_CLIENT_HPP_
 
+#include <google/protobuf/util/json_util.h>
 #include <grpcpp/grpcpp.h>
 
 #include <atomic>
@@ -9,8 +10,12 @@
 #include <thread>
 #include <vector>
 
+#include "common/config/proto/config.pb.h"
 #include "common/errors/include/errors.hpp"
+#include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
+
+using google::protobuf::util::JsonStringToMessage;
 
 using grpc::ClientContext;
 
@@ -28,8 +33,29 @@ class Client {
     Shutdown();
   }
 
-  error SetClusterAddresses(
-      const std::vector<std::string> &cluster_addresses) noexcept {
+  virtual error Init(const std::string &filepath) noexcept {
+    std::string data;
+    error err = GetFileData(filepath, data);
+    if (!err.ok()) {
+      return err;
+    }
+
+    ClientConfig client_config;
+    auto status = JsonStringToMessage(data, &client_config);
+    if (!status.ok()) {
+      return error(status.message().as_string());
+    }
+
+    auto cluster_addresses = Repeated2Vec(client_config.cluster_addresses());
+    err = SetClusterAddresses(cluster_addresses);
+    if (!err.ok()) {
+      return err;
+    }
+
+    return error();
+  }
+
+  error SetClusterAddresses(const std::vector<std::string> &cluster_addresses) noexcept {
     if (cluster_addresses.empty()) {
       return error("empty cluster addresses");
     }
@@ -91,8 +117,7 @@ class Client {
   }
 
   bool handshake() {
-    auto channel =
-        grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
+    auto channel = grpc::CreateChannel(address_, grpc::InsecureChannelCredentials());
     svc_stub_ = Svc::NewStub(channel);
 
     ctx_ = std::make_unique<ClientContext>();

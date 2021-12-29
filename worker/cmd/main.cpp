@@ -1,69 +1,81 @@
 #include <chrono>
 #include <csignal>
+#include <memory>
 #include <string>
 #include <thread>
-#include <vector>
 
-#include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/convert.hpp"
-#include "common/utils/include/logger.hpp"
 #include "worker/include/ipc.hpp"
-#include "worker/include/libs_registry.hpp"
 #include "worker/include/worker_client.hpp"
 
-using abeille::common::ClientConfig;
 using abeille::worker::Client;
+using abeille::worker::IPC;
+using abeille::worker::Registry;
 
 bool shutdown = false;
-static constexpr const char LIBS_DIR_PATH[] = "worker/data/";
+std::shared_ptr<Registry> registry = nullptr;
+std::shared_ptr<IPC> ipc = nullptr;
+std::shared_ptr<Client> client = nullptr;
 
-struct WorkerClientWrapper {
-  Client worker_client;
-};
+void onShutdown() {
+  client->Shutdown();
+}
 
-void signalHandler(int signal) {
+void signalHandler(int signal) noexcept {
   shutdown = true;
 }
 
-void listenShutdown(WorkerClientWrapper &wrapper) {
+void listenShutdown() noexcept {
   while (!shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
-  wrapper.worker_client.Shutdown();
+  onShutdown();
+}
+
+error setup(char *argv[]) noexcept {
+  std::string worker_config_path = argv[1];
+  registry = std::make_shared<Registry>();
+  error err = registry->Init(worker_config_path);
+  if (!err.ok()) {
+    return err;
+  }
+
+  ipc = std::make_shared<IPC>(registry);
+  err = ipc->Run();
+  if (!err.ok()) {
+    return err;
+  }
+
+  std::string client_config_path = argv[2];
+  client = std::make_shared<Client>(registry, ipc);
+  err = client->Init(client_config_path);
+  if (!err.ok()) {
+    return err;
+  }
+
+  return error();
+}
+
+void run() noexcept {
+  std::thread([&] { client->Run(); }).detach();
 }
 
 int main(int argc, char *argv[]) {
-  if (argc != 2) {
-    std::cout << "expected [config path]" << std::endl;
+  if (argc != 3) {
+    std::cout << "expected [worker config] and [client config]" << std::endl;
     return -1;
   }
 
-  abeille::worker::LibsRegistry::Instance().SetLibsDirPath(LIBS_DIR_PATH);
-  error err = abeille::worker::IPC::Instance().Run();
-  if (!err.ok()) {
-    LOG_ERROR(err);
-    return -1;
-  }
-
-  std::string config_path = argv[1];
-  err = ClientConfig::Instance().Init(config_path);
+  error err = setup(argv);
   if (!err.ok()) {
     std::cout << err.what() << std::endl;
     return -1;
   }
 
-  WorkerClientWrapper wrapper;
-  err = wrapper.worker_client.SetClusterAddresses(
-      ClientConfig::Instance().cluster_addresses);
-  if (!err.ok()) {
-    std::cout << err.what() << std::endl;
-    return -1;
-  }
-
-  std::thread([&] { wrapper.worker_client.Run(); }).detach();
+  run();
 
   std::signal(SIGINT, signalHandler);
-  std::thread(listenShutdown, std::ref(wrapper)).join();
+  std::thread(listenShutdown).join();
 
   return 0;
 }

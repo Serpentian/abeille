@@ -1,4 +1,4 @@
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 
 #include <google/protobuf/util/json_util.h>
 
@@ -45,21 +45,22 @@ void Config::protoInit(const RaftConfig &proto) noexcept {
   worker_address_ = proto.worker_address();
   id_ = address2uint(raft_address_);
 
-  /*
   LOG_DEBUG("%s\n%s\n%s", raft_address_.c_str(),
             user_address_.c_str(), worker_address_.c_str());
-            */
 
-  auto peers = proto.peers();
-  peers_ = std::vector<std::string>(peers.begin(), peers.end());
-  std::remove_if(peers_.begin(), peers_.end(),
-                 [this](std::string &str) { return str == raft_address_; });
+  peers_ = std::vector<std::string>(proto.peers().begin(), proto.peers().end());
+  std::unique(peers_.begin(), peers_.end());
+  // implementation of std::erase from c++20
+  auto it = std::remove(peers_.begin(), peers_.end(), raft_address_);
+  peers_.erase(it, peers_.end());
 
+  /*
   std::cout << "Launching node with peers: ";
   for (auto x : peers_) {
     std::cout << x << ' ';
   }
   std::cout << std::endl;
+  */
 
   // if snapshot name, assuming snapshot was set with cma
   if (!snapshot_to.empty()) {

@@ -12,32 +12,36 @@
 #include "common/utils/include/convert.hpp"
 
 namespace abeille {
-namespace cli {
+namespace common {
 
 static constexpr const char HELP_COMMAND[] = "help";
 static constexpr const char EXIT_COMMAND[] = "exit";
 
 class CLI {
  public:
-  using args_type = const std::vector<std::string> &;
-  using handler = std::function<std::string(args_type)>;
-  using handlers_map = std::unordered_map<std::string, handler>;
-  using handlers_helper = std::vector<std::pair<std::string, std::string>>;
+  struct Helper {
+    std::string command;
+    std::string description;
+  };
 
-  CLI(const handlers_map &handlers, const handlers_helper &helper) noexcept;
+  using args_type = const std::vector<std::string> &;
+  using handlers_helpers = std::vector<Helper>;
+
+  void SetHelpers(handlers_helpers &&helpers) noexcept;
 
   bool Process(std::string &line);
+  virtual std::string CommandHandler(args_type args) noexcept = 0;
 
   virtual void Help() const noexcept;
   virtual void Exit() noexcept;
 
- private:
+ protected:
   bool exit_ = false;
-  handlers_map handlers_;
-  handlers_helper helper_;
+  handlers_helpers helpers_;
+  size_t max_command_size_ = 0;
 };
 
-}  // namespace cli
+}  // namespace common
 }  // namespace abeille
 
 #endif  // CLI_HPP_

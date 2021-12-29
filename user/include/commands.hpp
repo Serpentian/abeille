@@ -1,35 +1,34 @@
 #ifndef ABEILLE_USER_COMMANDS_HPP_
 #define ABEILLE_USER_COMMANDS_HPP_
 
-#include "common/client_config/include/client_config.hpp"
 #include "common/utils/include/cli.hpp"
+#include "user/include/api.hpp"
 #include "user/include/user_client.hpp"
 
-using abeille::cli::CLI;
-using abeille::common::ClientConfig;
+using abeille::common::CLI;
 using abeille::user::Client;
+
+#include <memory>
 
 namespace abeille {
 namespace user {
-namespace commands {
 
-static constexpr const char SHARED_LIBRARY_FILEPATH[] = "build/user/libtask.so";
+class CLIImpl : public CLI {
+ public:
+  explicit CLIImpl(std::shared_ptr<APIImpl> api_) noexcept;
 
-struct Wrapper {
-  Wrapper() noexcept;
-  void RunUserClient();
+  std::string CommandHandler(args_type args) noexcept override;
 
-  CLI::handlers_map handlers;
-  CLI::handlers_helper helper;
+  std::string UploadTaskData(args_type args) noexcept;
+  std::string UploadTaskDataDir(args_type args) noexcept;
 
-  inline static Client user_client;
+ private:
+  error uploadTaskData(const std::string &filepath) noexcept;
+
+ private:
+  std::shared_ptr<APIImpl> api_;
 };
 
-std::string UploadData(CLI::args_type args);
-
-std::string Status(CLI::args_type args);
-
-}  // namespace commands
 }  // namespace user
 }  // namespace abeille
 

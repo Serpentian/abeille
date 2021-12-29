@@ -1,5 +1,5 @@
-#ifndef ABEILLE_CONFIG_H
-#define ABEILLE_CONFIG_H
+#ifndef ABEILLE_RAFT_CONFIG_HPP_
+#define ABEILLE_RAFT_CONFIG_HPP_
 
 #include <fstream>
 #include <memory>
@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "common/config/proto/config.pb.h"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/logger.hpp"
 #include "common/utils/include/types.hpp"
@@ -77,4 +78,4 @@ class Config {
 }  // namespace raft
 }  // namespace abeille
 
-#endif  // ABEILLE_CONFIG_H
+#endif  // ABEILLE_RAFT_CONFIG_HPP_

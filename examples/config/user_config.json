@@ -1,0 +1,4 @@
+{
+  "task_results_dir": "examples/user_data/results",
+  "shared_lib_filepath": "build/user/libtask.so"
+}

@@ -11,6 +11,7 @@
 #include "common/utils/include/types.hpp"
 #include "raft/core/include/core.hpp"
 using namespace google::protobuf::util;
+using namespace std::chrono_literals;
 
 namespace abeille {
 namespace raft {
@@ -31,7 +32,8 @@ void RaftConsensus::Run() noexcept {
   raft_pool_->Run();
   state_machine_->Run();
   timer_thread_ = std::thread(&RaftConsensus::timerThreadMain, this);
-  LOG_INFO("RaftConsensus for server %lu was started", id_);
+  LOG_INFO("RaftConsensus for server %s was started",
+           uint2address(id_).c_str());
 }
 
 void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
@@ -40,9 +42,11 @@ void RaftConsensus::AppendEntry(const Entry &entry) noexcept {
 }
 
 void RaftConsensus::stepDown(uint64_t new_term) {
+  /*
   if (state_ == State::CANDIDATE) {
-    LOG_DEBUG("Stepping down from CANDIDATE to FOLLOWER");
+    LOG_INFO("Stepping down from CANDIDATE to FOLLOWER");
   }
+  */
 
   if (current_term_ < new_term) {
     LOG_INFO("Stepping down to %lu", new_term);
@@ -77,8 +81,8 @@ void RaftConsensus::timerThreadMain() {
       startNewElection();
     }
 
-    raft_state_changed_.wait_until(lock_guard, start_new_election_at_,
-                                   [this]() { return shutdown_; });
+    raft_state_changed_.wait_until(lock_guard, start_new_election_at_);
+    // [this]() { return shutdown_; });
   }
 }
 
@@ -89,6 +93,15 @@ void RaftConsensus::Shutdown() noexcept {
 
     raft_pool_->Shutdown();
     LOG_INFO("Raft pool was shutted down");
+
+    if (state_machine_->IsSnapshotting()) {
+      LOG_WARN(
+          "State machine is snapshotting."
+          "Cannot send snapshot right now. Waiting...");
+      while (state_machine_->IsSnapshotting()) {
+        std::this_thread::sleep_for(RPC_DEADLINE_);
+      }
+    }
 
     state_machine_->Shutdown();
     LOG_INFO("State machine was shutted down");
@@ -110,9 +123,9 @@ void RaftConsensus::Shutdown() noexcept {
 }
 
 void RaftConsensus::resetElectionTimer() {
-  // election timeout is 300 - 900 ms
+  // election timeout is 150 - 300 ms
   uint64_t rand_duration =
-      rand() % (2 * ELECTION_TIMEOUT_.count()) + ELECTION_TIMEOUT_.count();
+      rand() % (ELECTION_TIMEOUT_.count()) + ELECTION_TIMEOUT_.count();
   std::chrono::milliseconds duration(rand_duration);
   start_new_election_at_ = Clock::now() + duration;
   raft_state_changed_.notify_all();
@@ -132,7 +145,7 @@ void RaftConsensus::startNewElection() {
   if (leader_id_ > 0) {
     LOG_INFO(
         "Starting election in term %lu (haven't heard from leader %lu lately",
-        current_term_ + 1, leader_id_);
+        current_term_ + 1, uint2address(leader_id_).c_str());
   } else if (state_ == State::CANDIDATE) {
     LOG_INFO("Starting election in term %lu (previous term %lu timed out)",
              current_term_ + 1, current_term_);
@@ -182,13 +195,10 @@ void RaftConsensus::advanceCommitIndex() {
 
 void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   assert(state_ == State::LEADER);
-  // LOG_DEBUG("Appending entry to %lu peer...", peer.id_);
+  // LOG_DEBUG("Appending entry to %lu peer...",
+  // uint2address(peer.id_).c_str());
 
   if (log_->StartIndex() > peer.next_index_) {
-    /*
-    LOG_DEBUG("Peer: %zu, LogLast: %lu, LogStart: %lu, PeerNext: %zu", peer.id_,
-              log_->LastIndex(), log_->StartIndex(), peer.next_index_);
-              */
     installSnapshot(lck, peer);
     return;
   }
@@ -198,7 +208,13 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   if (prev_log_idx == 0) {
     prev_log_term = 0;
   } else if (prev_log_idx >= log_->StartIndex()) {
-    prev_log_term = (*log_)[prev_log_idx].term();
+    if (log_->HasEntryWith(prev_log_idx)) {
+      prev_log_term = (*log_)[prev_log_idx].term();
+    } else {
+      installSnapshot(lck, peer);
+      return;
+    }
+
   } else if (prev_log_idx == state_machine_->GetSnapshotIndex()) {
     prev_log_term = state_machine_->GetSnapshotTerm();
   } else {
@@ -225,7 +241,8 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   AppendEntryResponse response;
   grpc::ClientContext context;
-  TimePoint start = Clock::now();
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
+  TimePoint now = Clock::now();
 
   lck.unlock();
   grpc::Status status = peer.stub_->AppendEntry(&context, request, &response);
@@ -233,12 +250,24 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   request.release_entry();
 
-  /*
-   * // maybe not init?
+  // if cannot communicate for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("appendEntry failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
+  }
+
   if (!status.ok()) {
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
     return;
   }
-  */
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
+  }
 
   if (current_term_ != request.term() || peer.exiting_) {
     return;
@@ -250,7 +279,7 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
     stepDown(response.term());
 
   } else {
-    peer.next_heartbeat_time_ = start + HEARTBEAT_PERIOD_;
+    peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
 
     if (response.success()) {
@@ -272,16 +301,31 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   RequestVoteResponse response;
   grpc::ClientContext context;
-  // context.set_deadline(std::chrono::system_clock::time_point::max());
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
+  TimePoint now = Clock::now();
 
-  // grpc::Status status = grpc::Status::CANCELLED;
   lck.unlock();
   auto status = peer.stub_->RequestVote(&context, request, &response);
   lck.lock();
 
+  // if cannot communicate
+  // for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("requestVote failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
+  }
+
   if (!status.ok()) {
-    // LOG_ERROR("%s", status.error_message().c_str());
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
     return;
+  }
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
   }
 
   if (current_term_ != request.term() || state_ != State::CANDIDATE ||
@@ -297,14 +341,33 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
     if (response.vote_granted()) {
       peer.have_vote_ = true;
       raft_state_changed_.notify_all();
-      if (raft_pool_->MajorityVotes()) becomeLeader();
-    } else
-      LOG_INFO("RequestVote was declined");
+      if (raft_pool_->MajorityVotes()) {
+        becomeLeader();
+      }
+
+    } else {
+      // LOG_INFO("RequestVote was declined by %s",
+      //         uint2address(peer.id_).c_str());
+      peer.prorogue_for_ = now + ELECTION_TIMEOUT_;
+    }
   }
 }
 
 void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
                                     Peer &peer) {
+  if (state_machine_->IsSnapshotting()) {
+    lck.unlock();
+
+    LOG_WARN(
+        "State machine is snapshotting. "
+        "Cannot send snapshot right now. Waiting...");
+    while (state_machine_->IsSnapshotting()) {
+      std::this_thread::sleep_for(RPC_DEADLINE_);
+    }
+
+    lck.lock();
+  }
+
   Index snapshot_idx = state_machine_->GetSnapshotIndex();
   Term snapshot_term = state_machine_->GetSnapshotTerm();
   auto snapshot(state_machine_->GetSnapshot());
@@ -323,8 +386,9 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
 
   // execute rpc
   grpc::ClientContext context;
+  context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
   InstallSnapshotResponse response;
-  TimePoint start = Clock::now();
+  TimePoint now = Clock::now();
   // LOG_DEBUG("Sending snapshot to %lu peer", peer.id_);
   lck.unlock();
   grpc::Status status =
@@ -332,12 +396,27 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
   lck.lock();
   request.release_snapshot();
 
-  /*
-  if (!status.ok()) {
-    LOG_ERROR(status.error_message().c_str());
+  // if cannot communicate
+  // for logging purposes
+  if (!status.ok() && peer.failed_rpc_num_ == 0) {
+    LOG_WARN("installSnapshot failed: Unable to communicate with %s",
+             uint2address(peer.id_).c_str());
   }
-  */
 
+  if (!status.ok()) {
+    ++peer.failed_rpc_num_;
+    peer.prorogue_for_ = now + FAILURE_PROROGUE_;
+    return;
+  }
+
+  // Success rpc
+  if (peer.failed_rpc_num_ != 0) {
+    // LOG_DEBUG("RPC to peer %s succeeded after %lu failures",
+    //           uint2address(peer.id_).c_str(), peer.failed_rpc_num_);
+    peer.failed_rpc_num_ = 0;
+  }
+
+  // Processing response
   if (current_term_ != request.term() || peer.exiting_) {
     return;
   }
@@ -348,13 +427,13 @@ void RaftConsensus::installSnapshot(std::unique_lock<std::mutex> &lck,
     stepDown(response.term());
 
   } else if (response.success()) {
-    peer.next_heartbeat_time_ = start + HEARTBEAT_PERIOD_;
+    peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
     peer.match_index_ = snapshot_idx;
     peer.next_index_ = snapshot_idx + 1;
     advanceCommitIndex();
   } else {
-    // LOG_WARN("InstallSnapshot to %lu was unsuccessfull", peer.id_);
+    LOG_WARN("InstallSnapshot to %lu was unsuccessfull", peer.id_);
   }
 }
 
@@ -363,32 +442,39 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
   ++num_peers_threads_;
 
   std::unique_lock<std::mutex> lock_guard(mutex_);
-  TimePoint wait_until = TimePoint::min();
 
   // issue RPC or sleeps on the cv
   while (!peer->exiting_) {
     TimePoint now = Clock::now();
-    switch (state_) {
-      case State::FOLLOWER:
-        wait_until = TimePoint::max();
-        break;
+    TimePoint wait_until = TimePoint::min();
 
-      case State::CANDIDATE:
-        if (!peer->vote_request_done_) {
-          requestVote(lock_guard, *peer);
-        } else {
+    if (peer->prorogue_for_ > now) {
+      wait_until = peer->prorogue_for_;
+
+    } else {
+      switch (state_) {
+        case State::FOLLOWER:
           wait_until = TimePoint::max();
-        }
-        break;
+          break;
 
-      case State::LEADER:
-        if (log_->LastIndex() > peer->match_index_ ||
-            peer->next_heartbeat_time_ <= now) {
-          appendEntry(lock_guard, *peer);
-        } else {
-          wait_until = peer->next_heartbeat_time_;
-        }
-        break;
+        case State::CANDIDATE:
+          if (!peer->vote_request_done_) {
+            requestVote(lock_guard, *peer);
+          } else {
+            wait_until = TimePoint::max();
+          }
+
+          break;
+
+        case State::LEADER:
+          if (peer->next_heartbeat_time_ <= now) {
+            appendEntry(lock_guard, *peer);
+          } else {
+            wait_until = peer->next_heartbeat_time_;
+          }
+
+          break;
+      }
     }
 
     raft_state_changed_.wait_until(lock_guard, wait_until);
@@ -420,7 +506,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved AppendEntry with %lu term\n",
-             "Our term is %lu. Updating term...", msg->term(), current_term_);
+             "My term is %lu. Updating term...", msg->term(), current_term_);
     // Our term will be updated in stepDown
     resp->set_term(msg->term());
   }
@@ -478,7 +564,8 @@ Term RaftConsensus::getLastLogTerm() noexcept {
 void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                                       RequestVoteResponse *resp) {
   std::lock_guard<std::mutex> lockGuard(mutex_);
-  LOG_INFO("RequestVote from candidate %lu was recieved", msg->candidate_id());
+  // LOG_INFO("RequestVote from candidate %lu was recieved",
+  //         uint2address(msg->candidate_id()).c_str());
   Term last_term = getLastLogTerm();
 
   bool is_ok = (msg->last_log_term() > last_term ||
@@ -486,7 +573,8 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
                  msg->last_log_entry() >= log_->LastIndex()));
 
   if (hold_election_for > Clock::now()) {
-    LOG_INFO("Rejecting RequestVote... Heard from a leader recently\n");
+    LOG_INFO("Rejecting RequestVote from %lu ... Heard from a leader recently",
+             uint2address(msg->candidate_id()).c_str());
     resp->set_term(current_term_);
     resp->set_vote_granted(false);
     return;
@@ -498,7 +586,7 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
   }
 
   if (msg->term() == current_term_ && is_ok && !voted_for_) {
-    LOG_INFO("Voting for %lu", msg->candidate_id());
+    LOG_INFO("Voting for [%s]", uint2address(msg->candidate_id()).c_str());
     stepDown(current_term_);
     resetElectionTimer();
     voted_for_ = msg->candidate_id();
@@ -510,7 +598,8 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
 
 void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
                                           InstallSnapshotResponse *resp) {
-  LOG_INFO("Install snapshot from %lu was recieved", msg->leader_id());
+  LOG_INFO("Install snapshot from [%s] was recieved",
+           uint2address(msg->leader_id()).c_str());
   std::lock_guard<std::mutex> lockGuard(mutex_);
 
   resp->set_term(current_term_);
@@ -535,18 +624,40 @@ void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,
   // Record LeaderId
   if (leader_id_ == 0) {
     leader_id_ = msg->leader_id();
-    LOG_INFO("All heil new leader %lu", leader_id_);
+    LOG_INFO("All heil new leader [%s]", uint2address(leader_id_).c_str());
+  }
+
+  if (state_machine_->IsSnapshotting()) {
+    LOG_WARN("State machine is snapshotting. Cannot accept snapshot");
+    return;
+  }
+
+  auto status = state_machine_->SaveSnapshot(msg->snapshot());
+  if (!status.ok()) {
+    LOG_ERROR("Unsuccessful snapshot saving");
+    return;
+  } else {
+    LOG_INFO("Snapshot was saved successfully");
   }
 
   if (log_->HasEntryWith(msg->snapshot().last_index(),
                          msg->snapshot().last_term())) {
-    state_machine_->SaveSnapshot(msg->snapshot());
+    size_t count = log_->DropBefore(msg->snapshot().last_index() + 1);
+    if (count) {
+      LOG_INFO("Dropped %zu entries from log", count);
+    }
+
     return;
   }
 
-  log_->DropBefore(msg->snapshot().last_index() + 1);
-  state_machine_->SaveSnapshot(msg->snapshot());
+  size_t count = log_->Discard();
+  if (count) {
+    LOG_INFO("Discarded %zu entries from log", count);
+  }
+
   state_machine_->Reset(msg->snapshot());
+  log_->SetStartIndex(msg->snapshot().last_index() + 1);
+  LOG_INFO("Last index of log now is %lu", log_->LastIndex());
   resp->set_success(true);
 }
 

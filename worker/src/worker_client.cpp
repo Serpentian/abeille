@@ -4,15 +4,17 @@
 
 #include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
-#include "worker/include/libs_registry.hpp"
-#include "worker/model/proto/ipc.pb.h"
+#include "worker/proto/ipc.pb.h"
 
 using grpc::ClientContext;
 using grpc::Status;
-using IPC::Request;
 
 namespace abeille {
 namespace worker {
+
+Client::Client(std::shared_ptr<Registry> registry,
+               std::shared_ptr<IPC> ipc) noexcept
+    : registry_(registry), ipc_(ipc) {}
 
 void Client::CommandHandler(const ConnResp &resp) {
   error err;
@@ -51,14 +53,14 @@ error Client::handleCommandProcess(const ConnResp &resp) {
     return error("empty task data");
   }
 
-  error err = LibsRegistry::Instance().SaveLibrary(resp.task_id().client_id(),
-                                                   resp.lib());
+  error err = registry_->SaveLibrary(resp.task_id().client_id(), resp.lib());
   if (!err.ok()) {
     return err;
   }
 
-  std::thread(&Client::processTaskData, this, resp.task_id(), resp.task_data())
-      .detach();
+  // TODO: make something more elegant and async
+  processTaskData(resp.task_id(), resp.task_data());
+
   return error();
 }
 
@@ -101,13 +103,13 @@ error Client::handleStatusCompleted(ConnReq &req) {
 }
 
 void Client::processTaskData(const TaskID &task_id, const Bytes &task_data) {
-  Request req;
+  IPCRequest req;
   req.set_user_id(task_id.client_id());
   req.set_data(task_data);
 
   Bytes task_result;
   LOG_INFO("process task data via IPC...");
-  error err = IPC::Instance().ProcessTask(req, task_result);
+  error err = ipc_->ProcessTask(req, task_result);
   if (!err.ok()) {
     LOG_ERROR(err);
   }

@@ -1,12 +1,19 @@
 #include "common/utils/include/cli.hpp"
 
-namespace abeille {
-namespace cli {
+#include <algorithm>
 
-CLI::CLI(const handlers_map &handlers, const handlers_helper &helper) noexcept
-    : handlers_(handlers), helper_(helper) {
-  helper_.push_back({HELP_COMMAND, "lists available functions"});
-  helper_.push_back({EXIT_COMMAND, "terminates the programm"});
+namespace abeille {
+namespace common {
+
+void CLI::SetHelpers(handlers_helpers &&helpers) noexcept {
+  helpers_ = helpers;
+  helpers_.push_back({HELP_COMMAND, "lists available functions"});
+  helpers_.push_back({EXIT_COMMAND, "terminates the programm"});
+  for (const auto &helper : helpers_) {
+    if (helper.command.size() > max_command_size_) {
+      max_command_size_ = helper.command.size();
+    }
+  }
 }
 
 bool CLI::Process(std::string &line) {
@@ -22,21 +29,16 @@ bool CLI::Process(std::string &line) {
   } else if (command == EXIT_COMMAND) {
     Exit();
   } else {
-    auto it = handlers_.find(command);
-    if (it != handlers_.end()) {
-      std::cout << it->second(args) << std::endl;
-    } else {
-      std::cout << "cli: command not found: " << command << std::endl;
-    }
+    std::cout << CommandHandler(args) << std::endl;
   }
 
   return exit_;
 }
 
 void CLI::Help() const noexcept {
-  for (const auto &value : helper_) {
-    std::cout << "-- " << std::left << std::setw(50) << value.first
-              << value.second << std::endl;
+  for (const auto &value : helpers_) {
+    std::cout << "-- " << std::left << std::setw((3 * max_command_size_) / 2);
+    std::cout << value.command << value.description << std::endl;
   }
 }
 
@@ -44,5 +46,5 @@ void CLI::Exit() noexcept {
   exit_ = true;
 }
 
-}  // namespace cli
+}  // namespace common
 }  // namespace abeille

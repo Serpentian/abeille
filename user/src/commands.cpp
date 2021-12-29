@@ -2,87 +2,91 @@
 
 #include <google/protobuf/util/json_util.h>
 
-#include <exception>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 
 #include "common/errors/include/errors.hpp"
+#include "common/utils/include/convert.hpp"
 #include "common/utils/include/logger.hpp"
 #include "user/include/registry.hpp"
 #include "user/include/task.hpp"
-#include "user/model/proto/task.pb.h"
+#include "user/proto/task.pb.h"
 
 namespace abeille {
 namespace user {
-namespace commands {
 
-using google::protobuf::util::JsonStringToMessage;
-
-Wrapper::Wrapper() noexcept {
-  handlers = {{"ud", UploadData}, {"status", Status}};
-  helper = {{"ud <filepath>",
-             "uploads data from the <filepath> to abeille (json format with "
-             "accordance to the proto file)"},
-            {"status", "prints current status of all tasks"}};
+CLIImpl::CLIImpl(std::shared_ptr<APIImpl> api) noexcept : api_(api) {
+  handlers_helpers helpers = {{"ud <filepath>", "uploads data from <filepath> to the raft cluster"},
+                              {"udd <dirpath>", "uploads data from <dirpath> to the raft cluster"}};
+  SetHelpers(std::move(helpers));
 }
 
-std::string UploadData(CLI::args_type args) {
+std::string CLIImpl::CommandHandler(args_type args) noexcept {
+  std::string command = args[0];
+  if (command == "ud") {
+    return UploadTaskData(args);
+  } else if (command == "udd") {
+    return UploadTaskDataDir(args);
+  }
+
+  return "command not found";
+}
+
+std::string CLIImpl::UploadTaskData(args_type args) noexcept {
   if (args.size() != 2) {
     return "invalid usage";
   }
 
-  // try to open the provided file
   std::string filepath = args[1];
-  std::ifstream file(filepath);
-  if (!file.good()) {
-    return "failed to open the file";
-  }
-
-  // get the string representation of the file
-  std::stringstream input;
-  input << file.rdbuf();
-
-  // and convert it into the proto message
-  Task::Data task_data;
-  auto status = JsonStringToMessage(input.str(), &task_data);
-  if (!status.ok()) {
-    return status.message().as_string();
-  }
-
-  std::ifstream lib_file(SHARED_LIBRARY_FILEPATH);
-  if (!lib_file.good()) {
-    return "failed to open the lib file";
-  }
-  std::stringstream lib_stream;
-  lib_stream << lib_file.rdbuf();
-
-  error err =
-      Wrapper::user_client.UploadData(task_data, filepath, lib_stream.str());
+  error err = uploadTaskData(filepath);
   if (!err.ok()) {
     return err.what();
   }
 
-  return "successfully uploaded the data";
+  return "successfully uploaded task data";
 }
 
-std::string Status(CLI::args_type args) {
-  if (Registry::Instance().task_results.empty()) {
-    return "no tasks were uploaded yet";
+std::string CLIImpl::UploadTaskDataDir(args_type args) noexcept {
+  if (args.size() != 2) {
+    return "invalid usage";
   }
 
-  auto it = Registry::Instance().task_results.begin();
-  auto end = Registry::Instance().task_results.end();
-
-  std::stringstream sstream;
-  while (it != end) {
-    sstream << it->first << ": " << TaskResultAsString(it->second) << std::endl;
-    ++it;
+  std::string dirpath = args[1];
+  if (!std::filesystem::is_directory(dirpath)) {
+    return "invalid path to a directory";
   }
 
-  return sstream.str();
+  std::filesystem::directory_iterator dir(dirpath);
+  for (const auto &file : dir) {
+    if (!file.is_regular_file()) {
+      continue;
+    }
+
+    error err = uploadTaskData(file.path());
+    if (!err.ok()) {
+      return err.what();
+    }
+  }
+
+  return "successfully uploaded task data directory";
 }
 
-}  // namespace commands
+error CLIImpl::uploadTaskData(const std::string &filepath) noexcept {
+  std::string task_data;
+  error err = GetFileData(filepath, task_data);
+  if (!err.ok()) {
+    return err;
+  }
+
+  std::string filename = std::filesystem::path(filepath).filename();
+  err = api_->UploadTaskData(filename, task_data);
+  if (!err.ok()) {
+    return err;
+  }
+
+  return error();
+}
+
 }  // namespace user
 }  // namespace abeille

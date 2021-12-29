@@ -1,34 +1,30 @@
 #ifndef ABEILLE_WORKER_IPC_HPP_
 #define ABEILLE_WORKER_IPC_HPP_
 
+#include <memory>
+
 #include "common/errors/include/errors.hpp"
 #include "common/utils/include/types.hpp"
 #include "worker/include/fd.hpp"
-#include "worker/model/proto/ipc.pb.h"
+#include "worker/include/registry.hpp"
+#include "worker/proto/ipc.pb.h"
 
-using IPC::Request;
 using namespace abeille::worker::fd;
-
-enum class IPCCommand { GetExecutorsPipe };
 
 namespace abeille {
 namespace worker {
 
-enum class IPCCommand { GetExecutorsPipe };
+enum class IPCCommand { CreateMayfly };
 
 class IPC {
  public:
-  static IPC &Instance() {
-    static IPC instance;
-    return instance;
-  }
-
+  explicit IPC(std::shared_ptr<Registry> registry) noexcept;
   ~IPC() noexcept;
 
   error Run();
   void Shutdown() noexcept;
 
-  error ProcessTask(const Request &request, Bytes &response);
+  error ProcessTask(const IPCRequest &request, Bytes &response);
 
  private:
   error runManagerJob();
@@ -43,6 +39,8 @@ class IPC {
   BidirectionalPipes mayfly_stream_;
 
   bool shutdown_ = false;
+
+  std::shared_ptr<Registry> registry_ = nullptr;
 };
 
 }  // namespace worker

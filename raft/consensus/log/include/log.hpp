@@ -8,7 +8,7 @@
 #include "common/errors/include/errors.hpp"
 #include "common/rpc/proto/abeille.grpc.pb.h"
 #include "common/utils/include/types.hpp"
-#include "raft/config/include/config.hpp"
+#include "raft/core/include/config.hpp"
 
 namespace abeille {
 namespace raft {
@@ -25,18 +25,21 @@ class Log {
   Log() noexcept = default;
   ~Log() noexcept = default;
 
-  // If no lock, collisions occured
   Index LastIndex() const noexcept;
   Index StartIndex() const noexcept;
   // May throw exception if index == 0 || index > LastIndex()
+  size_t Size() const noexcept;
   EntryConstReference operator[](Index pos) const;
-  bool HasEntryWith(Index idx, Term term) const noexcept;
 
-  // lock_guard
+  // These one needs the guard. Segv otherwise
+  bool HasEntryWith(Index idx, Term term = 0) noexcept;
+
+  // Modifiers. Lock_guard is mandatory here
   size_t DropAfter(Index index) noexcept;
   void Append(EntryConstReference entry) noexcept;
-  void Discard() noexcept;
+  size_t Discard() noexcept;
   size_t DropBefore(Index idx) noexcept;
+  void SetStartIndex(Index idx) noexcept;
 
  private:
   // fast index acess & ability to pop from back and front
