@@ -15,7 +15,7 @@ error APIImpl::UploadTaskData(const std::string &filename, const std::string &js
   Task::Data task_data;
   auto status = JsonStringToMessage(json, &task_data);
   if (!status.ok()) {
-    return error(status.message().as_string());
+    return error(std::string(status.message()));
   }
 
   error err = client_->UploadData(filename, task_data.SerializeAsString());

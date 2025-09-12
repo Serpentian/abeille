@@ -40,7 +40,7 @@ find_program(CMAKE_CXX_CPPCHECK cppcheck)
       "-i proto" "--suppress=preprocessorErrorDirective"
       "common" "raft" "user" "worker"
     )
-      
+
     add_custom_target(cppcheck
       COMMAND ${CMAKE_CXX_CPPCHECK}
       WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}

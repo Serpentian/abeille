@@ -23,7 +23,7 @@ error Registry::Init(const std::string &filepath) noexcept {
   WorkerConfig worker_config;
   auto status = JsonStringToMessage(data, &worker_config);
   if (!status.ok()) {
-    return error(status.message().as_string());
+    return error(std::string(status.message()));
   }
 
   SetLibsDirectory(worker_config.libs_dir());

@@ -43,7 +43,7 @@ class Client {
     ClientConfig client_config;
     auto status = JsonStringToMessage(data, &client_config);
     if (!status.ok()) {
-      return error(status.message().as_string());
+      return error(std::string(status.message()));
     }
 
     auto cluster_addresses = Repeated2Vec(client_config.cluster_addresses());

@@ -12,7 +12,7 @@ using abeille::worker::Client;
 using abeille::worker::IPC;
 using abeille::worker::Registry;
 
-bool shutdown = false;
+bool is_shutdown = false;
 std::shared_ptr<Registry> registry = nullptr;
 std::shared_ptr<IPC> ipc = nullptr;
 std::shared_ptr<Client> client = nullptr;
@@ -22,11 +22,11 @@ void onShutdown() {
 }
 
 void signalHandler(int signal) noexcept {
-  shutdown = true;
+  is_shutdown = true;
 }
 
 void listenShutdown() noexcept {
-  while (!shutdown) {
+  while (!is_shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
   onShutdown();

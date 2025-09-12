@@ -16,7 +16,7 @@ using abeille::user::Client;
 using abeille::user::CLIImpl;
 using abeille::user::Registry;
 
-bool shutdown = false;
+bool is_shutdown = false;
 std::shared_ptr<Registry> registry = nullptr;
 std::shared_ptr<Client> client = nullptr;
 std::shared_ptr<APIImpl> api = nullptr;
@@ -27,11 +27,11 @@ void onShutdown() {
 }
 
 void signalHandler(int signal) {
-  shutdown = true;
+  is_shutdown = true;
 }
 
 void listenShutdown() {
-  while (!shutdown) {
+  while (!is_shutdown) {
     std::this_thread::sleep_for(std::chrono::seconds(2));
   }
   onShutdown();
@@ -39,14 +39,14 @@ void listenShutdown() {
 
 void runCLI() {
   std::string line;
-  while (!shutdown && !linenoise::Readline("abeille> ", line)) {
+  while (!is_shutdown && !linenoise::Readline("abeille> ", line)) {
     bool exit = cli->Process(line);
     if (exit) {
       break;
     }
     linenoise::AddHistory(line.c_str());
   }
-  shutdown = true;
+  is_shutdown = true;
 }
 
 error setup(char *argv[]) noexcept {
@@ -73,7 +73,7 @@ error setup(char *argv[]) noexcept {
 void run() noexcept {
   std::thread([&] {
     client->Run();
-    if (!shutdown) {
+    if (!is_shutdown) {
       runCLI();
     }
   }).detach();

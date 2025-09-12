@@ -20,17 +20,17 @@ using namespace abeille::raft;
 
 namespace abeille {
 
-static bool shutdown = false;
+static bool is_shutdown = false;
 static std::unique_ptr<Core> core_ptr = nullptr;
 static Config &config = Config::GetInstance();
 
 void signal_handler(int signal) {
-  shutdown = true;
+  is_shutdown = true;
 }
 
 void listen_shutdown() {
   while (true) {
-    if (shutdown) {
+    if (is_shutdown) {
       if (core_ptr) {
         core_ptr->Shutdown();
       }

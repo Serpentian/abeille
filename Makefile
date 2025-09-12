@@ -15,13 +15,13 @@ EXAMPLES_DIR:=examples
 CONFIG_DIR:=examples/config
 SNAPSHOTS_DIR:=${BUILD_DIR}/snapshots
 
-debug:
+debug: clean proto
 	cmake -B ${BUILD_DIR} ${CMAKE_DEBUG_FLAGS}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 	cp -r ${EXAMPLES_DIR} ${BUILD_DIR}
 	[ ! -d ${SNAPSHOTS_DIR} ] && mkdir -p ${SNAPSHOTS_DIR} || :
 
-build: clean proto user-proto
+build: clean proto
 	cmake -B ${BUILD_DIR}
 	make ${MAKE_FLAGS} -C ${BUILD_DIR} all
 

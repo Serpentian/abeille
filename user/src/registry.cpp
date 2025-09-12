@@ -23,7 +23,7 @@ error Registry::Init(const std::string &filepath) noexcept {
   UserConfig user_config;
   auto status = JsonStringToMessage(data, &user_config);
   if (!status.ok()) {
-    return error(status.message().as_string());
+    return error(std::string(status.message()));
   }
 
   SetTaskResultsDirectory(user_config.task_results_dir());
@@ -67,7 +67,7 @@ error Registry::SaveTaskResult(const std::string &filename,
   std::string json;
   auto status = MessageToJsonString(tr, &json);
   if (!status.ok()) {
-    return error(status.message().as_string());
+    return error(std::string(status.message()));
   }
 
   file << json;
