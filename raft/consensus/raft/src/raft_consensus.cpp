@@ -77,7 +77,7 @@ void RaftConsensus::timerThreadMain() {
   std::unique_lock<std::mutex> lock_guard(mutex_);
   resetElectionTimer();
   while (!shutdown_) {
-    if (Clock::now() >= start_new_election_at_) {
+    if (state_ != State::LEADER && Clock::now() >= start_new_election_at_) {
       startNewElection();
     }
 
@@ -195,8 +195,7 @@ void RaftConsensus::advanceCommitIndex() {
 
 void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
   assert(state_ == State::LEADER);
-  // LOG_DEBUG("Appending entry to %lu peer...",
-  // uint2address(peer.id_).c_str());
+  // LOG_DEBUG("Appending entry to %lu peer...", uint2address(peer.id_).c_str());
 
   if (log_->StartIndex() > peer.next_index_) {
     installSnapshot(lck, peer);
@@ -467,6 +466,7 @@ void RaftConsensus::peerThreadMain(std::shared_ptr<Peer> peer) {
           break;
 
         case State::LEADER:
+          // Do not ping self.
           if (peer->next_heartbeat_time_ <= now) {
             appendEntry(lock_guard, *peer);
           } else {
@@ -503,6 +503,9 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
     LOG_INFO("AppendEntry caller is stale");
     return;
   }
+
+  if (state_ == State::LEADER)
+    return;
 
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved AppendEntry with %lu term\n",
