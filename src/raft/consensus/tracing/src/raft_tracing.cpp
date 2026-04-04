@@ -1,4 +1,5 @@
 #include "raft/consensus/tracing/include/raft_tracing.hpp"
+#include "common/utils/include/convert.hpp"
 
 #include <cstdlib>
 #include <cstdio>
@@ -29,7 +30,7 @@ cJSON* make_u64(uint64_t value) {
 }
 
 std::string server_to_string(uint64_t id) {
-	return std::to_string(id);
+	return uint2address(id);
 }
 
 cJSON* make_server_or_nil(uint64_t id) {
