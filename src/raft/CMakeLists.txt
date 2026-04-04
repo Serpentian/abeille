@@ -4,5 +4,5 @@ add_subdirectory(consensus)
 add_subdirectory(task_manager)
 
 add_executable(abeille-raft cmd/src/main.cpp)
-target_include_directories(abeille-raft PUBLIC ${PROJECT_SOURCE_DIR})
+target_include_directories(abeille-raft PUBLIC ${ABEILLE_INCLUDE_ROOT})
 target_link_libraries(abeille-raft core)

@@ -11,5 +11,5 @@ add_executable(user_client
                 src/commands.cpp
                 src/user_client.cpp
 )
-target_include_directories(user_client PUBLIC ${PROJECT_SOURCE_DIR})
+target_include_directories(user_client PUBLIC ${ABEILLE_INCLUDE_ROOT})
 target_link_libraries(user_client PUBLIC task rpc utils linenoise config)

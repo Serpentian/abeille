@@ -67,10 +67,8 @@ elseif(NOT ENABLE_COVERAGE)
   add_compile_options("-O2")
 endif()
 
-add_subdirectory(common)
+set(ABEILLE_INCLUDE_ROOT ${PROJECT_SOURCE_DIR}/src)
 
-add_subdirectory(user)
-add_subdirectory(raft)
-add_subdirectory(worker)
+add_subdirectory(src)
 add_subdirectory(cpp-linenoise)
 

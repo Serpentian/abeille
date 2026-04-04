@@ -6,10 +6,10 @@ MAKE_FLAGS=-j$(shell nproc)
 
 CMAKE_CHECK_FLAGS=-DENABLE_DEBUG=ON -DENABLE_TESTS=OFF -DENABLE_CPPCHECK=ON -DENABLE_SANITIZERS=ON
 
-USER_PROTO_SRC_DIR:=user/proto
-WORKER_PROTO_SRC_DIR:=worker/proto
-COMMON_RPC_PROTO_SRC_DIR:=common/rpc/proto
-COMMON_CONFIG_PROTO_SRC_DIR:=common/config/proto
+USER_PROTO_SRC_DIR:=src/user/proto
+WORKER_PROTO_SRC_DIR:=src/worker/proto
+COMMON_RPC_PROTO_SRC_DIR:=src/common/rpc/proto
+COMMON_CONFIG_PROTO_SRC_DIR:=src/common/config/proto
 
 EXAMPLES_DIR:=examples
 CONFIG_DIR:=examples/config

@@ -10,5 +10,5 @@ add_executable(worker_client
   src/ipc.cpp
   proto/ipc.pb.cc
 )
-target_include_directories(worker_client PUBLIC ${PROJECT_SOURCE_DIR})
+target_include_directories(worker_client PUBLIC ${ABEILLE_INCLUDE_ROOT})
 target_link_libraries(worker_client PUBLIC rpc utils abstract_task)
