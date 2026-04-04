@@ -62,7 +62,19 @@ SendMultipleOnce(
 
 #### Следствие
 
-Трасса события `RequestVote` не соответствует предикату `RequestVote(i)` из спецификации, потому что в модели такие сообщения отсутствуют.
+По спецификации кандидат рассылает `RequestVoteRequest` только узлам из `Server
+\ {i}`. Собственный голос уже учитывается локально, поэтому self-RPC быть не
+должно.
+
+В реализации self-peer оставался в `peers`, из-за чего узел посылал
+`RequestVote` самому себе. Это не только расходится со спецификацией, но и
+может дважды учесть один и тот же голос:
+
+- первый раз — через `voted_for_ = id_`;
+- второй раз — через успешный ответ self-peer и `peer.have_vote_ = true`.
+
+Из-за этого кандидат мог набрать «кворум» раньше, чем получил реальные голоса
+от других узлов.
 
 ```
 <<"Failed matching the trace to (a prefix of) a behavior:", [messages |-> <<[op |-> "AddElementToBag", args |-> <<[mtype |-> "RequestVoteRequest", mterm |-> 1, mdest |-> "127.0.0.1:50050", mlastLogTerm |-> 0, mlastLogIndex |-> 0, msource |-> "127.0.0.1:50051"]>>, path |-> <<>>], [op |-> "AddElementToBag", args |-> <<[mtype |-> "RequestVoteRequest", mterm |-> 1, mdest |-> "127.0.0.1:50051", mlastLogTerm |-> 0, mlastLogIndex |-> 0, msource |-> "127.0.0.1:50051"]>>, path |-> <<>>], [op |-> "AddElementToBag", args |-> <<[mtype |-> "RequestVoteRequest", mterm |-> 1, mdest |-> "127.0.0.1:50052", mlastLogTerm |-> 0, mlastLogIndex |-> 0, msource |-> "127.0.0.1:50051"]>>, path |-> <<>>]>>, electionCtr |-> <<[op |-> "Add", args |-> <<1>>, path |-> <<>>]>>, currentTerm |-> <<[op |-> "Update", args |-> <<1>>, path |-> <<"127.0.0.1:50051">>]>>, state |-> <<[op |-> "Update", args |-> <<"Candidate">>, path |-> <<"127.0.0.1:50051">>]>>, votedFor |-> <<[op |-> "Update", args |-> <<"127.0.0.1:50051">>, path |-> <<"127.0.0.1:50051">>]>>, votesGranted |-> <<[op |-> "Clear", args |-> <<>>, path |-> <<"127.0.0.1:50051">>], [op |-> "AddElement", args |-> <<"127.0.0.1:50051">>, path |-> <<"127.0.0.1:50051">>]>>, event_args |-> <<"127.0.0.1:50051">>, event |-> "RequestVote", logger |-> "05053a2e-28f3-69d1-0004-00003d8e2565"], "TLA+ debugger breakpoint hit count 2">>  FALSE
