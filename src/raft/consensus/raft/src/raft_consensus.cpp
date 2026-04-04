@@ -585,11 +585,32 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   if (msg->term() < current_term_) {
     LOG_INFO("AppendEntry caller is stale");
+    if (tracer_) {
+      tracer_->RemoveAppendEntriesRequest(msg->leader_id(), id_, msg->term(),
+                                          msg->prev_log_index(),
+                                          msg->prev_log_term(),
+                                          msg->has_entry() ? &msg->entry() : nullptr,
+                                          msg->leader_commit());
+      tracer_->AddAppendEntriesResponse(id_, msg->leader_id(), current_term_,
+                                        false, 0);
+      tracer_->LogEvent("RejectAppendEntriesRequest");
+    }
     return;
   }
 
-  if (state_ == State::LEADER)
+  if (state_ == State::LEADER) {
+    if (tracer_) {
+      tracer_->RemoveAppendEntriesRequest(msg->leader_id(), id_, msg->term(),
+                                          msg->prev_log_index(),
+                                          msg->prev_log_term(),
+                                          msg->has_entry() ? &msg->entry() : nullptr,
+                                          msg->leader_commit());
+      tracer_->AddAppendEntriesResponse(id_, msg->leader_id(), current_term_,
+                                        false, 0);
+      tracer_->LogEvent("RejectAppendEntriesRequest");
+    }
     return;
+  }
 
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved AppendEntry with %lu term\n",
@@ -706,6 +727,14 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
              uint2address(msg->candidate_id()).c_str());
     resp->set_term(current_term_);
     resp->set_vote_granted(false);
+    if (tracer_) {
+      tracer_->RemoveRequestVoteRequest(msg->candidate_id(), id_, msg->term(),
+                                        msg->last_log_term(),
+                                        msg->last_log_entry());
+      tracer_->AddRequestVoteResponse(id_, msg->candidate_id(), current_term_,
+                                      false);
+      tracer_->LogEvent("HandleRequestVoteRequest");
+    }
     return;
   }
 

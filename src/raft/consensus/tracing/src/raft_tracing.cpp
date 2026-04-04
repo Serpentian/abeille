@@ -24,7 +24,7 @@ cJSON* make_bool(bool value) {
 }
 
 cJSON* make_u64(uint64_t value) {
-	return cJSON_CreateString(std::to_string(value).c_str());
+	return cJSON_CreateNumber(static_cast<double>(value));
 }
 
 std::string server_to_string(uint64_t id) {
@@ -59,8 +59,8 @@ cJSON* task_value_json(const Entry& entry) {
 	if (entry.has_task_wrapper() && entry.task_wrapper().has_task_id()) {
 		const auto& tid = entry.task_wrapper().task_id();
 		cJSON_AddStringToObject(value, "filename", tid.filename().c_str());
-		cJSON_AddStringToObject(
-			value, "client_id", std::to_string(tid.client_id()).c_str());
+		cJSON_AddNumberToObject(
+			value, "client_id", static_cast<double>(tid.client_id()));
 	}
 
 	return value;
@@ -72,7 +72,7 @@ cJSON* entry_json(const Entry& entry) {
 		return nullptr;
 	}
 
-	cJSON_AddStringToObject(obj, "term", std::to_string(entry.term()).c_str());
+	cJSON_AddNumberToObject(obj, "term", static_cast<double>(entry.term()));
 	cJSON* value = task_value_json(entry);
 	if (value) {
 		cJSON_AddItemToObject(obj, "value", value);
@@ -136,11 +136,11 @@ cJSON* request_vote_request_json(uint64_t source, uint64_t dest, uint64_t term,
 	}
 
 	cJSON_AddStringToObject(msg, "mtype", "RequestVoteRequest");
-	cJSON_AddStringToObject(msg, "mterm", std::to_string(term).c_str());
-	cJSON_AddStringToObject(
-		msg, "mlastLogTerm", std::to_string(last_log_term).c_str());
-	cJSON_AddStringToObject(
-		msg, "mlastLogIndex", std::to_string(last_log_index).c_str());
+	cJSON_AddNumberToObject(msg, "mterm", static_cast<double>(term));
+	cJSON_AddNumberToObject(
+		msg, "mlastLogTerm", static_cast<double>(last_log_term));
+	cJSON_AddNumberToObject(
+		msg, "mlastLogIndex", static_cast<double>(last_log_index));
 	cJSON_AddStringToObject(msg, "msource", server_to_string(source).c_str());
 	cJSON_AddStringToObject(msg, "mdest", server_to_string(dest).c_str());
 	return msg;
@@ -154,7 +154,7 @@ cJSON* request_vote_response_json(uint64_t source, uint64_t dest, uint64_t term,
 	}
 
 	cJSON_AddStringToObject(msg, "mtype", "RequestVoteResponse");
-	cJSON_AddStringToObject(msg, "mterm", std::to_string(term).c_str());
+	cJSON_AddNumberToObject(msg, "mterm", static_cast<double>(term));
 	cJSON_AddBoolToObject(msg, "mvoteGranted", granted ? 1 : 0);
 	cJSON_AddStringToObject(msg, "msource", server_to_string(source).c_str());
 	cJSON_AddStringToObject(msg, "mdest", server_to_string(dest).c_str());
@@ -172,11 +172,11 @@ cJSON* append_entries_request_json(uint64_t source, uint64_t dest, uint64_t term
 	}
 
 	cJSON_AddStringToObject(msg, "mtype", "AppendEntriesRequest");
-	cJSON_AddStringToObject(msg, "mterm", std::to_string(term).c_str());
-	cJSON_AddStringToObject(
-		msg, "mprevLogIndex", std::to_string(prev_log_index).c_str());
-	cJSON_AddStringToObject(
-		msg, "mprevLogTerm", std::to_string(prev_log_term).c_str());
+	cJSON_AddNumberToObject(msg, "mterm", static_cast<double>(term));
+	cJSON_AddNumberToObject(
+		msg, "mprevLogIndex", static_cast<double>(prev_log_index));
+	cJSON_AddNumberToObject(
+		msg, "mprevLogTerm", static_cast<double>(prev_log_term));
 	cJSON* entries = cJSON_CreateArray();
 	if (entry_or_null != nullptr) {
 		cJSON* ent = entry_json(*entry_or_null);
@@ -185,8 +185,8 @@ cJSON* append_entries_request_json(uint64_t source, uint64_t dest, uint64_t term
 		}
 	}
 	cJSON_AddItemToObject(msg, "mentries", entries);
-	cJSON_AddStringToObject(
-		msg, "mcommitIndex", std::to_string(leader_commit).c_str());
+	cJSON_AddNumberToObject(
+		msg, "mcommitIndex", static_cast<double>(leader_commit));
 	cJSON_AddStringToObject(msg, "msource", server_to_string(source).c_str());
 	cJSON_AddStringToObject(msg, "mdest", server_to_string(dest).c_str());
 	return msg;
@@ -200,10 +200,10 @@ cJSON* append_entries_response_json(uint64_t source, uint64_t dest, uint64_t ter
 	}
 
 	cJSON_AddStringToObject(msg, "mtype", "AppendEntriesResponse");
-	cJSON_AddStringToObject(msg, "mterm", std::to_string(term).c_str());
+	cJSON_AddNumberToObject(msg, "mterm", static_cast<double>(term));
 	cJSON_AddBoolToObject(msg, "msuccess", success ? 1 : 0);
-	cJSON_AddStringToObject(
-		msg, "mmatchIndex", std::to_string(match_index).c_str());
+	cJSON_AddNumberToObject(
+		msg, "mmatchIndex", static_cast<double>(match_index));
 	cJSON_AddStringToObject(msg, "msource", server_to_string(source).c_str());
 	cJSON_AddStringToObject(msg, "mdest", server_to_string(dest).c_str());
 	return msg;
@@ -272,11 +272,16 @@ void RaftTracer::ResetVotesGranted(uint64_t server_id,
 				   uint64_t self_vote) noexcept {
 	cJSON* path = cJSON_CreateArray();
 	cJSON* args = cJSON_CreateArray();
+	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
+	notify_raw(impl_->tracer, "votesGranted", path, "Clear", args);
+
+	path = cJSON_CreateArray();
+	args = cJSON_CreateArray();
 	cJSON* values = cJSON_CreateArray();
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(values, make_string(server_to_string(self_vote)));
 	cJSON_AddItemToArray(args, values);
-	notify_raw(impl_->tracer, "votesGranted", path, "ResetTo", args);
+	notify_raw(impl_->tracer, "votesGranted", path, "AddElements", args);
 }
 
 void RaftTracer::AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept {
@@ -285,6 +290,7 @@ void RaftTracer::AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept 
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(args, make_string(server_to_string(voter_id)));
 	notify_raw(impl_->tracer, "votesGranted", path, "Add", args);
+	notify_raw(impl_->tracer, "votesGranted", path, "AddElement", args);
 }
 
 void RaftTracer::SetNextIndex(uint64_t leader_id, uint64_t peer_id,
@@ -314,13 +320,13 @@ void RaftTracer::SetCommitIndex(uint64_t server_id,
 void RaftTracer::IncrementElectionCtr() noexcept {
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(args, make_u64(1));
-	notify_raw(impl_->tracer, "electionCtr", nullptr, "Increment", args);
+	notify_raw(impl_->tracer, "electionCtr", nullptr, "Add", args);
 }
 
 void RaftTracer::AddRequestVoteRequest(uint64_t source, uint64_t dest,
 				       uint64_t term, uint64_t last_log_term,
 				       uint64_t last_log_index) noexcept {
-	add_message_change(impl_->tracer, "Add",
+	add_message_change(impl_->tracer, "AddElementToBag",
 		    request_vote_request_json(source, dest, term,
 				last_log_term, last_log_index));
 }
@@ -329,20 +335,20 @@ void RaftTracer::RemoveRequestVoteRequest(uint64_t source, uint64_t dest,
 					  uint64_t term,
 					  uint64_t last_log_term,
 					  uint64_t last_log_index) noexcept {
-	add_message_change(impl_->tracer, "Remove",
+	add_message_change(impl_->tracer, "RemoveElementFromBag",
 		    request_vote_request_json(source, dest, term,
 				last_log_term, last_log_index));
 }
 
 void RaftTracer::AddRequestVoteResponse(uint64_t source, uint64_t dest,
 					uint64_t term, bool granted) noexcept {
-	add_message_change(impl_->tracer, "Add",
+	add_message_change(impl_->tracer, "AddElementToBag",
 		    request_vote_response_json(source, dest, term, granted));
 }
 
 void RaftTracer::RemoveRequestVoteResponse(uint64_t source, uint64_t dest,
 					   uint64_t term, bool granted) noexcept {
-	add_message_change(impl_->tracer, "Remove",
+	add_message_change(impl_->tracer, "RemoveElementFromBag",
 		    request_vote_response_json(source, dest, term, granted));
 }
 
@@ -353,7 +359,7 @@ void RaftTracer::AddAppendEntriesRequest(uint64_t source, uint64_t dest,
 					 const Entry* entry_or_null,
 					 uint64_t leader_commit) noexcept {
 	add_message_change(
-		impl_->tracer, "Add",
+		impl_->tracer, "AddElementToBag",
 		append_entries_request_json(source, dest, term, prev_log_index,
 			      prev_log_term, entry_or_null, leader_commit));
 }
@@ -365,7 +371,7 @@ void RaftTracer::RemoveAppendEntriesRequest(uint64_t source, uint64_t dest,
 					    const Entry* entry_or_null,
 					    uint64_t leader_commit) noexcept {
 	add_message_change(
-		impl_->tracer, "Remove",
+		impl_->tracer, "RemoveElementFromBag",
 		append_entries_request_json(source, dest, term, prev_log_index,
 			      prev_log_term, entry_or_null, leader_commit));
 }
@@ -373,7 +379,7 @@ void RaftTracer::RemoveAppendEntriesRequest(uint64_t source, uint64_t dest,
 void RaftTracer::AddAppendEntriesResponse(uint64_t source, uint64_t dest,
 					  uint64_t term, bool success,
 					  uint64_t match_index) noexcept {
-	add_message_change(impl_->tracer, "Add",
+	add_message_change(impl_->tracer, "AddElementToBag",
 		    append_entries_response_json(source, dest, term, success,
 				   match_index));
 }
@@ -381,7 +387,7 @@ void RaftTracer::AddAppendEntriesResponse(uint64_t source, uint64_t dest,
 void RaftTracer::RemoveAppendEntriesResponse(uint64_t source, uint64_t dest,
 					     uint64_t term, bool success,
 					     uint64_t match_index) noexcept {
-	add_message_change(impl_->tracer, "Remove",
+	add_message_change(impl_->tracer, "RemoveElementFromBag",
 		    append_entries_response_json(source, dest, term, success,
 				   match_index));
 }
