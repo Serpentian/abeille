@@ -3,7 +3,7 @@
 (* Trace spec that refines Raft                                            *)
 (***************************************************************************)
 
-EXTENDS TLC, Sequences, SequencesExt, Naturals, FiniteSets, Bags, Json, IOUtils,
+EXTENDS TLC, Sequences, SequencesExt, Naturals, FiniteSets, Bags, Json,
         Raft, TVOperators, TraceSpec
 
 \* -------------------------------------------------------------------------
@@ -76,43 +76,43 @@ RaftMapArgs(op, mapFunction, cur, args) ==
 
 RaftUpdateVariables(t) ==
     /\ IF "messages" \in DOMAIN t
-       THEN messages' = ApplyUpdates(messages, t["messages"])
+       THEN messages' = UpdateVariable(messages, "messages", t)
        ELSE TRUE
     /\ IF "acked" \in DOMAIN t
-       THEN acked' = ApplyUpdates(acked, t["acked"])
+       THEN acked' = UpdateVariable(acked, "acked", t)
        ELSE TRUE
     /\ IF "electionCtr" \in DOMAIN t
-       THEN electionCtr' = ApplyUpdates(electionCtr, t["electionCtr"])
+       THEN electionCtr' = UpdateVariable(electionCtr, "electionCtr", t)
        ELSE TRUE
     /\ IF "restartCtr" \in DOMAIN t
-       THEN restartCtr' = ApplyUpdates(restartCtr, t["restartCtr"])
+       THEN restartCtr' = UpdateVariable(restartCtr, "restartCtr", t)
        ELSE TRUE
     /\ IF "currentTerm" \in DOMAIN t
-       THEN currentTerm' = ApplyUpdates(currentTerm, t["currentTerm"])
+       THEN currentTerm' = UpdateVariable(currentTerm, "currentTerm", t)
        ELSE TRUE
     /\ IF "state" \in DOMAIN t
-       THEN state' = ApplyUpdates(state, t["state"])
+       THEN state' = UpdateVariable(state, "state", t)
        ELSE TRUE
     /\ IF "votedFor" \in DOMAIN t
-       THEN votedFor' = ApplyUpdates(votedFor, t["votedFor"])
+       THEN votedFor' = UpdateVariable(votedFor, "votedFor", t)
        ELSE TRUE
     /\ IF "log" \in DOMAIN t
-       THEN log' = ApplyUpdates(log, t["log"])
+       THEN log' = UpdateVariable(log, "log", t)
        ELSE TRUE
     /\ IF "commitIndex" \in DOMAIN t
-       THEN commitIndex' = ApplyUpdates(commitIndex, t["commitIndex"])
+       THEN commitIndex' = UpdateVariable(commitIndex, "commitIndex", t)
        ELSE TRUE
     /\ IF "votesGranted" \in DOMAIN t
-       THEN votesGranted' = ApplyUpdates(votesGranted, t["votesGranted"])
+       THEN votesGranted' = UpdateVariable(votesGranted, "votesGranted", t)
        ELSE TRUE
     /\ IF "nextIndex" \in DOMAIN t
-       THEN nextIndex' = ApplyUpdates(nextIndex, t["nextIndex"])
+       THEN nextIndex' = UpdateVariable(nextIndex, "nextIndex", t)
        ELSE TRUE
     /\ IF "matchIndex" \in DOMAIN t
-       THEN matchIndex' = ApplyUpdates(matchIndex, t["matchIndex"])
+       THEN matchIndex' = UpdateVariable(matchIndex, "matchIndex", t)
        ELSE TRUE
     /\ IF "pendingResponse" \in DOMAIN t
-       THEN pendingResponse' = ApplyUpdates(pendingResponse, t["pendingResponse"])
+       THEN pendingResponse' = UpdateVariable(pendingResponse, "pendingResponse", t)
        ELSE TRUE
 
 \* -------------------------------------------------------------------------

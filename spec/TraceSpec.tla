@@ -1,0 +1,1 @@
+../third_party/tlac/template/TraceSpec.tla

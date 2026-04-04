@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import json
 import ndjson
 import os
 import signal
@@ -13,11 +14,28 @@ def read_ndjson(filename):
         return ndjson.load(f)
 
 
+def read_json_or_ndjson(filename):
+    with open(filename) as f:
+        text = f.read().strip()
+
+    if not text:
+        raise ValueError(f"empty config file: {filename}")
+
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+
+    return ndjson.loads(text)
+
+
 def read_run_config(filename):
-    config = read_ndjson(filename)
-    if len(config) != 1:
-        raise ValueError("run config must contain exactly one NDJSON object")
-    return config[0]
+    config = read_json_or_ndjson(filename)
+    if isinstance(config, dict):
+        return config
+    if isinstance(config, list) and len(config) == 1 and isinstance(config[0], dict):
+        return config[0]
+    raise ValueError("run config must be either one JSON object or one-line NDJSON object")
 
 
 def resolve_path(path_str, base_dir: Path) -> Path:
