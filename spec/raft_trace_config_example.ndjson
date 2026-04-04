@@ -1,0 +1,11 @@
+[
+  {
+    "Server": ["1", "2", "3"],
+    "Value": [
+      {"command": "Add", "filename": "task-a", "client_id": "10"},
+      {"command": "Move", "filename": "task-a", "client_id": "10"}
+    ],
+    "MaxElections": 10,
+    "MaxRestarts": 0
+  }
+]
