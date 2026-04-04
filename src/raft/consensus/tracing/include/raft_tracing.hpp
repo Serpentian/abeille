@@ -1,6 +1,7 @@
 #ifndef ABEILLE_RAFT_TRACING_HPP_
 #define ABEILLE_RAFT_TRACING_HPP_
 
+#include <mutex>
 #include <cstdint>
 #include <initializer_list>
 #include <memory>

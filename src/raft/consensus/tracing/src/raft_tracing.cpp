@@ -83,7 +83,9 @@ cJSON* entry_json(const Entry& entry) {
 	return obj;
 }
 
-void notify_raw(tla_tracer_t* tracer, const char* variable, cJSON* path,
+void notify_raw(tla_tracer_t* tracer,
+                std::mutex* tracer_mutex,
+                const char* variable, cJSON* path,
 		const char* op, cJSON* args) {
 	if (!tracer || !variable || !op) {
 		if (path) cJSON_Delete(path);
@@ -98,21 +100,30 @@ void notify_raw(tla_tracer_t* tracer, const char* variable, cJSON* path,
 		args = cJSON_CreateArray();
 	}
 
-	tla_tracer_notify_change(tracer, variable, path, op, args);
+	if (tracer_mutex) {
+		std::lock_guard<std::mutex> guard(*tracer_mutex);
+		tla_tracer_notify_change(tracer, variable, path, op, args);
+	} else {
+		tla_tracer_notify_change(tracer, variable, path, op, args);
+	}
+
+	/* Caller keeps ownership; tlac duplicates synchronously. */
 	cJSON_Delete(path);
 	cJSON_Delete(args);
 }
 
-void update_server_value(tla_tracer_t* tracer, const char* variable,
+void update_server_value(tla_tracer_t* tracer, std::mutex* tracer_mutex,
+			 const char* variable,
 			 uint64_t server_id, cJSON* value) {
 	cJSON* path = cJSON_CreateArray();
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(args, value);
-	notify_raw(tracer, variable, path, "Update", args);
+	notify_raw(tracer, tracer_mutex, variable, path, "Update", args);
 }
 
-void update_nested_server_value(tla_tracer_t* tracer, const char* variable,
+void update_nested_server_value(tla_tracer_t* tracer, std::mutex* tracer_mutex,
+				const char* variable,
 				uint64_t server_id, uint64_t peer_id,
 				cJSON* value) {
 	cJSON* path = cJSON_CreateArray();
@@ -120,13 +131,13 @@ void update_nested_server_value(tla_tracer_t* tracer, const char* variable,
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(path, make_string(server_to_string(peer_id)));
 	cJSON_AddItemToArray(args, value);
-	notify_raw(tracer, variable, path, "Update", args);
+	notify_raw(tracer, tracer_mutex, variable, path, "Update", args);
 }
 
-void add_message_change(tla_tracer_t* tracer, const char* op, cJSON* message) {
+void add_message_change(tla_tracer_t* tracer, std::mutex* tracer_mutex, const char* op, cJSON* message) {
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(args, message);
-	notify_raw(tracer, "messages", nullptr, op, args);
+	notify_raw(tracer, tracer_mutex, "messages", nullptr, op, args);
 }
 
 cJSON* request_vote_request_json(uint64_t source, uint64_t dest, uint64_t term,
@@ -217,6 +228,7 @@ struct RaftTracer::Impl {
 	explicit Impl(uint64_t id) noexcept : self_id(id) {}
 	uint64_t self_id;
 	tla_tracer_t* tracer = nullptr;
+	std::mutex mutex;
 };
 
 RaftTracer::RaftTracer(uint64_t self_id) noexcept : impl_(new Impl(self_id)) {
@@ -269,27 +281,28 @@ std::string RaftTracer::Server(uint64_t id) {
 }
 
 void RaftTracer::SetCurrentTerm(uint64_t server_id, uint64_t term) noexcept {
-	update_server_value(impl_->tracer, "currentTerm", server_id, make_u64(term));
+	update_server_value(impl_->tracer, &impl_->mutex, "currentTerm",
+			    server_id, make_u64(term));
 }
 
 void RaftTracer::SetStateFollower(uint64_t server_id) noexcept {
-	update_server_value(impl_->tracer, "state", server_id,
-		     make_string(state_name_follower()));
+	update_server_value(impl_->tracer, &impl_->mutex, "state", server_id,
+			    make_string(state_name_follower()));
 }
 
 void RaftTracer::SetStateCandidate(uint64_t server_id) noexcept {
-	update_server_value(impl_->tracer, "state", server_id,
-		     make_string(state_name_candidate()));
+	update_server_value(impl_->tracer, &impl_->mutex, "state", server_id,
+			make_string(state_name_candidate()));
 }
 
 void RaftTracer::SetStateLeader(uint64_t server_id) noexcept {
-	update_server_value(impl_->tracer, "state", server_id,
-		     make_string(state_name_leader()));
+	update_server_value(impl_->tracer, &impl_->mutex, "state", server_id,
+			make_string(state_name_leader()));
 }
 
 void RaftTracer::SetVotedFor(uint64_t server_id, uint64_t voted_for) noexcept {
-	update_server_value(impl_->tracer, "votedFor", server_id,
-		     make_server_or_nil(voted_for));
+	update_server_value(impl_->tracer, &impl_->mutex, "votedFor", server_id,
+			make_server_or_nil(voted_for));
 }
 
 void RaftTracer::ResetVotesGranted(uint64_t server_id,
@@ -297,7 +310,7 @@ void RaftTracer::ResetVotesGranted(uint64_t server_id,
 	cJSON* path = cJSON_CreateArray();
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
-	notify_raw(impl_->tracer, "votesGranted", path, "Clear", args);
+	notify_raw(impl_->tracer, &impl_->mutex, "votesGranted", path, "Clear", args);
 
 	path = cJSON_CreateArray();
 	args = cJSON_CreateArray();
@@ -305,7 +318,9 @@ void RaftTracer::ResetVotesGranted(uint64_t server_id,
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(values, make_string(server_to_string(self_vote)));
 	cJSON_AddItemToArray(args, values);
-	notify_raw(impl_->tracer, "votesGranted", path, "AddElements", args);
+	// WTF is that?
+	notify_raw(impl_->tracer, &impl_->mutex, "votesGranted", path,
+		   "ResetTo", args);
 }
 
 void RaftTracer::AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept {
@@ -313,44 +328,46 @@ void RaftTracer::AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept 
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
 	cJSON_AddItemToArray(args, make_string(server_to_string(voter_id)));
-	notify_raw(impl_->tracer, "votesGranted", path, "Add", args);
-	notify_raw(impl_->tracer, "votesGranted", path, "AddElement", args);
+	notify_raw(impl_->tracer, &impl_->mutex, "votesGranted", path,
+		   "AddElement", args);
 }
 
 void RaftTracer::SetNextIndex(uint64_t leader_id, uint64_t peer_id,
 			      uint64_t next_index) noexcept {
-	update_nested_server_value(impl_->tracer, "nextIndex", leader_id, peer_id,
-			    make_u64(next_index));
+	update_nested_server_value(impl_->tracer, &impl_->mutex, "nextIndex",
+			    leader_id, peer_id, make_u64(next_index));
 }
 
 void RaftTracer::SetMatchIndex(uint64_t leader_id, uint64_t peer_id,
 			       uint64_t match_index) noexcept {
-	update_nested_server_value(impl_->tracer, "matchIndex", leader_id, peer_id,
-			    make_u64(match_index));
+	update_nested_server_value(impl_->tracer, &impl_->mutex, "matchIndex",
+			    leader_id, peer_id, make_u64(match_index));
 }
 
 void RaftTracer::SetPendingResponse(uint64_t leader_id, uint64_t peer_id,
 				    bool value) noexcept {
-	update_nested_server_value(impl_->tracer, "pendingResponse", leader_id, peer_id,
+	update_nested_server_value(impl_->tracer, &impl_->mutex,
+			    "pendingResponse", leader_id, peer_id,
 			    make_bool(value));
 }
 
 void RaftTracer::SetCommitIndex(uint64_t server_id,
 				uint64_t commit_index) noexcept {
-	update_server_value(impl_->tracer, "commitIndex", server_id,
-		     make_u64(commit_index));
+	update_server_value(impl_->tracer, &impl_->mutex, "commitIndex",
+		     server_id, make_u64(commit_index));
 }
 
 void RaftTracer::IncrementElectionCtr() noexcept {
 	cJSON* args = cJSON_CreateArray();
 	cJSON_AddItemToArray(args, make_u64(1));
-	notify_raw(impl_->tracer, "electionCtr", nullptr, "Add", args);
+	notify_raw(impl_->tracer, &impl_->mutex, "electionCtr",
+		   nullptr, "Add", args);
 }
 
 void RaftTracer::AddRequestVoteRequest(uint64_t source, uint64_t dest,
 				       uint64_t term, uint64_t last_log_term,
 				       uint64_t last_log_index) noexcept {
-	add_message_change(impl_->tracer, "AddElementToBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "AddElementToBag",
 		    request_vote_request_json(source, dest, term,
 				last_log_term, last_log_index));
 }
@@ -359,20 +376,20 @@ void RaftTracer::RemoveRequestVoteRequest(uint64_t source, uint64_t dest,
 					  uint64_t term,
 					  uint64_t last_log_term,
 					  uint64_t last_log_index) noexcept {
-	add_message_change(impl_->tracer, "RemoveElementFromBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "RemoveElementFromBag",
 		    request_vote_request_json(source, dest, term,
 				last_log_term, last_log_index));
 }
 
 void RaftTracer::AddRequestVoteResponse(uint64_t source, uint64_t dest,
 					uint64_t term, bool granted) noexcept {
-	add_message_change(impl_->tracer, "AddElementToBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "AddElementToBag",
 		    request_vote_response_json(source, dest, term, granted));
 }
 
 void RaftTracer::RemoveRequestVoteResponse(uint64_t source, uint64_t dest,
 					   uint64_t term, bool granted) noexcept {
-	add_message_change(impl_->tracer, "RemoveElementFromBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "RemoveElementFromBag",
 		    request_vote_response_json(source, dest, term, granted));
 }
 
@@ -383,7 +400,7 @@ void RaftTracer::AddAppendEntriesRequest(uint64_t source, uint64_t dest,
 					 const Entry* entry_or_null,
 					 uint64_t leader_commit) noexcept {
 	add_message_change(
-		impl_->tracer, "AddElementToBag",
+		impl_->tracer, &impl_->mutex, "AddElementToBag",
 		append_entries_request_json(source, dest, term, prev_log_index,
 			      prev_log_term, entry_or_null, leader_commit));
 }
@@ -395,7 +412,7 @@ void RaftTracer::RemoveAppendEntriesRequest(uint64_t source, uint64_t dest,
 					    const Entry* entry_or_null,
 					    uint64_t leader_commit) noexcept {
 	add_message_change(
-		impl_->tracer, "RemoveElementFromBag",
+		impl_->tracer, &impl_->mutex, "RemoveElementFromBag",
 		append_entries_request_json(source, dest, term, prev_log_index,
 			      prev_log_term, entry_or_null, leader_commit));
 }
@@ -403,7 +420,7 @@ void RaftTracer::RemoveAppendEntriesRequest(uint64_t source, uint64_t dest,
 void RaftTracer::AddAppendEntriesResponse(uint64_t source, uint64_t dest,
 					  uint64_t term, bool success,
 					  uint64_t match_index) noexcept {
-	add_message_change(impl_->tracer, "AddElementToBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "AddElementToBag",
 		    append_entries_response_json(source, dest, term, success,
 				   match_index));
 }
@@ -411,7 +428,7 @@ void RaftTracer::AddAppendEntriesResponse(uint64_t source, uint64_t dest,
 void RaftTracer::RemoveAppendEntriesResponse(uint64_t source, uint64_t dest,
 					     uint64_t term, bool success,
 					     uint64_t match_index) noexcept {
-	add_message_change(impl_->tracer, "RemoveElementFromBag",
+	add_message_change(impl_->tracer, &impl_->mutex, "RemoveElementFromBag",
 		    append_entries_response_json(source, dest, term, success,
 				   match_index));
 }
