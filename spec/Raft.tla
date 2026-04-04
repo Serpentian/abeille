@@ -57,11 +57,13 @@ _SendOnce(m) ==
     /\ m \notin DOMAIN messages
     /\ messages' = messages @@ (m :> 1)
 
-Send(m) ==
-    IF /\ m.mtype = AppendEntriesRequest
-       /\ m.mentries = <<>>
-    THEN _SendOnce(m)
-    ELSE _SendNoRestriction(m)
+\* Send(m) ==
+\*    IF /\ m.mtype = AppendEntriesRequest
+\*       /\ m.mentries = <<>>
+\*    THEN _SendOnce(m)
+\*    ELSE _SendNoRestriction(m)
+
+Send(m) == _SendNoRestriction(m)
 
 SendMultipleOnce(msgs) ==
     /\ \A m \in msgs : m \notin DOMAIN messages
