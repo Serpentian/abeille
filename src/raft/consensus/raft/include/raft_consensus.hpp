@@ -97,7 +97,7 @@ class RaftConsensus {
   State state_ = State::FOLLOWER;
   Index voted_for_ = 0;
   bool shutdown_ = false;
-  Term current_term_ = 0;
+  Term current_term_ = 1;
 
   CoreRef core_;
   LogPtr log_ = nullptr;

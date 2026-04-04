@@ -49,10 +49,8 @@ void Config::protoInit(const RaftConfig &proto) noexcept {
             user_address_.c_str(), worker_address_.c_str());
 
   peers_ = std::vector<std::string>(proto.peers().begin(), proto.peers().end());
-  auto last = std::unique(peers_.begin(), peers_.end());
-  // implementation of std::erase from c++20
-  auto it = std::remove(last, peers_.end(), raft_address_);
-  peers_.erase(it, peers_.end());
+  peers_.erase(std::remove(peers_.begin(), peers_.end(), raft_address_),
+	       peers_.end());
 
   /*
   std::cout << "Launching node with peers: ";
