@@ -21,6 +21,15 @@
           protobuf
           openssl
           cppcheck
+
+          # TLAC dependencies:
+          clang
+          cmake
+          ninja
+          pkg-config
+          cjson
+          python3
+          jdk17
         ];
         shellHook = ''
             export LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib

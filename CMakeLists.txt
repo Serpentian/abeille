@@ -70,5 +70,6 @@ endif()
 set(ABEILLE_INCLUDE_ROOT ${PROJECT_SOURCE_DIR}/src)
 
 add_subdirectory(src)
-add_subdirectory(cpp-linenoise)
+add_subdirectory(third_party/cpp-linenoise)
+add_subdirectory(third_party/tlac)
 

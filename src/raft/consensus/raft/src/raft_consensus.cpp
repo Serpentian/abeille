@@ -22,6 +22,7 @@ RaftConsensus::RaftConsensus(RaftConsensus::CoreRef core) noexcept
       log_(new Log()),
       state_machine_(new StateMachine(*log_, core_.GetTaskManager())),
       raft_pool_(new RaftPool(*this)),
+      tracer_(new RaftTracer(id_)),
       num_peers_threads_(0) {}
 
 RaftConsensus::~RaftConsensus() {
@@ -138,6 +139,17 @@ void RaftConsensus::becomeLeader() {
   start_new_election_at_ = TimePoint::max();
   hold_election_for = TimePoint::max();
   raft_pool_->UpdatePeers();
+
+  if (tracer_) {
+    tracer_->SetStateLeader(id_);
+    for (const auto& peer : raft_pool_->GetPeers()) {
+      tracer_->SetNextIndex(id_, peer->id_, log_->LastIndex() + 1);
+      tracer_->SetMatchIndex(id_, peer->id_, 0);
+      tracer_->SetPendingResponse(id_, peer->id_, false);
+    }
+    tracer_->LogEvent("BecomeLeader", {RaftTracer::Server(id_)});
+  }
+
   raft_state_changed_.notify_all();
 }
 
@@ -159,6 +171,22 @@ void RaftConsensus::startNewElection() {
   leader_id_ = 0;
   resetElectionTimer();
   raft_pool_->BeginRequestVote();
+
+  if (tracer_) {
+    tracer_->SetCurrentTerm(id_, current_term_);
+    tracer_->SetStateCandidate(id_);
+    tracer_->SetVotedFor(id_, voted_for_);
+    tracer_->ResetVotesGranted(id_, id_);
+    tracer_->IncrementElectionCtr();
+    const auto last_log_index = log_->LastIndex();
+    const auto last_log_term = getLastLogTerm();
+    for (const auto& peer : raft_pool_->GetPeers()) {
+      tracer_->AddRequestVoteRequest(id_, peer->id_, current_term_,
+                                     last_log_term, last_log_index);
+    }
+    tracer_->LogEvent("RequestVote", {RaftTracer::Server(id_)});
+  }
+
   raft_state_changed_.notify_all();
 
   // if we are the only server
@@ -190,6 +218,10 @@ void RaftConsensus::advanceCommitIndex() {
   }
 
   commitEntry(new_commit_idx);
+  if (tracer_) {
+    tracer_->SetCommitIndex(id_, new_commit_idx);
+    tracer_->LogEvent("AdvanceCommitIndex", {RaftTracer::Server(id_)});
+  }
   raft_state_changed_.notify_all();
 }
 
@@ -238,6 +270,17 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
     assert(request.has_entry());
   }
 
+
+  if (tracer_) {
+    tracer_->SetPendingResponse(id_, peer.id_, true);
+    tracer_->AddAppendEntriesRequest(id_, peer.id_, request.term(),
+                                     prev_log_idx, prev_log_term,
+                                     request.has_entry() ? &to_peer : nullptr,
+                                     request.leader_commit());
+    tracer_->LogEvent("AppendEntries",
+                      {RaftTracer::Server(id_), RaftTracer::Server(peer.id_)});
+  }
+
   AppendEntryResponse response;
   grpc::ClientContext context;
   context.set_deadline(std::chrono::system_clock::now() + RPC_DEADLINE_);
@@ -276,17 +319,42 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
     LOG_INFO("Recieved AppendEntry response with term %lu. Updating...",
              response.term());
     stepDown(response.term());
+    if (tracer_) {
+      tracer_->SetCurrentTerm(id_, response.term());
+      tracer_->SetStateFollower(id_);
+      tracer_->SetVotedFor(id_, 0);
+      tracer_->LogEvent("UpdateTerm");
+    }
 
   } else {
     peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
     raft_state_changed_.notify_all();
 
+    if (tracer_) {
+      const uint64_t response_match_index =
+          response.success() ? (peer.next_index_ - 1 + entries_num) : 0;
+      tracer_->RemoveAppendEntriesResponse(peer.id_, id_, response.term(),
+                                           response.success(),
+                                           response_match_index);
+    }
+
     if (response.success()) {
       peer.match_index_ = peer.next_index_ - 1 + entries_num;
       peer.next_index_ = peer.match_index_ + 1;
+      if (tracer_) {
+        tracer_->SetMatchIndex(id_, peer.id_, peer.match_index_);
+        tracer_->SetNextIndex(id_, peer.id_, peer.next_index_);
+        tracer_->SetPendingResponse(id_, peer.id_, false);
+        tracer_->LogEvent("HandleAppendEntriesResponse");
+      }
       advanceCommitIndex();
     } else if (peer.next_index_ > 1) {
       --peer.next_index_;
+      if (tracer_) {
+        tracer_->SetNextIndex(id_, peer.id_, peer.next_index_);
+        tracer_->SetPendingResponse(id_, peer.id_, false);
+        tracer_->LogEvent("HandleAppendEntriesResponse");
+      }
     }
   }
 }
@@ -331,20 +399,36 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
       peer.exiting_)
     return;
 
-  if (response.term() > current_term_)
-    stepDown(response.term());
-  else {
+  if (response.term() > current_term_) {
+      stepDown(response.term());
+      if (tracer_) {
+        tracer_->SetCurrentTerm(id_, response.term());
+        tracer_->SetStateFollower(id_);
+        tracer_->SetVotedFor(id_, 0);
+        tracer_->LogEvent("UpdateTerm");
+      }
+  } else {
     peer.vote_request_done_ = true;
     raft_state_changed_.notify_all();
 
+    if (tracer_)
+      tracer_->RemoveRequestVoteResponse(peer.id_, id_, response.term(),
+                                         response.vote_granted());
+
     if (response.vote_granted()) {
       peer.have_vote_ = true;
+      if (tracer_) {
+        tracer_->AddGrantedVote(id_, peer.id_);
+        tracer_->LogEvent("HandleRequestVoteResponse");
+      }
       raft_state_changed_.notify_all();
       if (raft_pool_->MajorityVotes()) {
         becomeLeader();
       }
 
     } else {
+      if (tracer_)
+        tracer_->LogEvent("HandleRequestVoteResponse");
       // LOG_INFO("RequestVote was declined by %s",
       //         uint2address(peer.id_).c_str());
       peer.prorogue_for_ = now + ELECTION_TIMEOUT_;
@@ -516,6 +600,12 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   // To follower state, update term, reset timer
   stepDown(msg->term());
+  if (msg->term() > resp->term() && tracer_) {
+    tracer_->SetCurrentTerm(id_, msg->term());
+    tracer_->SetStateFollower(id_);
+    tracer_->SetVotedFor(id_, 0);
+    tracer_->LogEvent("UpdateTerm");
+  }
   resetElectionTimer();
   hold_election_for = Clock::now() + ELECTION_TIMEOUT_;
 
@@ -528,12 +618,32 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   if (msg->prev_log_index() > log_->LastIndex()) {
     LOG_INFO("Rejecting AppendEntry... Recieved %lu index. Mine is %lu",
              msg->prev_log_index(), log_->LastIndex());
+    if (tracer_) {
+      tracer_->RemoveAppendEntriesRequest(msg->leader_id(), id_, msg->term(),
+                                          msg->prev_log_index(),
+                                          msg->prev_log_term(),
+                                          msg->has_entry() ? &msg->entry() : nullptr,
+                                          msg->leader_commit());
+      tracer_->AddAppendEntriesResponse(id_, msg->leader_id(), current_term_,
+                                        false, 0);
+      tracer_->LogEvent("RejectAppendEntriesRequest");
+    }
     return;
   }
 
   if (msg->prev_log_index() >= log_->StartIndex() &&
       msg->prev_log_term() != (*log_)[log_->LastIndex()].term()) {
     LOG_INFO("Rejecting AppendEntry... Terms don't agree");
+    if (tracer_) {
+      tracer_->RemoveAppendEntriesRequest(msg->leader_id(), id_, msg->term(),
+                                          msg->prev_log_index(),
+                                          msg->prev_log_term(),
+                                          msg->has_entry() ? &msg->entry() : nullptr,
+                                          msg->leader_commit());
+      tracer_->AddAppendEntriesResponse(id_, msg->leader_id(), current_term_,
+                                        false, 0);
+      tracer_->LogEvent("RejectAppendEntriesRequest");
+    }
     return;
   }
 
@@ -552,6 +662,22 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   if (state_machine_->GetCommitIndex() < msg->leader_commit()) {
     LOG_INFO("Commiting new entries");
     commitEntry(msg->leader_commit());
+  }
+
+  if (tracer_) {
+    const Entry* entry_ptr = msg->has_entry() ? &msg->entry() : nullptr;
+    tracer_->RemoveAppendEntriesRequest(msg->leader_id(), id_, msg->term(),
+                                        msg->prev_log_index(),
+                                        msg->prev_log_term(), entry_ptr,
+                                        msg->leader_commit());
+    tracer_->SetStateFollower(id_);
+    if (state_machine_->GetCommitIndex() <= msg->leader_commit()) {
+      tracer_->SetCommitIndex(id_, state_machine_->GetCommitIndex());
+    }
+    const uint64_t match_index = msg->prev_log_index() + (msg->has_entry() ? 1 : 0);
+    tracer_->AddAppendEntriesResponse(id_, msg->leader_id(), current_term_,
+                                      true, match_index);
+    tracer_->LogEvent("AcceptAppendEntriesRequest");
   }
 }
 
@@ -586,6 +712,12 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved RequestVote. Changing term of the current server...");
     stepDown(msg->term());
+    if (tracer_) {
+      tracer_->SetCurrentTerm(id_, msg->term());
+      tracer_->SetStateFollower(id_);
+      tracer_->SetVotedFor(id_, 0);
+      tracer_->LogEvent("UpdateTerm");
+    }
   }
 
   if (msg->term() == current_term_ && is_ok && !voted_for_) {
@@ -593,10 +725,21 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
     stepDown(current_term_);
     resetElectionTimer();
     voted_for_ = msg->candidate_id();
+    if (tracer_) {
+      tracer_->SetVotedFor(id_, voted_for_);
+    }
   }
 
   resp->set_term(current_term_);
   resp->set_vote_granted(voted_for_ == msg->candidate_id());
+  if (tracer_) {
+    tracer_->RemoveRequestVoteRequest(msg->candidate_id(), id_, msg->term(),
+                                      msg->last_log_term(),
+                                      msg->last_log_entry());
+    tracer_->AddRequestVoteResponse(id_, msg->candidate_id(), current_term_,
+                                    resp->vote_granted());
+    tracer_->LogEvent("HandleRequestVoteRequest");
+  }
 }
 
 void RaftConsensus::HandleInstallSnapshot(const InstallSnapshotRequest *msg,

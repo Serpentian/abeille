@@ -4,3 +4,6 @@
 [submodule "third_party/cpp-linenoise"]
 	path = third_party/cpp-linenoise
 	url = https://github.com/yhirose/cpp-linenoise.git
+[submodule "third_party/tlac"]
+	path = third_party/tlac
+	url = https://github.com/Serpentian/tlac.git

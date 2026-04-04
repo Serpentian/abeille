@@ -37,6 +37,7 @@ class RaftPool {
   Index PoolCommitIndex(Index &prev_commit_idx) noexcept;
   void BeginRequestVote() noexcept;
   bool MajorityVotes() const noexcept;
+  const std::vector<PeerRef> &GetPeers() const noexcept { return peers_; }
 
  private:
   std::vector<PeerRef> peers_;

@@ -13,6 +13,7 @@
 #include "raft/consensus/raft_pool/include/peer.hpp"
 #include "raft/consensus/raft_pool/include/raft_pool.hpp"
 #include "raft/consensus/state_machine/include/state_machine.hpp"
+#include "raft/consensus/tracing/include/raft_tracing.hpp"
 #include "raft/core/include/core.hpp"
 
 namespace abeille {
@@ -102,6 +103,7 @@ class RaftConsensus {
   LogPtr log_ = nullptr;
   StateMachinePtr state_machine_;
   RaftThreadPoolPtr raft_pool_ = nullptr;
+  std::unique_ptr<RaftTracer> tracer_;
 
   // Triggers when almost anything inside raft happens
   std::mutex mutex_;
