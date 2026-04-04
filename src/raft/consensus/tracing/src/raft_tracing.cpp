@@ -232,12 +232,12 @@ struct RaftTracer::Impl {
 };
 
 RaftTracer::RaftTracer(uint64_t self_id) noexcept : impl_(new Impl(self_id)) {
-	char trace_path[128];
+	char trace_path[512];
 
 	const char* trace_file = std::getenv("TLAC_TRACE_FILE");
 	const char* trace_dir = std::getenv("TLAC_TRACE_DIR");
 	const char* clock_file = std::getenv("TLAC_CLOCK_FILE");
-	char clock_path[256];
+	char clock_path[512];
 
 	if (trace_file != nullptr && trace_file[0] != '\0') {
 		std::snprintf(trace_path, sizeof(trace_path), "%s", trace_file);
@@ -314,13 +314,9 @@ void RaftTracer::ResetVotesGranted(uint64_t server_id,
 
 	path = cJSON_CreateArray();
 	args = cJSON_CreateArray();
-	cJSON* values = cJSON_CreateArray();
 	cJSON_AddItemToArray(path, make_string(server_to_string(server_id)));
-	cJSON_AddItemToArray(values, make_string(server_to_string(self_vote)));
-	cJSON_AddItemToArray(args, values);
-	// WTF is that?
-	notify_raw(impl_->tracer, &impl_->mutex, "votesGranted", path,
-		   "ResetTo", args);
+	cJSON_AddItemToArray(args, make_string(server_to_string(self_vote)));
+	notify_raw(impl_->tracer, &impl_->mutex, "votesGranted", path, "AddElement", args);
 }
 
 void RaftTracer::AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept {
@@ -444,7 +440,11 @@ int64_t RaftTracer::LogEvent(
 	for (const auto& arg : event_args) {
 		cJSON_AddItemToArray(args, cJSON_CreateString(arg.c_str()));
 	}
-	int64_t rc = tla_tracer_log(impl_->tracer, event_name, args, 0, "");
+	int64_t rc;
+	{
+		std::lock_guard<std::mutex> guard(impl_->mutex);
+		rc = tla_tracer_log(impl_->tracer, event_name, args, 0, "");
+	}
 	cJSON_Delete(args);
 	return rc;
 }
