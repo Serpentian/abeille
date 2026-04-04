@@ -3,9 +3,23 @@
   "binary": "../build/bin/abeille-raft",
   "trace_dir": "data",
   "clock": "data/abeille-raft.clock",
-  "duration_s": 8.0,
+  "duration_s": 10.0,
   "startup_delay_s": 1.0,
   "node_start_gap_s": 0.2,
+  "events": [
+    {
+      "at_s": 2.0,
+      "action": "restart",
+      "node": "raft-1",
+      "signal": "SIGINT",
+      "restart_delay_s": 1.0
+    },
+    {
+      "at_s": 5.0,
+      "action": "restart",
+      "node": "raft-0"
+    }
+  ],
   "shutdown_grace_s": 2.0,
   "nodes": [
     {
