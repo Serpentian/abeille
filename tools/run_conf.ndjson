@@ -1,25 +1,27 @@
 {
   "workdir": "..",
-  "binary": "../build/abeille-raft",
+  "binary": "../build/bin/abeille-raft",
+  "trace_dir": "data",
+  "clock": "data/abeille-raft.clock",
   "duration_s": 8.0,
   "startup_delay_s": 1.0,
   "node_start_gap_s": 0.2,
   "shutdown_grace_s": 2.0,
   "nodes": [
     {
-      "name": "n1",
-      "config": "../configs/node1.json",
-      "trace": "../tools/raft-101.ndjson"
+      "name": "raft-0",
+      "config": "../examples/config/raft_config_0.json",
+      "trace": "data/raft-0.ndjson"
     },
     {
-      "name": "n2",
-      "config": "../configs/node2.json",
-      "trace": "../tools/raft-102.ndjson"
+      "name": "raft-1",
+      "config": "../examples/config/raft_config_1.json",
+      "trace": "data/raft-1.ndjson"
     },
     {
-      "name": "n3",
-      "config": "../configs/node3.json",
-      "trace": "../tools/raft-103.ndjson"
+      "name": "raft-2",
+      "config": "../examples/config/raft_config_2.json",
+      "trace": "data/raft-2.ndjson"
     }
   ]
 }

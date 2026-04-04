@@ -1,5 +1,6 @@
 #include "raft/consensus/tracing/include/raft_tracing.hpp"
 
+#include <cstdlib>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -219,10 +220,32 @@ struct RaftTracer::Impl {
 
 RaftTracer::RaftTracer(uint64_t self_id) noexcept : impl_(new Impl(self_id)) {
 	char trace_path[128];
-	std::snprintf(trace_path, sizeof(trace_path), "raft-%s.ndjson",
-	       server_to_string(self_id).c_str());
 
-	tlac_clock_t* clock = file_clock_create("abeille-raft.clock", nullptr);
+	const char* trace_file = std::getenv("TLAC_TRACE_FILE");
+	const char* trace_dir = std::getenv("TLAC_TRACE_DIR");
+	const char* clock_file = std::getenv("TLAC_CLOCK_FILE");
+	char clock_path[256];
+
+	if (trace_file != nullptr && trace_file[0] != '\0') {
+		std::snprintf(trace_path, sizeof(trace_path), "%s", trace_file);
+	} else if (trace_dir != nullptr && trace_dir[0] != '\0') {
+		std::snprintf(trace_path, sizeof(trace_path), "%s/raft-%s.ndjson",
+		trace_dir, server_to_string(self_id).c_str());
+	} else {
+		std::snprintf(trace_path, sizeof(trace_path), "tools/data/raft-%s.ndjson",
+		server_to_string(self_id).c_str());
+	}
+
+	if (clock_file != nullptr && clock_file[0] != '\0') {
+		std::snprintf(clock_path, sizeof(clock_path), "%s", clock_file);
+	} else if (trace_dir != nullptr && trace_dir[0] != '\0') {
+		std::snprintf(clock_path, sizeof(clock_path), "%s/abeille-raft.clock",
+		trace_dir);
+	} else {
+		std::snprintf(clock_path, sizeof(clock_path), "tools/data/abeille-raft.clock");
+	}
+
+	tlac_clock_t* clock = file_clock_create(clock_path, nullptr);
 	if (!clock) {
 		return;
 	}

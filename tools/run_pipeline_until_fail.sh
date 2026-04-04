@@ -12,7 +12,9 @@ while true; do
   python3 pipeline.py \
     --run-config run_conf.ndjson \
     --tla-config conf.ndjson \
-    --spec ../spec/RaftTrace.tla || {
+    --spec ../spec/RaftTrace.tla \
+    --out-trace data/trace.ndjson \
+    --clock data/abeille-raft.clock || {
       rc=$?
       echo "=== TLC failed (pipeline exit code $rc) on run #$i ==="
       exit "$rc"

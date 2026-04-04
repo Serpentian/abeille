@@ -54,6 +54,8 @@ def run(run_config_path: str) -> int:
 
     workdir = resolve_path(cfg.get("workdir", ".."), config_dir)
     binary = resolve_path(cfg.get("binary", "../build/abeille-raft"), config_dir)
+    trace_dir = resolve_path(cfg.get("trace_dir", "data"), config_dir)
+    clock_path = resolve_path(cfg.get("clock", str(trace_dir / "abeille-raft.clock")), config_dir)
 
     duration_s = float(cfg.get("duration_s", 10.0))
     startup_delay_s = float(cfg.get("startup_delay_s", 1.0))
@@ -68,15 +70,25 @@ def run(run_config_path: str) -> int:
     early_exit = False
 
     try:
+        trace_dir.mkdir(parents=True, exist_ok=True)
+        clock_path.parent.mkdir(parents=True, exist_ok=True)
+
         print(f"--- Workdir: {workdir}")
         print(f"--- Binary:  {binary}")
         print("--- Starting abeille raft nodes ---")
+        print(f"--- Trace dir: {trace_dir}")
+        print(f"--- Clock: {clock_path}")
         for node in nodes:
             name = node["name"]
             node_cfg = resolve_path(node["config"], config_dir)
             args = [str(binary), "--config", str(node_cfg)]
+            trace_path = resolve_path(node["trace"], config_dir)
+            trace_path.parent.mkdir(parents=True, exist_ok=True)
+            env = os.environ.copy()
+            env["TLAC_TRACE_FILE"] = str(trace_path)
+            env["TLAC_CLOCK_FILE"] = str(clock_path)
             print(f"start {name}: {' '.join(args)}")
-            proc = Popen(args, cwd=str(workdir))
+            proc = Popen(args, cwd=str(workdir), env=env)
             processes.append((name, proc))
             time.sleep(node_start_gap_s)
 

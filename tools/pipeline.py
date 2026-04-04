@@ -72,9 +72,9 @@ def main():
                         help="NDJSON config consumed by RaftTrace.tla")
     parser.add_argument("--spec", type=str, default="../spec/RaftTrace.tla",
                         help="Path to Raft trace wrapper spec")
-    parser.add_argument("--out-trace", type=str, default="trace.ndjson",
+    parser.add_argument("--out-trace", type=str, default="data/trace.ndjson",
                         help="Merged trace output")
-    parser.add_argument("--clock", type=str, default="abeille-raft.clock",
+    parser.add_argument("--clock", type=str, default="data/abeille-raft.clock",
                         help="Shared tlac clock file to remove before each run")
     parser.add_argument("-dfs", "--dfs", type=bool,
                         action=argparse.BooleanOptionalAction,
@@ -87,6 +87,8 @@ def main():
     spec_path = resolve_path(args.spec, script_dir)
     out_trace_path = resolve_path(args.out_trace, script_dir)
     clock_path = resolve_path(args.clock, script_dir)
+    out_trace_path.parent.mkdir(parents=True, exist_ok=True)
+    clock_path.parent.mkdir(parents=True, exist_ok=True)
 
     run_cfg = read_run_config(str(run_config_path))
     trace_files = collect_trace_files(run_cfg, run_config_path.parent)

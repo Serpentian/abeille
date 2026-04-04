@@ -58,11 +58,23 @@ bash run_pipeline_until_fail.sh
 
 ## Что делает pipeline
 
-1. Удаляет старые node traces
-2. Удаляет `trace.ndjson`
-3. Удаляет `abeille-raft.clock`
+1. Удаляет старые node traces из `tools/data`
+2. Удаляет `tools/data/trace.ndjson`
+3. Удаляет `tools/data/abeille-raft.clock`
 4. Пытается удалить snapshot-файлы, если они указаны в node-конфигах
 5. Запускает узлы
 6. Останавливает их через `SIGINT`
 7. Склеивает локальные трассы в один файл
 8. Запускает TLC на wrapper spec
+
+## Куда пишутся трассы
+
+Локальные трассы узлов пишутся в `tools/data/`.
+
+Это делается через переменные окружения:
+- `TLAC_TRACE_FILE`
+- `TLAC_CLOCK_FILE`
+
+Runner задаёт их автоматически для каждого процесса `abeille-raft`, поэтому рабочую
+директорию узлов можно оставлять на уровне репозитория, не ломая относительные пути
+в JSON-конфигах (`snapshot_to`, и т.д.).
