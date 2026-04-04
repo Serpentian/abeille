@@ -24,6 +24,8 @@ static constexpr const LOG_LEVEL LOG_LEVEL_ = LOG_LEVEL_INFO;
 
 std::string timestamp();
 
+void SetInstanceUri(const std::string &uri);
+
 void LOG_(LOG_LEVEL log_level, const char *file, const char *func,
           unsigned int line, const char *format, ...);
 

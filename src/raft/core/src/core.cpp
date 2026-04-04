@@ -49,6 +49,7 @@ Core::Status Core::Init() noexcept {
     return Status(Status::Code::FAILURE);
   }
 
+  abeille::logger::SetInstanceUri(uint2address(config.GetId()));
   LOG_INFO("Core initializing for %s", uint2address(config.GetId()).c_str());
 
   // Node initializing

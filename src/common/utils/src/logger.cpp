@@ -2,10 +2,23 @@
 
 #include <ctime>
 #include <iostream>
+#include <mutex>
 #include <sstream>
 
 namespace abeille {
 namespace logger {
+
+namespace {
+
+std::mutex g_instance_uri_mutex;
+std::string g_instance_uri;
+
+std::string current_instance_uri() {
+  std::lock_guard<std::mutex> guard(g_instance_uri_mutex);
+  return g_instance_uri;
+}
+
+}  // namespace
 
 std::string timestamp() {
   std::time_t now = std::time(nullptr);
@@ -31,6 +44,11 @@ std::string timestamp() {
   return result;
 }
 
+void SetInstanceUri(const std::string &uri) {
+  std::lock_guard<std::mutex> guard(g_instance_uri_mutex);
+  g_instance_uri = uri;
+}
+
 void LOG_(LOG_LEVEL log_level, const char *file, const char *func,
           unsigned int line, const char *format, ...) {
   if (log_level > LOG_LEVEL_) {
@@ -45,11 +63,16 @@ void LOG_(LOG_LEVEL log_level, const char *file, const char *func,
 
   // construct output before printing for thread safety
   std::stringstream stream;
+  const std::string instance_uri = current_instance_uri();
 
   stream << LOG_LEVEL_COLOR[log_level];
   stream << '[' << LOG_LEVEL_PREFIX[log_level] << ']';
   stream << LOG_LEVEL_COLOR[log_level] << timestamp() << '['
          << LOG_LEVEL_PREFIX[log_level] << ']';
+
+  if (!instance_uri.empty()) {
+    stream << '[' << instance_uri << ']';
+  }
 
   if (log_level >= LOG_LEVEL_TRACE) {
     stream << '[' << file << ':' << func << ':' << line << ']';
