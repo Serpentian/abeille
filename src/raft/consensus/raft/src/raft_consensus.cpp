@@ -603,8 +603,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   }
 
   if (msg->term() > current_term_) {
-    LOG_INFO("Recieved AppendEntry with %lu term\n",
-             "My term is %lu. Updating term...", msg->term(), current_term_);
+    LOG_INFO("Recieved AppendEntry with %lu term\nMy term is %lu. Updating term...", msg->term(), current_term_);
     // Our term will be updated in stepDown
     resp->set_term(msg->term());
   }

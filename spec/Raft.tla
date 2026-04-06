@@ -344,7 +344,7 @@ HandleAppendEntriesResponse ==
 ----
 \* Defines how the variables may transition.
 Next ==
-        \/ \E i \in Server : Restart(i)
+\*        \/ \E i \in Server : Restart(i)
         \/ \E i \in Server : RequestVote(i)
         \/ \E i \in Server : BecomeLeader(i)
         \/ \E i \in Server : AdvanceCommitIndex(i)

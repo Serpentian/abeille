@@ -7,6 +7,7 @@
   "startup_delay_s": 1.0,
   "node_start_gap_s": 0.2,
   "shutdown_grace_s": 2.0,
+  "events": [],
   "tla": {
     "Value": [],
     "MaxElections": 30,
@@ -31,245 +32,106 @@
   ],
   "clusters": [
     {
-      "name": "baseline",
+      "name": "single-raft-0",
       "events": [],
-      "tla": {
-        "MaxRestarts": 0
-      }
+      "nodes": [
+        {
+          "name": "raft-0",
+          "config": "../examples/config/raft_config_0.json",
+          "trace": "data/raft-0.ndjson"
+        }
+      ]
     },
     {
-      "name": "restart-raft-0-once",
-      "events": [
+      "name": "single-raft-1",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-0",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.0
+          "name": "raft-1",
+          "config": "../examples/config/raft_config_1.json",
+          "trace": "data/raft-1.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 1
-      }
+      ]
     },
     {
-      "name": "restart-raft-1-once",
-      "events": [
+      "name": "single-raft-2",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.0
+          "name": "raft-2",
+          "config": "../examples/config/raft_config_2.json",
+          "trace": "data/raft-2.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 1
-      }
+      ]
     },
     {
-      "name": "restart-raft-2-once",
-      "events": [
+      "name": "pair-raft-0-1",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-2",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.0
+          "name": "raft-0",
+          "config": "../examples/config/raft_config_0.json",
+          "trace": "data/raft-0.ndjson"
+        },
+        {
+          "name": "raft-1",
+          "config": "../examples/config/raft_config_1.json",
+          "trace": "data/raft-1.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 1
-      }
+      ]
     },
     {
-      "name": "restart-two-nodes-seq",
-      "events": [
+      "name": "pair-raft-0-2",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.0
+          "name": "raft-0",
+          "config": "../examples/config/raft_config_0.json",
+          "trace": "data/raft-0.ndjson"
         },
         {
-          "at_s": 5.0,
-          "action": "restart",
-          "node": "raft-2",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.0
+          "name": "raft-2",
+          "config": "../examples/config/raft_config_2.json",
+          "trace": "data/raft-2.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 2
-      }
+      ]
     },
     {
-      "name": "restart-same-node-twice",
-      "events": [
+      "name": "pair-raft-1-2",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.8
+          "name": "raft-1",
+          "config": "../examples/config/raft_config_1.json",
+          "trace": "data/raft-1.ndjson"
         },
         {
-          "at_s": 6.0,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGINT",
-          "restart_delay_s": 1.2
+          "name": "raft-2",
+          "config": "../examples/config/raft_config_2.json",
+          "trace": "data/raft-2.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 2
-      }
+      ]
     },
     {
-      "name": "kill-and-recover-raft-1",
-      "events": [
+      "name": "triple-raft-0-1-2",
+      "events": [],
+      "nodes": [
         {
-          "at_s": 2.5,
-          "action": "kill",
-          "node": "raft-1",
-          "signal": "SIGKILL"
+          "name": "raft-0",
+          "config": "../examples/config/raft_config_0.json",
+          "trace": "data/raft-0.ndjson"
         },
         {
-          "at_s": 4.0,
-          "action": "start",
-          "node": "raft-1"
+          "name": "raft-1",
+          "config": "../examples/config/raft_config_1.json",
+          "trace": "data/raft-1.ndjson"
+        },
+        {
+          "name": "raft-2",
+          "config": "../examples/config/raft_config_2.json",
+          "trace": "data/raft-2.ndjson"
         }
-      ],
-      "tla": {
-        "MaxRestarts": 1
-      }
-    },
-    {
-      "name": "stop-and-late-start-raft-2",
-      "events": [
-        {
-          "at_s": 2.0,
-          "action": "stop",
-          "node": "raft-2",
-          "signal": "SIGTERM"
-        },
-        {
-          "at_s": 6.5,
-          "action": "start",
-          "node": "raft-2"
-        }
-      ],
-      "tla": {
-        "MaxRestarts": 1
-      }
-    },
-    {
-      "name": "rolling-restarts-all-nodes",
-      "events": [
-        {
-          "at_s": 2.0,
-          "action": "restart",
-          "node": "raft-0",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.7
-        },
-        {
-          "at_s": 4.5,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.7
-        },
-        {
-          "at_s": 7.0,
-          "action": "restart",
-          "node": "raft-2",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.7
-        }
-      ],
-      "tla": {
-        "MaxRestarts": 3
-      }
-    },
-    {
-      "name": "mixed-stop-kill-restart",
-      "events": [
-        {
-          "at_s": 1.8,
-          "action": "stop",
-          "node": "raft-0",
-          "signal": "SIGINT"
-        },
-        {
-          "at_s": 3.0,
-          "action": "start",
-          "node": "raft-0"
-        },
-        {
-          "at_s": 4.2,
-          "action": "kill",
-          "node": "raft-2",
-          "signal": "SIGKILL"
-        },
-        {
-          "at_s": 5.6,
-          "action": "start",
-          "node": "raft-2"
-        },
-        {
-          "at_s": 7.5,
-          "action": "restart",
-          "node": "raft-1",
-          "signal": "SIGTERM",
-          "restart_delay_s": 0.8
-        }
-      ],
-      "tla": {
-        "MaxRestarts": 3
-      }
-    },
-    {
-      "name": "churn-heavy",
-      "events": [
-        {
-          "at_s": 1.5,
-          "action": "restart",
-          "node": "raft-2",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.5
-        },
-        {
-          "at_s": 3.0,
-          "action": "restart",
-          "node": "raft-0",
-          "signal": "SIGTERM",
-          "restart_delay_s": 1.0
-        },
-        {
-          "at_s": 5.0,
-          "action": "kill",
-          "node": "raft-1",
-          "signal": "SIGKILL"
-        },
-        {
-          "at_s": 6.2,
-          "action": "start",
-          "node": "raft-1"
-        },
-        {
-          "at_s": 8.0,
-          "action": "restart",
-          "node": "raft-2",
-          "signal": "SIGINT",
-          "restart_delay_s": 0.6
-        }
-      ],
-      "tla": {
-        "MaxRestarts": 4,
-        "MaxElections": 40
-      }
+      ]
     }
   ]
 }

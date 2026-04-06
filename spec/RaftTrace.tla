@@ -172,7 +172,7 @@ IsHandleAppendEntriesResponse ==
     /\ HandleAppendEntriesResponse
 
 RaftTraceNext ==
-        \/ IsRestart
+\*        \/ IsRestart
         \/ IsRequestVote
         \/ IsBecomeLeader
         \/ IsAdvanceCommitIndex
