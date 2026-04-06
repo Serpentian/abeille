@@ -56,6 +56,12 @@ void RaftConsensus::stepDown(uint64_t new_term) {
     voted_for_ = 0;
     state_ = State::FOLLOWER;
 
+    if (tracer_) {
+      tracer_->SetCurrentTerm(id_, current_term_);
+      tracer_->SetStateFollower(id_);
+      tracer_->SetVotedFor(id_, 0);
+      tracer_->LogEvent("UpdateTerm");
+    }
   } else if (state_ != State::FOLLOWER) {
     state_ = State::FOLLOWER;
   }
@@ -317,12 +323,6 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
     LOG_INFO("Recieved AppendEntry response with term %lu. Updating...",
              response.term());
     stepDown(response.term());
-    if (tracer_) {
-      tracer_->SetCurrentTerm(id_, response.term());
-      tracer_->SetStateFollower(id_);
-      tracer_->SetVotedFor(id_, 0);
-      tracer_->LogEvent("UpdateTerm");
-    }
 
   } else {
     peer.next_heartbeat_time_ = now + HEARTBEAT_PERIOD_;
@@ -397,12 +397,6 @@ void RaftConsensus::requestVote(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
   if (response.term() > current_term_) {
       stepDown(response.term());
-      if (tracer_) {
-        tracer_->SetCurrentTerm(id_, response.term());
-        tracer_->SetStateFollower(id_);
-        tracer_->SetVotedFor(id_, 0);
-        tracer_->LogEvent("UpdateTerm");
-      }
   } else {
     peer.vote_request_done_ = true;
     raft_state_changed_.notify_all();
@@ -579,8 +573,6 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   resp->set_term(current_term_);
   resp->set_success(false);
 
-  const bool term_advanced = msg->term() > current_term_;
-
   if (msg->term() < current_term_) {
     LOG_INFO("AppendEntry caller is stale");
     if (tracer_) {
@@ -619,12 +611,6 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   // To follower state, update term, reset timer
   stepDown(msg->term());
-  if (term_advanced && tracer_) {
-    tracer_->SetCurrentTerm(id_, msg->term());
-    tracer_->SetStateFollower(id_);
-    tracer_->SetVotedFor(id_, 0);
-    tracer_->LogEvent("UpdateTerm");
-  }
   resetElectionTimer();
   hold_election_for = Clock::now() + ELECTION_TIMEOUT_;
 
@@ -739,12 +725,6 @@ void RaftConsensus::HandleRequestVote(const RequestVoteRequest *msg,
   if (msg->term() > current_term_) {
     LOG_INFO("Recieved RequestVote. Changing term of the current server...");
     stepDown(msg->term());
-    if (tracer_) {
-      tracer_->SetCurrentTerm(id_, msg->term());
-      tracer_->SetStateFollower(id_);
-      tracer_->SetVotedFor(id_, 0);
-      tracer_->LogEvent("UpdateTerm");
-    }
   }
 
   if (msg->term() == current_term_ && is_ok && !voted_for_) {
