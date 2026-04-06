@@ -33,8 +33,7 @@ candidateVars == <<votesGranted>>
 
 VARIABLE nextIndex
 VARIABLE matchIndex
-VARIABLE pendingResponse
-leaderVars == <<nextIndex, matchIndex, pendingResponse>>
+leaderVars == <<nextIndex, matchIndex>>
 ----
 \* All variables; used for stuttering (asserting state hasn't changed).
 vars == <<messages, serverVars, candidateVars, leaderVars, logVars, auxVars>>
@@ -107,7 +106,6 @@ InitLeaderVars == /\ nextIndex  = [i \in Server |-> [j \in Server |-> 1]]
                   /\ matchIndex = [i \in Server |-> [j \in Server |-> 0]]
 InitLogVars == /\ log             = [i \in Server |-> << >>]
                /\ commitIndex     = [i \in Server |-> 0]
-               /\ pendingResponse = [i \in Server |-> [j \in Server |-> FALSE]]
 InitAuxVars == /\ electionCtr = 0
                /\ restartCtr = 0
                /\ acked = [v \in Value |-> Nil]
@@ -127,7 +125,6 @@ Restart(i) ==
     /\ votesGranted'    = [votesGranted EXCEPT ![i] = {}]
     /\ nextIndex'       = [nextIndex EXCEPT ![i] = [j \in Server |-> 1]]
     /\ matchIndex'      = [matchIndex EXCEPT ![i] = [j \in Server |-> 0]]
-    /\ pendingResponse' = [pendingResponse EXCEPT ![i] = [j \in Server |-> FALSE]]
     /\ commitIndex'     = [commitIndex EXCEPT ![i] = 0]
     /\ restartCtr'      = restartCtr + 1
     /\ UNCHANGED <<messages, currentTerm, votedFor, log, acked, electionCtr>>
@@ -152,7 +149,6 @@ RequestVote(i) ==
 AppendEntries(i, j) ==
     /\ i /= j
     /\ state[i] = Leader
-    /\ pendingResponse[i][j] = FALSE \* not already waiting for a response
     /\ LET prevLogIndex == nextIndex[i][j] - 1
            prevLogTerm == IF prevLogIndex > 0 THEN
                               log[i][prevLogIndex].term
@@ -162,8 +158,7 @@ AppendEntries(i, j) ==
            lastEntry == Min({Len(log[i]), nextIndex[i][j]})
            entries == SubSeq(log[i], nextIndex[i][j], lastEntry)
        IN
-          /\ pendingResponse' = [pendingResponse EXCEPT ![i][j] = TRUE]
-          /\ Send([mtype          |-> AppendEntriesRequest,
+          Send([mtype          |-> AppendEntriesRequest,
                    mterm          |-> currentTerm[i],
                    mprevLogIndex  |-> prevLogIndex,
                    mprevLogTerm   |-> prevLogTerm,
@@ -181,8 +176,6 @@ BecomeLeader(i) ==
                          [j \in Server |-> Len(log[i]) + 1]]
     /\ matchIndex' = [matchIndex EXCEPT ![i] =
                          [j \in Server |-> 0]]
-    /\ pendingResponse' = [pendingResponse EXCEPT ![i] =
-                                [j \in Server |-> FALSE]]
     /\ UNCHANGED <<messages, currentTerm, votedFor, candidateVars,
                    auxVars, logVars>>
 
@@ -210,7 +203,7 @@ AdvanceCommitIndex(i) ==
                         THEN v \in { log[i][index].value : index \in commitIndex[i]+1..newCommitIndex }
                         ELSE acked[v]]
     /\ UNCHANGED <<messages, serverVars, candidateVars, leaderVars, log,
-                   pendingResponse, electionCtr, restartCtr>>
+                   electionCtr, restartCtr>>
 
 UpdateTerm ==
     \E m \in DOMAIN messages :
@@ -345,7 +338,6 @@ HandleAppendEntriesResponse ==
                     /\ nextIndex' = [nextIndex EXCEPT ![i][j] =
                                          Max({nextIndex[i][j] - 1, 1})]
                     /\ UNCHANGED <<matchIndex>>
-              /\ pendingResponse' = [pendingResponse EXCEPT ![i][j] = FALSE]
               /\ Discard(m)
               /\ UNCHANGED <<serverVars, candidateVars, logVars, auxVars>>
 

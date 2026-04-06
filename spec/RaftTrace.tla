@@ -63,8 +63,6 @@ RaftDefault(varName) ==
             [i \in Server |-> [j \in Server |-> 1]]
     []   varName = "matchIndex" ->
             [i \in Server |-> [j \in Server |-> 0]]
-    []   varName = "pendingResponse" ->
-            [i \in Server |-> [j \in Server |-> FALSE]]
 
 \* Optional override point. Not needed for the current encoding, but kept here
 \* to make the wrapper self-contained if top-level updates later need remapping.
@@ -110,9 +108,6 @@ RaftUpdateVariables(t) ==
        ELSE TRUE
     /\ IF "matchIndex" \in DOMAIN t
        THEN matchIndex' = UpdateVariable(matchIndex, "matchIndex", t)
-       ELSE TRUE
-    /\ IF "pendingResponse" \in DOMAIN t
-       THEN pendingResponse' = UpdateVariable(pendingResponse, "pendingResponse", t)
        ELSE TRUE
 
 \* -------------------------------------------------------------------------

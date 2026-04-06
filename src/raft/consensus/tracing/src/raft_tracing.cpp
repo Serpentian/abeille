@@ -340,13 +340,6 @@ void RaftTracer::SetMatchIndex(uint64_t leader_id, uint64_t peer_id,
 			    leader_id, peer_id, make_u64(match_index));
 }
 
-void RaftTracer::SetPendingResponse(uint64_t leader_id, uint64_t peer_id,
-				    bool value) noexcept {
-	update_nested_server_value(impl_->tracer, &impl_->mutex,
-			    "pendingResponse", leader_id, peer_id,
-			    make_bool(value));
-}
-
 void RaftTracer::SetCommitIndex(uint64_t server_id,
 				uint64_t commit_index) noexcept {
 	update_server_value(impl_->tracer, &impl_->mutex, "commitIndex",

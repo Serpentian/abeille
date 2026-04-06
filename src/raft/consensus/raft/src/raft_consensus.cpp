@@ -145,7 +145,6 @@ void RaftConsensus::becomeLeader() {
     for (const auto& peer : raft_pool_->GetPeers()) {
       tracer_->SetNextIndex(id_, peer->id_, log_->LastIndex() + 1);
       tracer_->SetMatchIndex(id_, peer->id_, 0);
-      tracer_->SetPendingResponse(id_, peer->id_, false);
     }
     tracer_->LogEvent("BecomeLeader", {RaftTracer::Server(id_)});
   }
@@ -272,7 +271,6 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
 
 
   if (tracer_) {
-    tracer_->SetPendingResponse(id_, peer.id_, true);
     tracer_->AddAppendEntriesRequest(id_, peer.id_, request.term(),
                                      prev_log_idx, prev_log_term,
                                      request.has_entry() ? &to_peer : nullptr,
@@ -344,7 +342,6 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
       if (tracer_) {
         tracer_->SetMatchIndex(id_, peer.id_, peer.match_index_);
         tracer_->SetNextIndex(id_, peer.id_, peer.next_index_);
-        tracer_->SetPendingResponse(id_, peer.id_, false);
         tracer_->LogEvent("HandleAppendEntriesResponse");
       }
       advanceCommitIndex();
@@ -352,7 +349,6 @@ void RaftConsensus::appendEntry(std::unique_lock<std::mutex> &lck, Peer &peer) {
       --peer.next_index_;
       if (tracer_) {
         tracer_->SetNextIndex(id_, peer.id_, peer.next_index_);
-        tracer_->SetPendingResponse(id_, peer.id_, false);
         tracer_->LogEvent("HandleAppendEntriesResponse");
       }
     }
@@ -583,6 +579,8 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
   resp->set_term(current_term_);
   resp->set_success(false);
 
+  const bool term_advanced = msg->term() > current_term_;
+
   if (msg->term() < current_term_) {
     LOG_INFO("AppendEntry caller is stale");
     if (tracer_) {
@@ -621,7 +619,7 @@ void RaftConsensus::HandleAppendEntry(const AppendEntryRequest *msg,
 
   // To follower state, update term, reset timer
   stepDown(msg->term());
-  if (msg->term() > resp->term() && tracer_) {
+  if (term_advanced && tracer_) {
     tracer_->SetCurrentTerm(id_, msg->term());
     tracer_->SetStateFollower(id_);
     tracer_->SetVotedFor(id_, 0);

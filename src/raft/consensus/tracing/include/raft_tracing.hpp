@@ -33,7 +33,6 @@ public:
 	void AddGrantedVote(uint64_t server_id, uint64_t voter_id) noexcept;
 	void SetNextIndex(uint64_t leader_id, uint64_t peer_id, uint64_t next_index) noexcept;
 	void SetMatchIndex(uint64_t leader_id, uint64_t peer_id, uint64_t match_index) noexcept;
-	void SetPendingResponse(uint64_t leader_id, uint64_t peer_id, bool value) noexcept;
 	void SetCommitIndex(uint64_t server_id, uint64_t commit_index) noexcept;
 	void IncrementElectionCtr() noexcept;
 
