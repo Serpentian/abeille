@@ -183,8 +183,18 @@ def collect_trace_files(run_cfg: dict, config_dir: Path):
         trace_name = node.get("trace")
         if not trace_name:
             raise ValueError(f"node {node.get('name', '<unknown>')} is missing 'trace'")
-        files.append(str(resolve_path(trace_name, config_dir)))
-    return files
+        base = resolve_path(trace_name, config_dir)
+
+        if base.is_file():
+            files.append(str(base))
+
+        files.extend(
+            str(p.resolve())
+            for p in sorted(base.parent.glob(f"{base.stem}.part*{base.suffix}"))
+            if p.is_file()
+        )
+
+    return sorted(set(files))
 
 
 def collect_snapshot_files(run_cfg: dict, config_dir: Path):
@@ -264,17 +274,27 @@ def main():
     effective_tla_config_path = out_trace_path.parent / "active_conf.ndjson"
     write_json_config(effective_tla_config_path, effective_tla_cfg)
 
-    trace_files = collect_trace_files(effective_run_cfg, effective_run_config_path.parent)
+    trace_files_for_cleanup = collect_trace_files(
+        effective_run_cfg,
+        effective_run_config_path.parent,
+    )
     snapshot_files = collect_snapshot_files(effective_run_cfg, effective_run_config_path.parent)
 
     print("# Clean up")
-    cleanup(trace_files + [str(out_trace_path), str(clock_path)] + snapshot_files)
+    cleanup(trace_files_for_cleanup + [str(out_trace_path), str(clock_path)] + snapshot_files)
 
     print(f"# Selected cluster: {selected_cluster.get('name', '<unnamed>')}")
     print("# Start implementation\n")
     rc = run_impl.run(str(effective_run_config_path))
     # if rc != 0:
         # raise SystemExit(rc)
+
+    trace_files = collect_trace_files(
+        effective_run_cfg,
+        effective_run_config_path.parent,
+    )
+    if not trace_files:
+        raise RuntimeError("no trace files were produced by the run")
 
     print("# Merge traces\n")
     trace_merger.run(trace_files, sort=True, remove_meta=True, out=str(out_trace_path))

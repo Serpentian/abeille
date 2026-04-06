@@ -71,6 +71,11 @@ def resolve_path(path_str, base_dir: Path) -> Path:
         return path
     return (base_dir / path).resolve()
 
+def trace_path_for_incarnation(base_trace_path: Path, incarnation: int) -> Path:
+    return base_trace_path.with_name(
+        f"{base_trace_path.stem}.part{incarnation:03d}{base_trace_path.suffix}"
+    )
+
 
 def terminate_gracefully(proc: Popen, sig=signal.SIGINT):
     if not proc:
@@ -93,10 +98,9 @@ def kill_force(proc: Popen, sig=signal.SIGKILL):
 
 
 def start_node_process(node: dict, *, config_dir: Path, workdir: Path,
-                       binary: Path, clock_path: Path) -> Popen:
+                       binary: Path, clock_path: Path, trace_path: Path) -> Popen:
     name = node["name"]
     node_cfg = resolve_path(node["config"], config_dir)
-    trace_path = resolve_path(node["trace"], config_dir)
     trace_path.parent.mkdir(parents=True, exist_ok=True)
 
     args = [str(binary), "--config", str(node_cfg)]
@@ -129,13 +133,19 @@ def execute_event(event: dict, node_states: dict, *, config_dir: Path,
         if is_running(proc):
             print(f"event start({node_name}) ignored: node is already running")
             return
+        incarnation = state["incarnation"]
+        base_trace_path = resolve_path(state["node"]["trace"], config_dir)
+        trace_path = trace_path_for_incarnation(base_trace_path, incarnation)
         state["proc"] = start_node_process(
             state["node"],
             config_dir=config_dir,
             workdir=workdir,
             binary=binary,
             clock_path=clock_path,
+            trace_path=trace_path,
         )
+        state["trace_files"].append(str(trace_path))
+        state["incarnation"] += 1
         state["expected_running"] = True
         return
 
@@ -200,6 +210,8 @@ def run(run_config_path: str) -> int:
             "node": node,
             "proc": None,
             "expected_running": False,
+            "incarnation": 0,
+            "trace_files": [],
         }
 
     try:
@@ -213,15 +225,21 @@ def run(run_config_path: str) -> int:
         print(f"--- Clock: {clock_path}")
         for node in nodes:
             name = node["name"]
+            incarnation = node_states[name]["incarnation"]
+            base_trace_path = resolve_path(node["trace"], config_dir)
+            trace_path = trace_path_for_incarnation(base_trace_path, incarnation)
             proc = start_node_process(
                 node,
                 config_dir=config_dir,
                 workdir=workdir,
                 binary=binary,
                 clock_path=clock_path,
+                trace_path=trace_path,
             )
             node_states[name]["proc"] = proc
             node_states[name]["expected_running"] = True
+            node_states[name]["trace_files"].append(str(trace_path))
+            node_states[name]["incarnation"] += 1
             time.sleep(node_start_gap_s)
 
         print(f"--- All nodes started, waiting {startup_delay_s:.2f}s for stabilization ---")
